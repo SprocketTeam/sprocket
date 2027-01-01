@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/devtools",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Development tools the studio, site, and docs share.",
   "license": "MIT",

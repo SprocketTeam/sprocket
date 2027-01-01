@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Sprocket as a desktop app (Tauri).",
   "license": "MIT",

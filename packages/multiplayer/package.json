@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/multiplayer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Multiplayer rooms: the messages, the client games use, and the rules the rooms server follows.",
   "license": "MIT",
