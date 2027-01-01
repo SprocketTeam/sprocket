@@ -32,6 +32,7 @@ const CHANGED =
   "This project changed on another device, so it wasn't replaced. Refresh Sprocket, then upload it again to keep both versions.";
 const CHANGED_IN_TEAM = "Someone else saved this project, so it wasn't replaced.";
 const GONE = "This project isn't in the team anymore.";
+const GONE_MINE = "This project isn't in Sprocket Cloud anymore.";
 const MOVED = "This project was moved. Refresh Sprocket, then save it again.";
 export const NOT_THERE = "That project isn't in Sprocket Cloud.";
 export const NOT_YOURS =
@@ -182,6 +183,8 @@ async function save(
     const moved = await movedTo(userId, space, projectId);
     if (moved) return fail(MOVED, 410, { moved });
     if (space.team) return problem(GONE, 410, "gone");
+    // Deleted here or on another device, so only the person brings it back, not a save.
+    if (searchParams.has("auto")) return fail(GONE_MINE, 410, { gone: true });
   }
 
   const except = { project: { space: space.id, id: projectId } };

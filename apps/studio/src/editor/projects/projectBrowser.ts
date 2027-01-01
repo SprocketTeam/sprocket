@@ -12,6 +12,7 @@ import {
   markVersion,
   publishedAt,
   splitFromCloud,
+  stopUploads,
 } from "../../cloud/publish.ts";
 import { setTeamLink, teamLinkOf, type TeamLink } from "../../cloud/teamLink.ts";
 import { createRequest } from "../../extensions/requests.ts";
@@ -213,11 +214,11 @@ const reload = () => Promise.all([loadCloudProjects(), loadTeams()]);
 export async function deleteCloudProject(cloud: CloudProject) {
   const path = `${cloud.team ? `teams/${cloud.team.id}/` : ""}projects/${cloud.id}`;
   if (!(await change(path, "DELETE", "Couldn't delete the project."))) return;
-  const local = cloud.team && localCopyOf(cloud);
-  if (local) {
+  const local = localCopyOf(cloud);
+  if (local && cloud.team) {
     setTeamLink(local, null);
     forgetCloud(local);
-  }
+  } else if (local) stopUploads(local);
   await reload();
 }
 

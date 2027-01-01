@@ -10,7 +10,7 @@ import {
 } from "@sprocket/ui/chrome/popover";
 import { useState } from "react";
 import { openSignIn } from "../account/client.ts";
-import { uploadProject } from "./publish.ts";
+import { uploadProject, uploadsStopped } from "./publish.ts";
 import { localSaveOf, type CloudSave } from "./saveState.ts";
 import { desktopOs, isDesktop } from "../desktop/platform.ts";
 import { findEntry } from "../project/files.ts";
@@ -32,7 +32,7 @@ async function showInFolder(path: string) {
 export function CloudFailedNote({ failed }: { failed: Extract<CloudSave, { status: "failed" }> }) {
   const [open, setOpen] = useState(false);
   const workspace = useStudio((s) => s.workspace);
-  const auto = useSetting("cloud.upload") === "auto";
+  const auto = useSetting("cloud.upload") === "auto" && !uploadsStopped(workspace);
   // Read when shown: saving can link a file or path without changing the studio's state.
   const local = localSaveOf(findEntry(workspace), {
     desktop: isDesktop(),

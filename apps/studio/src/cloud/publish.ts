@@ -34,6 +34,7 @@ import { setTeamLink, teamLinkOf } from "./teamLink.ts";
 export const CLOUD_EXTENSION = CLOUD;
 
 const publishedKey = (workspace: string) => `sprocket:published:${workspace}`;
+const stoppedKey = (workspace: string) => `sprocket:upload-stopped:${workspace}`;
 const offeredKey = (workspace: string) => `sprocket:upload-offered:${workspace}`;
 
 export const uploading = kept(import.meta.hot, "uploading", () => createRequest(false));
@@ -57,7 +58,16 @@ export function publishedAt(workspace: string): number | undefined {
 }
 
 /** This device has the cloud's version from `at`, by the server's clock: the one an upload may replace. */
-export const markVersion = (workspace: string, at: number) => keepTime(publishedKey(workspace), at);
+export function markVersion(workspace: string, at: number) {
+  keepTime(publishedKey(workspace), at);
+  localStorage.removeItem(stoppedKey(workspace));
+}
+
+/** After a cloud project is deleted, saving doesn't upload this device's copy until the person does. */
+export const stopUploads = (workspace: string) => keepTime(stoppedKey(workspace), Date.now());
+
+export const uploadsStopped = (workspace: string) =>
+  localStorage.getItem(stoppedKey(workspace)) !== null;
 
 const uploadedKey = (workspace: string) => `sprocket:uploaded:${workspace}`;
 const uploaded = kept(import.meta.hot, "uploaded", () => new Map<string, Project>());
@@ -99,8 +109,14 @@ export function changedSinceCloud(workspace: string): boolean {
 export const cloudAddress = (projectId: string, teamId?: string | null) =>
   `${accountServer()}/api/x/${CLOUD_EXTENSION}/${teamId ? `teams/${teamId}/` : ""}projects/${projectId}`;
 
-/** This device's copy isn't the cloud's anymore: it's as if it was never uploaded. */
+/** The cloud's project was deleted: this device's copy is on its own, and stays out of the cloud. */
 export function forgetCloud(workspace: string) {
+  forgetVersion(workspace);
+  stopUploads(workspace);
+}
+
+/** This device's copy isn't the cloud's anymore: it's as if it was never uploaded. */
+function forgetVersion(workspace: string) {
   for (const key of [publishedKey, uploadedKey, sendingKey])
     localStorage.removeItem(key(workspace));
   uploaded.delete(workspace);
@@ -138,7 +154,8 @@ export function copyApart(workspace: string, cloudId: string): Project | undefin
     next = apartFromCloud(project);
     replaceStored(workspace, next);
   }
-  forgetCloud(workspace);
+  forgetVersion(workspace);
+  localStorage.removeItem(stoppedKey(workspace));
   if (auto.waiting?.workspace === workspace) auto.waiting = { workspace, project: next };
   return next;
 }
@@ -163,9 +180,16 @@ interface Sent {
   problem?: SaveProblem;
   /** Where this person moved the project since. */
   moved?: { team: string | null };
+  /** It was deleted, and saving alone doesn't bring it back. */
+  gone?: boolean;
 }
 
-async function send(workspace: string, id: string, project: Project): Promise<Sent> {
+async function send(
+  workspace: string,
+  id: string,
+  project: Project,
+  onSave: boolean,
+): Promise<Sent> {
   const base = publishedAt(workspace);
   const query = new URLSearchParams({
     name: project.name,
@@ -173,6 +197,7 @@ async function send(workspace: string, id: string, project: Project): Promise<Se
     type: project.type,
     ...originOf(workspace, project),
     ...(base !== undefined && { base: String(base) }),
+    ...(onSave && { auto: "1" }),
   });
   const bytes = await projectFile(workspace, project);
   const response = await fetch(`${cloudAddress(id, teamLinkOf(workspace)?.id)}?${query}`, {
@@ -188,7 +213,10 @@ async function send(workspace: string, id: string, project: Project): Promise<Se
   return { ...body, status: response.status, ok: response.ok };
 }
 
-/** `quiet` is for uploads on save: no sign-in page, and no message: the status bar shows how it went. */
+/**
+ * `quiet` has no sign-in page and no message: the status bar shows how it went. `of` is for uploads
+ * on save, which don't bring a deleted project back.
+ */
 export async function uploadProject({ quiet = false, of }: { quiet?: boolean; of?: Saved } = {}) {
   if (uploading.get()) return;
   uploading.set(true);
@@ -204,22 +232,31 @@ export async function uploadProject({ quiet = false, of }: { quiet?: boolean; of
     let project = open ? store.state.project : of!.project;
     if (!id) throw new Error("This project hasn't been uploaded yet.");
     let startedAt = Date.now();
-    let sent = await send(workspace, id, project);
+    let sent = await send(workspace, id, project, !!of);
     if (sent.moved) {
       setTeamLink(workspace, sent.moved.team === null ? null : { id: sent.moved.team, name: "" });
-      sent = await send(workspace, id, project);
+      sent = await send(workspace, id, project, !!of);
     }
     if (sent.status === 409 && !teamLinkOf(workspace)) {
       const apart = splitFromCloud(workspace, id);
       if (!apart) return cloudSave.set({ status: "idle" });
       project = apart;
       startedAt = Date.now();
-      sent = await send(workspace, apart.id!, project);
+      sent = await send(workspace, apart.id!, project, !!of);
     }
     if (sent.status === 401) {
       failed(SIGNED_OUT, true);
       if (!quiet) openSignIn("signIn", "save");
       return;
+    }
+    if (sent.gone) {
+      stopUploads(workspace);
+      cloudSave.set({ status: "idle" });
+      return notify({
+        title: `${project.name} isn't in Sprocket Cloud anymore`,
+        detail: "Saving it won't upload it again. To keep it there, choose File > Save to Cloud.",
+        source: "Sprocket Cloud",
+      });
     }
     const { problem, error } = sent;
     if (problem) return askAboutTeam(workspace, project.name, problem, error ?? "", quiet);
@@ -310,7 +347,7 @@ function uploadWhenDue({ now = false } = {}) {
   const gone = !findEntry(waiting.workspace);
   const same = waiting.workspace === store.state.workspace && !cloudNeedOf(store.state);
   const stuck = teamProblemOf(cloudSave.get(), waiting.workspace);
-  if (gone || same || stuck) return stopWaiting();
+  if (gone || same || stuck || uploadsStopped(waiting.workspace)) return stopWaiting();
   const wait = now ? 0 : auto.last + AUTO_GAP_MS - Date.now();
   if (wait > 0 || uploading.get()) {
     uploadWaiting.set(waiting.workspace);
@@ -325,7 +362,7 @@ function uploadWhenDue({ now = false } = {}) {
 export function uploadSaved() {
   if (!getAccount()?.user) return;
   const { workspace, project, owner } = store.state;
-  if (owner) return;
+  if (owner || uploadsStopped(workspace)) return;
   if (getSetting("cloud.upload") !== "auto" && !publishedAt(workspace) && !teamLinkOf(workspace))
     return;
   store.projectId();
@@ -340,6 +377,7 @@ function afterSave() {
   }
   if (!getAccount()?.user) return;
   const { workspace } = store.state;
+  if (uploadsStopped(workspace)) return;
   if (getSetting("cloud.upload") === "auto") {
     store.projectId();
     auto.waiting = { workspace, project: store.state.project };
