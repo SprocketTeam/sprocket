@@ -260,6 +260,7 @@ export function CompletionPopup({
           rail ? "w-[26rem]" : "w-96",
         )}
         aria-label={heading}
+        onKeyDown={(e) => keysToBox(e, inputRef.current)}
       >
         <Combobox<number>
           controller={rows}
@@ -440,6 +441,10 @@ export function CompletionPopup({
                 wide={!!rail}
                 reduceMotion={reduceMotion}
                 onInView={setInView}
+                onEnter={(at) => {
+                  setHighlighted(layout.items[at]);
+                  active.current = at;
+                }}
                 onDragOut={onDragOut}
               />
             </MenuContext>
@@ -600,6 +605,33 @@ function GhostText({
   );
 }
 
+const LIST_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "Enter",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
+
+/** A click elsewhere in the menu takes focus from its box, so keys go back to the box. */
+function keysToBox(e: React.KeyboardEvent<HTMLElement>, box: HTMLInputElement | null) {
+  const target = e.target as Element;
+  // Menus opened from this one bubble here through React, and a button has its own keys.
+  if (!box || target === box || !e.currentTarget.contains(target) || target.closest("button"))
+    return;
+  if (LIST_KEYS.has(e.key)) {
+    e.preventDefault();
+    box.focus();
+    box.dispatchEvent(new KeyboardEvent("keydown", e.nativeEvent));
+  } else if (e.key === "Backspace" || (e.key.length === 1 && !e.ctrlKey && !e.metaKey)) {
+    // What was typed goes into whatever has focus after this.
+    box.focus();
+  }
+}
+
 interface ListHandle {
   jump: (section: number, instant?: boolean) => void;
   step: (dir: 1 | -1, active: number) => void;
@@ -629,6 +661,7 @@ function BlockList({
   wide,
   reduceMotion,
   onInView,
+  onEnter,
   onDragOut,
 }: {
   handle: RefObject<ListHandle | null>;
@@ -637,6 +670,8 @@ function BlockList({
   wide: boolean;
   reduceMotion: boolean;
   onInView: (name: string | undefined) => void;
+  /** A key went to this row, which the combobox's own highlight doesn't say. */
+  onEnter: (index: number) => void;
   onDragOut?: (completion: Completion, from: globalThis.PointerEvent) => void;
 }) {
   // The virtualizer changes itself, so the compiler must not memoize around it.
@@ -715,7 +750,9 @@ function BlockList({
   const highlight = (line: number) => {
     flushSync(() => setPin({ lines, at: line }));
     const row = lines[line];
-    if (row?.kind === "item") rows.highlight(row.index);
+    if (row?.kind !== "item") return;
+    onEnter(row.index);
+    rows.highlight(row.index);
   };
   const edge = (end: "first" | "last") => {
     if (end === "first") return enter(0);
