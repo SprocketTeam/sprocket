@@ -1329,6 +1329,14 @@ export interface ExtensionApi {
     set(key: string, value: unknown): Promise<void>;
     remove(key: string): Promise<void>;
   };
+  /**
+   * Needs `clipboard`: text only. The browser may refuse, and then the promise rejects with its
+   * reason. Most only allow it just after a press, and only while the studio has the focus.
+   */
+  clipboard: {
+    readText(): Promise<string>;
+    writeText(text: string): Promise<void>;
+  };
   /** Needs `statusBar`; the item must be declared in the manifest. */
   statusBar: { update(id: string, update: StatusBarUpdate): void };
   /**

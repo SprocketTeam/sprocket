@@ -40,16 +40,17 @@ function opened(id: string, declared: PanelContribution) {
 }
 
 export function ExtensionView({
+  api,
   params,
 }: IDockviewPanelProps<{ extension: string; panel: string }>) {
   const { extension, panel } = params;
-  if (extension === DEVTOOLS && panel === DEVTOOLS_PANEL) return <DevtoolsPanel />;
+  if (extension === DEVTOOLS && panel === DEVTOOLS_PANEL) return <DevtoolsPanel api={api} />;
   return <ContributedPanel extension={extension} panel={panel} />;
 }
 
-function DevtoolsPanel() {
+function DevtoolsPanel({ api }: Pick<IDockviewPanelProps, "api">) {
   const on = useExtensions().some((e) => e.id === DEVTOOLS && e.contributes.panels?.length);
-  return on ? <DevtoolsView /> : <Off />;
+  return on ? <DevtoolsView api={api} /> : <Off />;
 }
 
 const Off = () => (

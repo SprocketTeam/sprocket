@@ -166,6 +166,10 @@ Sprocket.log("The server is slow", "warning");
 
 A line can be up to 500 characters, and the same line twice in a row counts up. Logs also lists the extension's errors, what it did, and what was blocked. They are kept until the page reloads.
 
+### Messages
+
+The **Messages** tab lists every message between the studio and each running extension while the tab is open, up to 500. Select one to see it as JSON. Long values are cut, and tokens, network and account bodies, saved values, clipboard text, and refused messages are hidden.
+
 ### Dialogs
 
 `Sprocket.window.showDialog` (permission `panels`) shows a dialog made of the same parts. It resolves with the pressed button's `action`, or nothing if it was dismissed:

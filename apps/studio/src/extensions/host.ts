@@ -15,9 +15,16 @@ import { store } from "../project/store.ts";
 import { record } from "./activity.ts";
 import { addLog } from "./logs.ts";
 import { endpoints, grants, pointState } from "./hostState.ts";
+import {
+  parseClipboardMessage,
+  readClipboard,
+  writeClipboard,
+  type ClipboardMessage,
+} from "./clipboard.ts";
 import { clearContext, setContext } from "./context.ts";
 import { clearExtensionDialogs, showExtensionDialog } from "./dialogs.ts";
 import { PANEL_ICONS } from "./icons.ts";
+import { logMessage, watchingMessages } from "./messages.ts";
 import {
   closeOwnedWorkspace,
   goToLink,
@@ -49,7 +56,15 @@ const warned = new Set<string>();
 
 const lower = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 
-const ATTEMPTS: Record<SandboxMessage["type"], string> = {
+type HostMessage = SandboxMessage | ClipboardMessage;
+
+const NEEDS: Record<HostMessage["type"], Permission | undefined> = {
+  ...MESSAGE_PERMISSION,
+  "clipboard-read": "clipboard",
+  "clipboard-write": "clipboard",
+};
+
+const ATTEMPTS: Record<HostMessage["type"], string> = {
   result: "Sent a result",
   fire: "Started a script",
   "status-update": "Tried to change its status bar item",
@@ -77,6 +92,8 @@ const ATTEMPTS: Record<SandboxMessage["type"], string> = {
   "variables-read": "Tried to read variables",
   "variables-write": "Tried to change variables",
   "account-fetch": "Tried to use your Sprocket account",
+  "clipboard-read": "Tried to read the clipboard",
+  "clipboard-write": "Tried to change the clipboard",
 };
 
 export function blocked(manifest: ExtensionManifest, permission: Permission, action: string) {
@@ -137,12 +154,13 @@ export class Endpoint {
     this.pending.clear();
   }
 
-  post(message: object) {
+  post(message: { type: string; call?: number; [key: string]: unknown }) {
+    if (watchingMessages()) logMessage(this, "studio", message);
     this.send(message);
   }
 
   /** Sends an event the extension answers with a `result`. */
-  call(message: object, timeout?: number): Promise<unknown> {
+  call(message: { type: string; [key: string]: unknown }, timeout?: number): Promise<unknown> {
     const call = this.next++;
     return new Promise((resolve, reject) => {
       this.pending.set(call, { resolve, reject });
@@ -155,7 +173,7 @@ export class Endpoint {
     });
   }
 
-  listen(message: object, fire: () => void): () => void {
+  listen(message: { type: string; [key: string]: unknown }, fire: () => void): () => void {
     const listener = this.next++;
     this.fires.set(listener, fire);
     this.post({ ...message, listener });
@@ -174,7 +192,10 @@ export class Endpoint {
   }
 
   receive(data: unknown) {
-    const message = parseSandboxMessage(data);
+    const message = parseSandboxMessage(data) ?? parseClipboardMessage(data);
+    const permission = message && NEEDS[message.type];
+    const refused = !!permission && !this.allows(permission);
+    if (watchingMessages()) logMessage(this, "extension", message, { refused });
     if (!message) {
       record(this.id, { action: "Sent a message the studio doesn't accept", outcome: "blocked" });
       return;
@@ -188,8 +209,7 @@ export class Endpoint {
     }
     if (message.type === "fire") return this.fires.get(message.listener)?.();
     if (!this.adopted) return;
-    const permission = MESSAGE_PERMISSION[message.type];
-    if (permission && !this.allows(permission)) {
+    if (permission && refused) {
       blocked(this.manifest, permission, ATTEMPTS[message.type]);
       if ("call" in message)
         this.reply(message.call, {
@@ -216,7 +236,7 @@ export class Endpoint {
     record(this.id, { action, ...(permission && { permission }), outcome }, options);
   }
 
-  private async handle(message: SandboxMessage) {
+  private async handle(message: HostMessage) {
     const { manifest } = this;
     switch (message.type) {
       case "status-update": {
@@ -370,6 +390,15 @@ export class Endpoint {
       }
       case "account-fetch":
         return this.answerAccount(message);
+      case "clipboard-read": {
+        const value = await readClipboard();
+        this.note("Read the clipboard", "clipboard");
+        return this.reply(message.call, { value });
+      }
+      case "clipboard-write":
+        await writeClipboard(message.text);
+        this.note("Changed the clipboard", "clipboard");
+        return this.reply(message.call, {});
     }
   }
 

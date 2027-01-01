@@ -98,6 +98,16 @@ export function createClient(post: (message: object) => void): Client {
         await ask("storage-remove", { key: String(key) });
       },
     }),
+    clipboard: Object.freeze({
+      readText: async () => {
+        need("clipboard", "read the clipboard");
+        return ask<string>("clipboard-read", {});
+      },
+      writeText: async (text: string) => {
+        need("clipboard", "change the clipboard");
+        await ask("clipboard-write", { text: String(text) });
+      },
+    }),
     variables: Object.freeze({
       read: async (kind: string) => {
         need("variables", "keep variables");

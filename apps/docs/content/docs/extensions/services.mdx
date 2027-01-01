@@ -83,8 +83,11 @@ That part of the server exists only when Sprocket runs one for the extension. To
 
 ## Clipboard
 
-The `clipboard` permission can be declared and reviewed, but there's no API for it yet.
+`Sprocket.clipboard` (permission `clipboard`) reads and changes the text on the clipboard:
 
-<Planned title="A clipboard API">
-  An API that reads and changes what the person copied, under the `clipboard` permission.
-</Planned>
+```ts
+const copied = await Sprocket.clipboard.readText();
+await Sprocket.clipboard.writeText(copied.toUpperCase());
+```
+
+It's for text only, up to 5 million characters. The browser can refuse, and then the promise rejects with its reason, like "Couldn't read the clipboard: Read permission denied." Most browsers only allow it just after a press, and some ask the person before an extension reads.

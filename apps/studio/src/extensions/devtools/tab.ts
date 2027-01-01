@@ -3,6 +3,7 @@ import { emit } from "../../listeners.ts";
 
 export const LOGS = "logs";
 export const PERFORMANCE = "performance";
+export const MESSAGES = "messages";
 const KEY = "sprocket:devtools-tab";
 
 let current = LOGS;
