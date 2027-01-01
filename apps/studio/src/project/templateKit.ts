@@ -177,7 +177,10 @@ type Sound = [name: string, sound: string, rest?: Partial<SoundItem>];
 /** The node with sounds its scripts can play. */
 export const withSounds = (target: SceneNode, ...sounds: Sound[]): SceneNode => {
   const made = addModifier(target, "Audio");
-  const items = sounds.map(([name, sound, rest]) => soundItem({ name, sound, ...rest }));
+  const items = sounds.map(([name, sound, rest]) =>
+    // A button's click is heard to its end in the scene it opens. Music and loops end with theirs.
+    soundItem({ name, sound, sceneOnly: !!rest?.loop || rest?.bus === "Music", ...rest }),
+  );
   return { ...made, props: { ...made.props, "audio.sounds": items } };
 };
 

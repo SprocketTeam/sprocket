@@ -12,6 +12,8 @@ export interface SoundItem {
   bus: string;
   loop: boolean;
   autoplay: boolean;
+  /** Stops when the scene or subscene changes. Off, it plays on to its end. */
+  sceneOnly: boolean;
   /** Playing it again while it plays starts another copy instead of starting over. */
   overlap: boolean;
 }
@@ -36,6 +38,7 @@ export function parseSound(item: string): SoundItem {
     bus: typeof raw.bus === "string" && raw.bus.trim() ? raw.bus.trim() : "Effects",
     loop: raw.loop === true,
     autoplay: raw.autoplay === true,
+    sceneOnly: raw.sceneOnly !== false,
     overlap: raw.overlap === true,
   };
 }

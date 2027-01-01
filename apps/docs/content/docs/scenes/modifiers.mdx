@@ -275,7 +275,7 @@ For: Node.
       type: "sounds",
       default: "empty",
       description:
-        "Its sounds, each with a name scripts play it by, an intro, a volume, a speed, a bus, and whether it loops, autoplays, or overlaps.",
+        "Its sounds, each with a name scripts play it by, an intro, a volume, a speed, a bus, and whether it loops, autoplays, stops with its scene, or overlaps.",
     },
   }}
 />
@@ -299,6 +299,12 @@ For: Node2D (not Group2D).
       default: "true",
       description:
         "Whether it can be dragged now. A script can turn it off, say once it's dropped in the right place.",
+    },
+    "draggable.axis": {
+      type: '"both" | "x" | "y"',
+      default: '"both"',
+      description:
+        "Which way it can be dragged: both, only left and right (x), or only up and down (y).",
     },
   }}
 />

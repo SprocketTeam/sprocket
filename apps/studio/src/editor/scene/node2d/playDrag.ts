@@ -22,14 +22,18 @@ export function drag(
   const toLocal = parentSpace(wrapperOf(e));
   const from = { x: e.clientX, y: e.clientY };
   const start = { x: Number(at.x) || 0, y: Number(at.y) || 0 };
+  const axis = at["draggable.axis"];
   let now = start;
   holdNode(liveId, true);
   emitSignal(node.name, "dragStarted", [], group, node.id);
   const move = (ev: PointerEvent) => {
     const d = toLocal(ev.clientX - from.x, ev.clientY - from.y);
-    now = { x: Math.round(start.x + d.x), y: Math.round(start.y + d.y) };
-    setLiveProp(liveId, "x", now.x);
-    setLiveProp(liveId, "y", now.y);
+    now = {
+      x: axis === "y" ? start.x : Math.round(start.x + d.x),
+      y: axis === "x" ? start.y : Math.round(start.y + d.y),
+    };
+    if (axis !== "y") setLiveProp(liveId, "x", now.x);
+    if (axis !== "x") setLiveProp(liveId, "y", now.y);
   };
   const end = () => {
     grip.removeEventListener("pointermove", move);

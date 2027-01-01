@@ -2354,7 +2354,7 @@ export const MODIFIERS = {
   },
   Audio: {
     on: "Node",
-    doc: "The sounds it can play by name. They stop when its node leaves the scene.",
+    doc: "The sounds it can play by name. They stop when its node leaves the scene, except that one with `sceneOnly` off plays on when the scene changes.",
     keywords: [
       "sound",
       "sounds",
@@ -2380,7 +2380,7 @@ export const MODIFIERS = {
         name: "sounds",
         kind: "sounds",
         default: [],
-        doc: "Its sounds, each with a name, an intro, a volume, a speed, a bus, and whether it loops, autoplays, or overlaps.",
+        doc: "Its sounds, each with a name, an intro, a volume, a speed, a bus, and whether it loops, autoplays, stops with its scene, or overlaps.",
       },
     ],
     signals: [
@@ -2407,6 +2407,13 @@ export const MODIFIERS = {
         kind: "boolean",
         default: true,
         doc: "Whether it can be dragged.",
+      },
+      {
+        name: "axis",
+        kind: "choice",
+        default: "both",
+        options: ["both", "x", "y"],
+        doc: "Which way it can be dragged: both, only left and right (x), or only up and down (y).",
       },
     ],
     signals: [

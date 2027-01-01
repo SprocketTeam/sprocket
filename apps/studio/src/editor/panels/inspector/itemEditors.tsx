@@ -433,5 +433,6 @@ const BUS_FLAGS = [
 const FLAGS = [
   ["loop", "Starts over when it ends."],
   ["autoplay", "Plays when the node appears."],
+  ["sceneOnly", "Stops when the scene or subscene changes. Off, it plays on to its end."],
   ["overlap", "Playing it again while it plays starts another copy instead of starting over."],
 ] as const;

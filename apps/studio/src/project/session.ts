@@ -628,7 +628,18 @@ export class AppSession {
   /** The control with the keyboard focus. */
   private focused: { liveId: string; name: string; group: string; nodeId: string } | null = null;
   /** Playing voices of Audio modifiers' sounds, by voice id: the node's live id and the sound's name. */
-  private voices = new Map<string, { owner: string; name: string }>();
+  private voices = new Map<
+    string,
+    {
+      owner: string;
+      name: string;
+      sceneOnly: boolean;
+      /** Its scene is gone, and it plays on to its end without it. */
+      left?: boolean;
+    }
+  >();
+  /** The next look at who is here follows a change of subscene. */
+  private subsceneChanged = false;
   /** Nodes with Audio seen since the scene started, so their sounds autoplay once. */
   private heardAudio = new Set<string>();
   /** The mixer's levels last sent to the speakers. */
@@ -1075,6 +1086,7 @@ export class AppSession {
     );
     const level = { ...this.level, index, key: `L${++this.loads}` };
     this.retree(() => (this.level = level));
+    this.subsceneChanged = true;
     this.placeSpawn();
     // Run them now, before the new level draws, so the player is already on its spawn.
     this.subsceneStarted();
@@ -1382,11 +1394,19 @@ export class AppSession {
     if (spec) this.host.transition?.({ ...spec, within, direction });
   }
 
+  /** A sound whose scene changes: it stops, or plays on to its end without its node. */
+  private leaveVoice(voice: string, v: { sceneOnly: boolean; left?: boolean }) {
+    if (!v.sceneOnly) return void (v.left = true);
+    this.audio.stop(voice);
+    this.voices.delete(voice);
+  }
+
   /** Stops everything: the scene's scripts and the autoloads. */
   dispose() {
     this.clearScene();
     this.stopAutoloads();
     this.audio.stopAll();
+    this.voices.clear();
     this.volumes = {};
     this.busCache = null;
     this.syncedBuses = null;
@@ -1402,8 +1422,7 @@ export class AppSession {
     this.frozen = 0;
     this.stopShaking();
     this.focused = null;
-    for (const voice of this.voices.keys()) this.audio.stop(voice);
-    this.voices.clear();
+    for (const [voice, v] of this.voices) this.leaveVoice(voice, v);
     this.heardAudio.clear();
     this.animations.clear();
     this.copies.clear();
@@ -1493,11 +1512,15 @@ export class AppSession {
         for (const item of soundItems(this.live[id]!["audio.sounds"]))
           if (item.autoplay) this.playSound(id, item.name);
       }
-    for (const [voice, { owner }] of this.voices)
-      if (!present.has(owner)) {
-        this.audio.stop(voice);
-        this.voices.delete(voice);
+    for (const [voice, v] of this.voices)
+      if (!v.left && !present.has(v.owner)) {
+        if (this.subsceneChanged) this.leaveVoice(voice, v);
+        else {
+          this.audio.stop(voice);
+          this.voices.delete(voice);
+        }
       }
+    this.subsceneChanged = false;
     for (const id of this.heardAudio) if (!present.has(id)) this.heardAudio.delete(id);
   }
 
@@ -1515,7 +1538,7 @@ export class AppSession {
       return () => false;
     }
     const voice = `${liveId}#sound:${name}#${++this.loads}`;
-    this.voices.set(voice, { owner: liveId, name });
+    this.voices.set(voice, { owner: liveId, name, sceneOnly: item.sceneOnly });
     const playing = () => this.voices.has(voice);
     // Silent speakers never say a sound ended, so nothing waits on them.
     if (!this.host.audio) {
@@ -1533,10 +1556,12 @@ export class AppSession {
       voice,
       { sound, intro, loop, volume, speed, bus },
       () => {
-        if (this.voices.delete(voice)) send("finished");
+        const left = this.voices.get(voice)?.left;
+        // Its node is gone, and the new scene can have another with the same name.
+        if (this.voices.delete(voice) && !left) send("finished");
       },
       () => {
-        if (this.voices.has(voice)) send("started");
+        if (this.voices.has(voice) && !this.voices.get(voice)!.left) send("started");
       },
     );
     return playing;

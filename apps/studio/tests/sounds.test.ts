@@ -60,10 +60,20 @@ function speakers() {
   return { audio, playing, paused, buses, routes };
 }
 
-function run(root: SceneNode, silent = false, settings: Project["settings"] = {}) {
+function run(
+  root: SceneNode,
+  silent = false,
+  settings: Project["settings"] = {},
+  next?: SceneNode,
+) {
   const project: Project = lifted({
     name: "Sounds",
-    scenes: [{ id: "main", name: root.name, root, settings: defaultsFor(SCENE_SETTINGS["2d"]) }],
+    scenes: [
+      { id: "main", name: root.name, root, settings: defaultsFor(SCENE_SETTINGS["2d"]) },
+      ...(next
+        ? [{ id: "next", name: "Next", root: next, settings: defaultsFor(SCENE_SETTINGS["2d"]) }]
+        : []),
+    ],
     settings: { ...defaultsFor(PROJECT_SETTINGS), ...settings },
   });
   const lines: string[] = [];
@@ -259,6 +269,56 @@ describe("Audio component", () => {
     expect(playing.size).toBe(0);
   });
 
+  test("a sound that isn't only for its scene plays on when the scene changes", () => {
+    const button = (sceneOnly: boolean) => {
+      const hero = withSounds(node("Sprite", "Hero"), ["click"], { sceneOnly });
+      const scene = (name: string, child: SceneNode, heard: string) => ({
+        ...script(
+          node("Group2D", name),
+          b.program({
+            scripts: [b.on("Hero", "finished", { sound: types.text }, [say(heard)])],
+          }),
+        ),
+        children: [child],
+      });
+      const clicks = script(
+        hero,
+        b.program({
+          scripts: [b.onKey("J", [b.playSound(b.text("click")), b.changeScene("Next")])],
+        }),
+      );
+      // The next scene has a node with the same name, which didn't play it.
+      const other = withSounds(node("Sprite", "Hero"), ["click"]);
+      const game = run(
+        scene("First", clicks, "first"),
+        false,
+        {},
+        scene("Root", other, "wrong one"),
+      );
+      expect(game.session.keys).toHaveLength(1);
+      return game;
+    };
+    const stops = button(true);
+    stops.press("J");
+    stops.tick(3);
+    expect(stops.playing.size).toBe(0);
+
+    const stays = button(false);
+    stays.press("J");
+    stays.tick(3);
+    expect(stays.playing.size).toBe(1);
+    [...stays.playing.values()][0]!.ended();
+    stays.tick(3);
+    expect(stays.lines).toEqual([]);
+
+    // Stopping the game stops it in any scene.
+    const stopped = button(false);
+    stopped.press("J");
+    expect(stopped.playing.size).toBe(1);
+    stopped.session.dispose();
+    expect(stopped.playing.size).toBe(0);
+  });
+
   test("the mixer's levels reach the speakers, and setVolume changes one", () => {
     const hero = script(
       node("Sprite", "Hero"),
@@ -415,6 +475,7 @@ describe("Audio component", () => {
       bus: "Effects",
       loop: false,
       autoplay: false,
+      sceneOnly: true,
       overlap: false,
     });
     expect(parseSound("not json").name).toBe("not json");
