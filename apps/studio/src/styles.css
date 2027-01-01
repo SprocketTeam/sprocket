@@ -30,7 +30,7 @@
   --dv-overlay-z-index: 999;
 }
 
-/* dockview reads a floating window's box right after moving it, so any transition (even Reduce Motion's 0.01ms) pins it in place. */
+/* dockview reads a floating window's box right after moving it, so a transition pins it in place. */
 :root .sp-float-layer > .dv-floating-overlay-host > .dv-resize-container {
   transition: none !important;
 }
