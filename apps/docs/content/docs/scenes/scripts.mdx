@@ -17,7 +17,7 @@ A node can have several scripts; they run in the order they're listed.
 
 ### One file on many nodes
 
-A script attached to several nodes runs on each, with `self` (`this` in a class) being the node it's on. Duplicating or copying a node keeps the copy on the same file, as in Godot.
+A script attached to several nodes runs on each, with `self` (`this` in a class) being the node it's on. Duplicating or copying a node copies its script too, so you can change one without the other: `Ball2` gets `Ball2.ts`, and what the script called `Ball` is now `Ball2`. Text in quotes, like `other === "Ball"`, stays the same. If the script is already on several nodes, the copy joins them and runs the same file.
 
 A script file is written for a node class (its `extends`): it attaches only to nodes of that class or a class built on it. A file with no class yet takes the class of the first node it's attached to.
 

@@ -1,5 +1,6 @@
 import {
   BUILTIN_RECORDS,
+  codeName,
   EASES,
   types,
   type AssetKind,
@@ -4355,14 +4356,20 @@ export function scriptNameProblem(project: Project, id: string, name: string): s
   return undefined;
 }
 
+/** For a script named after a node, what follows the node's name in it: "" or a number. */
+export function numberAfter(script: string, node: string): string | undefined {
+  const name = codeName(node);
+  const rest = script.startsWith(name) ? script.slice(name.length) : undefined;
+  return rest !== undefined && /^\d*$/.test(rest) ? rest : undefined;
+}
+
 /** A renamed node's script follows it while it's named after the node and on no other node. */
 export function renameOwnScripts(project: Project, node: SceneNode, from: string): Project {
-  const own = new RegExp(`^${from}(\\d*)$`);
   const renames = new Map<string, string>();
   for (const file of scriptsOf(project, node)) {
-    const match = own.exec(file.name);
-    if (!match || attachedTo(project, file.id).length > 1) continue;
-    const name = `${node.name}${match[1]}`;
+    const number = numberAfter(file.name, from);
+    if (number === undefined || attachedTo(project, file.id).length > 1) continue;
+    const name = `${codeName(node.name)}${number}`;
     if (!scriptNameProblem(project, file.id, name)) renames.set(file.id, name);
   }
   if (!renames.size) return project;

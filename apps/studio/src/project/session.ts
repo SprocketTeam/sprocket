@@ -22,6 +22,7 @@ import {
 } from "@sprocket/lang";
 import {
   allNodes,
+  attachedTo,
   copyInfo,
   anchorPoint,
   baseScriptsFor,
@@ -66,6 +67,7 @@ import {
   updateNode,
   showsSubscenes,
 } from "./model.ts";
+import { renameEventNodes } from "./refactor.ts";
 import {
   eventsBetween,
   eventsOf,
@@ -2771,8 +2773,9 @@ export class AppSession {
   ): Entry {
     const { info, checked } = this.infoIn(node, base);
     let diagnostics = checked.get(program);
-    if (!diagnostics) checked.set(program, (diagnostics = check(program, info).diagnostics));
-    const runtime = new Runtime(program, {
+    const own = base ? program : this.programOn(node, script, program);
+    if (!diagnostics) checked.set(program, (diagnostics = check(own, info).diagnostics));
+    const runtime = new Runtime(own, {
       scene: this.hostFor(node, instance, base),
       diagnostics,
       print: (text) => this.host.print(node, script, text),
@@ -2809,6 +2812,15 @@ export class AppSession {
     return entry;
   }
 
+  /** A script on several nodes waits for its own node's signals on each, not for the first one's. */
+  private programOn(node: SceneNode, script: string, program: Program): Program {
+    const homes = attachedTo(this.project, script);
+    const self = homes.length > 1 && this.infoOf(node).info.self;
+    const first = homes[0]?.node.name;
+    if (!self || !first || self === first) return program;
+    return renameEventNodes(program, new Map([[first, self]]));
+  }
+
   private sharedOf(script: string) {
     let shared = this.shared.get(script);
     if (!shared) this.shared.set(script, (shared = new Map()));
@@ -2816,7 +2828,10 @@ export class AppSession {
   }
 
   private warn(entry: Entry, handles: (script: Program["scripts"][number]) => boolean) {
-    if (entry.warned || !entry.program.scripts.some(handles)) return;
+    const program = entry.base
+      ? entry.program
+      : this.programOn(entry.node, entry.script, entry.program);
+    if (entry.warned || !program.scripts.some(handles)) return;
     entry.warned = true;
     const name =
       this.scriptsOn(entry.node).find((s) => s.script.id === entry.script)?.script.name ??

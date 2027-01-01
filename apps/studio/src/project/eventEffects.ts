@@ -12,6 +12,7 @@ import {
   allNodes,
   baseScriptsFor,
   keptPropName,
+  attachedTo,
   locateNode,
   scriptsOf,
   type Project,
@@ -37,12 +38,18 @@ export function eventHandlers(project: Project, spriteId: string): EventHandler[
   if (!found) return [];
   const own = new Set([SELF, found.node.name]);
   const byName = new Set([found.node.name]);
+  // A script on several nodes waits for its own node's events by the first one's name.
+  const names = (fileId: string, self: boolean) => {
+    const first = attachedTo(project, fileId)[0]?.node.name;
+    if (self) return first ? new Set([...own, first]) : own;
+    return new Set([...byName].filter((name) => name !== first));
+  };
   const files = [
     ...baseScriptsFor(project, found.node.type).map((ref) => ({ file: ref.script, sprite: own })),
     ...allNodes(found.scene.root).flatMap((node) =>
       scriptsOf(project, node).map((file) => ({
         file,
-        sprite: node.id === spriteId ? own : byName,
+        sprite: names(file.id, node.id === spriteId),
       })),
     ),
   ];

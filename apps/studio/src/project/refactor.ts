@@ -280,28 +280,39 @@ export function renameSceneRefs(program: Program, from: string, to: string): Pro
   };
 }
 
-export function renameNodeRefs(program: Program, from: string, to: string): Program {
+export const renameNodeRefs = (program: Program, from: string, to: string): Program =>
+  renameNodesIn(program, new Map([[from, to]]));
+
+/** Renames several nodes at once, so one can take a name another is giving up. */
+export function renameNodesIn(program: Program, names: ReadonlyMap<string, string>): Program {
   const mapped = mapProgram(program, {
-    expr: (e) => (e.kind === "prop" && e.node === from ? { ...e, node: to } : e),
+    expr: (e) => (e.kind === "prop" && names.has(e.node) ? { ...e, node: names.get(e.node)! } : e),
     stmt: (s) =>
       (s.kind === "setProp" ||
         s.kind === "nodeCall" ||
         s.kind === "clone" ||
         s.kind === "tween" ||
         s.kind === "spawnIn") &&
-      s.node === from
-        ? { ...s, node: to }
+      s.node !== undefined &&
+      names.has(s.node)
+        ? { ...s, node: names.get(s.node)! }
         : s,
   });
-  return {
-    ...mapped,
-    scripts: mapped.scripts.map((s) =>
-      s.event.kind === "signal" && s.event.node === from && !fromCopies(s.event)
-        ? { ...s, event: { ...s.event, node: to } }
-        : s,
-    ),
-  };
+  return renameEventNodes(mapped, names);
 }
+
+/** Renames only the nodes whose signals the scripts wait for. */
+export const renameEventNodes = (
+  program: Program,
+  names: ReadonlyMap<string, string>,
+): Program => ({
+  ...program,
+  scripts: program.scripts.map((s) =>
+    s.event.kind === "signal" && !fromCopies(s.event) && names.has(s.event.node)
+      ? { ...s, event: { ...s.event, node: names.get(s.event.node)! } }
+      : s,
+  ),
+});
 
 /** Props read, set or tweened under another name: `move` gives the new one, if it has one. */
 export function renamePropRefs(

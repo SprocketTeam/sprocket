@@ -4,6 +4,7 @@ import { editBuses, projectBuses } from "./buses.ts";
 import { renameInTree, renameSceneIn } from "./propSearch.ts";
 import { paragraphParts } from "./paragraph.ts";
 import { bringScripts, folderNamed, type DraftNode } from "./scriptFiles.ts";
+import { copyWithScripts, keepOwnEvents } from "./nodeCopies.ts";
 import {
   addStyleFile,
   attachStyle,
@@ -41,6 +42,7 @@ import {
   type WorkspaceLayout,
   type WorkspaceViews,
   BUILTIN_RECORDS,
+  codeName,
   NAME,
   tidyName,
   types,
@@ -1096,7 +1098,10 @@ class Store {
     patch: Partial<StudioState> = {},
     from: Project = this.state.project,
   ) {
-    const project = updateScene(from, sceneId, (s) => ({ ...s, root }));
+    const project = keepOwnEvents(
+      this.state.project,
+      updateScene(from, sceneId, (s) => ({ ...s, root })),
+    );
     this.setProject(
       project,
       {
@@ -1924,6 +1929,7 @@ class Store {
     const first = ids[0] ? locateNode(this.state.project, ids[0]) : undefined;
     if (!first) return [];
     const { scene } = first;
+    let { project } = this.state;
     let root = scene.root!;
     const top = ids.filter(
       (id) => !ids.some((o) => o !== id && findNode(findNode(root, o) ?? root, id)),
@@ -1933,7 +1939,9 @@ class Store {
       const node = findNode(root, id);
       const parent = findParent(root, id);
       if (!node || !parent) continue;
-      const copy = copyNode(root, node);
+      const made = copyWithScripts(project, root, node);
+      const { copy } = made;
+      project = made.project;
       const at = parent.children.findIndex((c) => c.id === id) + 1;
       root = updateNode(root, parent.id, (p) => ({
         ...p,
@@ -1942,9 +1950,8 @@ class Store {
       copies.push(copy.id);
     }
     if (!copies.length) return [];
-    this.changeTree(scene.id, root, `Duplicated ${copies.length} nodes`, {
-      selectedId: copies.at(-1)!,
-    });
+    const selection = { selectedId: copies.at(-1)! };
+    this.changeTree(scene.id, root, `Duplicated ${copies.length} nodes`, selection, project);
     return copies;
   }
 
@@ -1955,13 +1962,14 @@ class Store {
     const root = scene.root!;
     const parent = findParent(root, id);
     if (!parent) return;
-    const copy = copyNode(root, node);
+    const { project, copy } = copyWithScripts(this.state.project, root, node);
     const at = parent.children.findIndex((c) => c.id === id) + 1;
     const next = updateNode(root, parent.id, (p) => ({
       ...p,
       children: [...p.children.slice(0, at), copy, ...p.children.slice(at)],
     }));
-    this.changeTree(scene.id, next, `Duplicated ${node.name}`, { selectedId: copy.id });
+    const selection = { selectedId: copy.id };
+    this.changeTree(scene.id, next, `Duplicated ${node.name}`, selection, project);
     return copy.id;
   }
 
@@ -2017,9 +2025,12 @@ class Store {
     if (!scene.root) {
       const only = this.copiedNodes.length === 1 ? this.copiedNodes[0]! : undefined;
       if (!only || !canPlace(null, only.type)) return [];
-      const copy = copyNode(null, bring(only));
+      const made = copyWithScripts(project, null, bring(only));
+      const { copy } = made;
+      project = made.project;
       const selection = { sceneId: scene.id, selectedId: copy.id };
       this.changeTree(scene.id, copy, `Pasted ${copy.name}`, selection, project);
+      if (!locateNode(this.state.project, only.id)) this.copyNodes([copy.id]);
       return [copy.id];
     }
     let root = scene.root;
@@ -2033,7 +2044,10 @@ class Store {
     const copies: SceneNode[] = [];
     for (const node of this.copiedNodes) {
       if (!canPlace(parent, node.type)) continue;
-      const copy = copyNode(root, bring(node));
+      const tree = bring(node);
+      const made = copyWithScripts(project, root, tree);
+      const { copy } = made;
+      project = made.project;
       root = updateNode(root, parent.id, (p) => {
         const children = [...p.children];
         children.splice(at + copies.length, 0, copy);
@@ -2045,7 +2059,11 @@ class Store {
     const label = copies.length === 1 ? copies[0]!.name : `${copies.length} nodes`;
     const selection = { sceneId: scene.id, selectedId: copies.at(-1)!.id };
     this.changeTree(scene.id, root, `Pasted ${label}`, selection, project);
-    return copies.map((c) => c.id);
+    const ids = copies.map((c) => c.id);
+    // What was cut is the pasted nodes now, so pasting again copies their scripts too.
+    const gone = !this.copiedNodes.some((n) => locateNode(this.state.project, n.id));
+    if (gone && copies.length === this.copiedNodes.length) this.copyNodes(ids);
+    return ids;
   }
 
   private copiedFiles: FileClipboard | null = null;
@@ -2136,9 +2154,9 @@ class Store {
       (parentId ? sceneOfNode(this.state.project, parentId) : undefined) ?? this.currentScene();
     if (!scene) return;
     const scripted = bringScripts(this.state.project, draft, scripts);
-    const { project, tree } = bringStyles(scripted.project, scripted.tree, styles);
+    const styled = bringStyles(scripted.project, scripted.tree, styles);
     const root = scene.root;
-    const copy = copyNode(root, tree);
+    const { project, copy } = copyWithScripts(styled.project, root, styled.tree);
     if (!root) {
       this.changeTree(
         scene.id,
@@ -2541,7 +2559,7 @@ class Store {
     const folders = [...(before.folders ?? [])];
     const script: ScriptFile = {
       id: newId(),
-      name: freshScriptName(before, node.name),
+      name: freshScriptName(before, codeName(node.name)),
       program: emptyProgram(),
       layout: {},
       ...(kind === "code" && { code: true as const }),
@@ -2624,7 +2642,10 @@ class Store {
     const node = locateNode(project, nodeId)?.node;
     const file = findFile(project, fileId);
     if (!node || !file || !node.scripts?.includes(fileId)) return;
-    const next = updateNodeIn(project, nodeId, (n) => detachScript(n, fileId));
+    const next = keepOwnEvents(
+      project,
+      updateNodeIn(project, nodeId, (n) => detachScript(n, fileId)),
+    );
     this.setProject(
       next,
       { analyses: analyzeAll(next, this.state.analyses), reloads: this.bumpedReloads(next) },
