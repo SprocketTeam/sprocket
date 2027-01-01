@@ -108,14 +108,28 @@ if (dryRun) {
 if (!agrees(`Deploy ${version} to production, push both repositories, and publish the release?`))
   stop("Nothing was deployed or pushed. Your commits are kept.");
 
+/** Takes the release commit back, so fixes go before the one that the next run makes. */
+function undoVersion() {
+  if (!bumped) return "";
+  const undone =
+    git(root, "rev-parse", "HEAD") === releaseCommit &&
+    spawnSync("git", ["reset", "--quiet", "--keep", "HEAD~1"], { cwd: root }).status === 0;
+  return undone
+    ? ` The commit "Release ${version}" was undone.`
+    : ` The commit "Release ${version}" is still there, because something changed since. Undo it before you commit fixes.`;
+}
+
 if (!run("vpx", "scripts/version.ts", version)) stop("The version wasn't set.");
 const bumped = changesIn(root).length > 0;
 if (bumped && !run("git", "commit", "-am", `Release ${version}`))
   stop("The version wasn't committed.");
-if (!run("vp", "run", "deploy"))
-  stop(
-    `Nothing was released on GitHub. To go on, run this again.${bumped ? " To undo the version: git reset --keep HEAD~1" : ""}`,
-  );
+const releaseCommit = git(root, "rev-parse", "HEAD");
+// Ctrl+C stops the deploy, but not this, so the version is still undone.
+const keepGoing = () => {};
+process.on("SIGINT", keepGoing);
+const deployed = run("vp", "run", "deploy");
+process.off("SIGINT", keepGoing);
+if (!deployed) stop(`Nothing was released on GitHub.${undoVersion()} To go on, run this again.`);
 const tag = `v${version}`;
 if (!run("git", "tag", "-a", tag, "-m", `Sprocket ${version}`))
   stop(`${version} is live, but it wasn't tagged. Tag it ${tag}, then push nightly and main.`);
