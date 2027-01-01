@@ -1,13 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { styleText } from "node:util";
+import { attempt } from "./ask.ts";
 import { embedProblems } from "./checkEmbed.ts";
 import { hasOwnSafety } from "../packages/safety/vite.ts";
 import { hasLessons, lessonsDir } from "./lessons/find.ts";
 
 // Ships production. Everything that can fail without touching production runs first. If an app
 // then fails to deploy, the ones already shipped go back to the version they had, so production
-// never stays half new.
+// never stays half new. When a step fails, it asks whether to try again. In CI it stops instead.
 
 // The rooms server comes before the studio, which calls it. The site's pages read from the studio.
 const APPS = ["rooms", "studio", "site", "docs"];
@@ -111,44 +112,61 @@ if (refused.length) {
 
 const versions: { app: string; before: string }[] = [];
 for (const app of APPS) {
-  const live = liveVersion(app);
-  if (!live) {
-    bad(`Couldn't read which version of ${app} is live. Nothing was deployed.`);
+  let live: string | undefined;
+  const found = await attempt(
+    `Reading which version of ${app} is live`,
+    () => (live = liveVersion(app)) !== undefined,
+  );
+  if (!found) {
+    bad("Nothing was deployed.");
     process.exit(1);
   }
-  versions.push({ app, before: live });
+  versions.push({ app, before: live! });
 }
 
-const before = [
-  "vp check",
-  "vp run -r test",
-  "vpr multiplayer#build",
-  ...APPS.map((app) => `vpr ${app}#build`),
-  "vpx scripts/startWorkers.ts",
+const SHIPS_BROKEN = "What failed goes to production as it is.";
+const before: [command: string, skip?: string][] = [
+  ["vp check", SHIPS_BROKEN],
+  ["vp run -r test", SHIPS_BROKEN],
+  // A deploy can't go on without these.
+  ["vpr multiplayer#build"],
+  ...APPS.map((app): [string] => [`vpr ${app}#build`]),
+  ["vpx scripts/startWorkers.ts"],
+  // The new studio reads the templates, and the one that is live now keeps its own.
+  [
+    "vp run templates:remote",
+    "New projects can't use the missing templates until you run `vp run templates:remote`.",
+  ],
 ];
-for (const command of before) {
-  say(command);
-  if (!run(command)) {
-    bad(`${command} failed. Nothing was deployed.`);
+for (const [command, skip] of before) {
+  const done = await attempt(
+    command,
+    () => {
+      say(command);
+      return run(command);
+    },
+    { skip },
+  );
+  if (!done) {
+    bad("Nothing was deployed.");
     process.exit(1);
   }
-}
-
-// The new studio reads them, and the one that is live now keeps its own.
-say("Publishing templates");
-if (!run("vp run templates:remote")) {
-  bad("The templates didn't publish. Nothing was deployed.");
-  process.exit(1);
 }
 
 for (const [i, { app }] of versions.entries()) {
-  say(`Deploying ${app}`);
-  if (run(`vpr ${app}#deploy`)) {
-    if (app !== "studio") continue;
-    say("Checking a live embed");
-    if (await embedsWork()) continue;
-  } else bad(`${app} didn't deploy.`);
-  // Nothing reads from the docs, so the others stay live without them.
+  const shipped = await attempt(
+    `Deploying ${app}`,
+    async () => {
+      say(`Deploying ${app}`);
+      if (!run(`vpr ${app}#deploy`)) return false;
+      if (app !== "studio") return true;
+      say("Checking a live embed");
+      return embedsWork();
+    },
+    // Nothing reads from the docs, so the others stay live without them.
+    { stop: app === "docs" ? "Stop. The other apps stay live" : "Roll back every app" },
+  );
+  if (shipped) continue;
   if (app === "docs") {
     bad("The other apps are live. Run `vpr docs#deploy` to try the docs again.");
     break;
@@ -157,11 +175,12 @@ for (const [i, { app }] of versions.entries()) {
   process.exit(1);
 }
 
-say("Publishing lessons");
-if (!run("vp run lessons:remote")) {
-  bad(
-    "The apps are live, but the lessons didn't publish. Run `vp run lessons:remote` to try again.",
-  );
+const lessons = await attempt("Publishing lessons", () => {
+  say("Publishing lessons");
+  return run("vp run lessons:remote");
+});
+if (!lessons) {
+  bad("The apps are live, but the lessons aren't. Run `vp run lessons:remote` to try again.");
   process.exit(1);
 }
 say("Deployed.");

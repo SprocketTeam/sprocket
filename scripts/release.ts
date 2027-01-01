@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { closeSync, openSync, readSync, writeSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { styleText } from "node:util";
+import { ask, attempt } from "./ask.ts";
 import { nextVersion, notesFor } from "./changelog.ts";
 import { lessonsDir } from "./lessons/find.ts";
 import { groupChanges } from "./releaseGroups.ts";
@@ -32,23 +32,12 @@ const run = (command: string, ...rest: string[]) => {
   return spawnSync(command, rest, { cwd: root, stdio: "inherit" }).status === 0;
 };
 
-/** Asks in the terminal itself, which works however the task's own input and output are set up. */
-function ask(question: string): string {
-  let terminal: number;
-  try {
-    terminal = openSync("/dev/tty", "r+");
-  } catch {
-    return stop("This asks questions, so run it in a terminal. --dry-run works anywhere.");
-  }
-  try {
-    writeSync(terminal, `${styleText("bold", question)} `);
-    const typed = Buffer.alloc(4096);
-    return typed.toString("utf8", 0, readSync(terminal, typed)).trim();
-  } finally {
-    closeSync(terminal);
-  }
+function answerTo(question: string): string {
+  return (
+    ask(question) ?? stop("This asks questions, so run it in a terminal. --dry-run works anywhere.")
+  );
 }
-const agrees = (question: string) => /^y(es)?$/i.test(ask(`${question} [y/N]`));
+const agrees = (question: string) => /^y(es)?$/i.test(answerTo(`${question} [y/N]`));
 
 const changesIn = (cwd: string) =>
   git(
@@ -79,7 +68,7 @@ function commitChanges(name: string, cwd: string) {
     console.log(`\n${styleText("bold", area)}`);
     for (const { state, path } of files)
       console.log(`  ${state === "??" ? "new" : state === "D" ? "deleted" : "changed"}  ${path}`);
-    const message = ask("Commit message (empty to stop):");
+    const message = answerTo("Commit message (empty to stop):");
     if (!message) stop("Stopped. The commits made so far are kept, and the rest isn't committed.");
     git(cwd, "add", "--all", "--", ...files.map(({ path }) => path));
     const { status } = spawnSync("git", ["commit", "-m", message], { cwd, stdio: "inherit" });
@@ -125,19 +114,31 @@ if (bumped && !run("git", "commit", "-am", `Release ${version}`))
   stop("The version wasn't committed.");
 if (!run("vp", "run", "deploy"))
   stop(
-    `Nothing was released on GitHub.${bumped ? " To undo the version: git reset --keep HEAD~1" : ""}`,
+    `Nothing was released on GitHub. To go on, run this again.${bumped ? " To undo the version: git reset --keep HEAD~1" : ""}`,
   );
 const tag = `v${version}`;
-const pushed =
-  run("git", "tag", "-a", tag, "-m", `Sprocket ${version}`) &&
-  run("git", "push", "--atomic", "origin", "nightly", "nightly:main", tag);
+if (!run("git", "tag", "-a", tag, "-m", `Sprocket ${version}`))
+  stop(`${version} is live, but it wasn't tagged. Tag it ${tag}, then push nightly and main.`);
+const pushed = await attempt("The push", () =>
+  run("git", "push", "--atomic", "origin", "nightly", "nightly:main", tag),
+);
 if (!pushed)
   stop(`${version} is live, but GitHub doesn't have it. Push nightly, nightly:main, and ${tag}.`);
 // `main` here follows the one on GitHub, unless it's checked out in another worktree.
 if (!run("git", "fetch", ".", "nightly:main")) console.log("Your local main wasn't moved.");
-if (!run("git", "-C", lessonsDir, "push", "origin", "main"))
+if (
+  !(await attempt(
+    "The private repository's push",
+    () => run("git", "-C", lessonsDir, "push", "origin", "main"),
+    { skip: "You push it later." },
+  ))
+)
   stop(`${version} is live and on GitHub, but the private repository wasn't pushed.`);
 const beta = version.includes("-") ? ["--prerelease"] : [];
-if (!run("gh", "release", "create", tag, "--title", version, "--notes", notes, ...beta))
+if (
+  !(await attempt("The GitHub release", () =>
+    run("gh", "release", "create", tag, "--title", version, "--notes", notes, ...beta),
+  ))
+)
   stop(`${version} is live and tagged. Only the GitHub release is missing.`);
 console.log(`\n${styleText("green", `Sprocket ${version} is released.`)}`);
