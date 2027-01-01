@@ -3,6 +3,7 @@ import { CheckboxIndicator, Checkbox as CheckboxPrimitive } from "@ui-sdk/react/
 import { cn } from "@sprocket/ui/lib/utils";
 import { RiCheckLine, RiSubtractLine } from "@remixicon/react";
 import { isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 function Checkbox({
   className,
@@ -12,7 +13,7 @@ function Checkbox({
 }: Omit<ComponentProps<typeof CheckboxPrimitive>, "onCheckedChange"> & {
   /** Always true or false: only `checked` can be "indeterminate". */
   onCheckedChange?: (checked: boolean) => void;
-  /** Why it's disabled, shown as its native title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   return (
@@ -24,7 +25,7 @@ function Checkbox({
       {...props}
       onCheckedChange={(checked) => onCheckedChange?.(checked === true)}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <CheckboxIndicator className="grid place-content-center text-current transition-none [&>svg]:size-3.5">
         {props.checked === "indeterminate" ? <RiSubtractLine /> : <RiCheckLine />}

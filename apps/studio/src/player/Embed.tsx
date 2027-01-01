@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { RiExternalLinkLine, RiPlayFill, RiStopFill } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { urlParamsMessage } from "@sprocket/course";
@@ -95,7 +96,7 @@ export function Embed() {
                 <button
                   type="button"
                   aria-label="Run"
-                  title="Run"
+                  {...hintFor("Run")}
                   onClick={start}
                   className="grid size-16 cursor-pointer place-items-center rounded-full bg-success text-success-fg shadow-lg outline-none focus-visible:ring-4 focus-visible:ring-white/60"
                 >

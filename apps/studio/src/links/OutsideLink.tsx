@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { useContext, type ComponentProps } from "react";
 import { pressLink } from "./press.ts";
 import { planLink, TeamLinks, useLinkRule } from "./rule.ts";
@@ -21,7 +22,7 @@ export function OutsideLink({
     return (
       <a
         {...props}
-        title={title}
+        {...hintFor(title)}
         href={href}
         target="_blank"
         rel="noopener noreferrer"
@@ -38,7 +39,7 @@ export function OutsideLink({
       // A Button gives what it draws its own role, and this is still a link.
       role="link"
       aria-disabled={off || undefined}
-      title={off ? undefined : title}
+      {...hintFor(off ? undefined : title)}
       onClick={(e) => {
         onClick?.(e);
         void pressLink(e.currentTarget, address, press);

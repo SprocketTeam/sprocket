@@ -134,8 +134,8 @@ function TooltipContent<Payload = unknown>({
         "motion-tooltip w-fit origin-(--transform-origin) overflow-visible text-xs",
         size === "lg"
           ? "block max-w-sm rounded-lg bg-popover p-2.5 text-xs/relaxed text-popover-fg shadow-md ring-1 ring-fg/10"
-          : "inline-flex max-w-xs items-center gap-1.5 rounded-md bg-tooltip px-3 py-1.5 text-tooltip-fg shadow-md inset-ring inset-ring-fg/10",
-        "has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm",
+          : "inline-flex max-w-xs items-center gap-1.5 rounded bg-tooltip px-2 py-1 text-[11px]/4 text-tooltip-fg shadow-md inset-ring inset-ring-fg/10",
+        "has-data-[slot=kbd]:pr-1 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm",
         className,
       )}
       {...props}
@@ -147,7 +147,7 @@ function TooltipContent<Payload = unknown>({
             {typeof children === "function" ? children(state) : children}
           </div>
           {arrow && (
-            <TooltipPrimitive.TooltipArrow className="size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] border-fg/10 bg-tooltip fill-tooltip data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=inline-end]:border-b data-[side=inline-end]:border-l data-[side=inline-start]:border-t data-[side=inline-start]:border-r data-[side=left]:border-t data-[side=left]:border-r data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:border-r data-[side=top]:border-b data-[side=bottom]:top-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2.5" />
+            <TooltipPrimitive.TooltipArrow className="size-2 translate-y-[calc(-50%-2px)] rotate-45 rounded-[2px] border-fg/10 bg-tooltip fill-tooltip data-[side=bottom]:border-t data-[side=bottom]:border-l data-[side=inline-end]:border-b data-[side=inline-end]:border-l data-[side=inline-start]:border-t data-[side=inline-start]:border-r data-[side=left]:border-t data-[side=left]:border-r data-[side=right]:border-b data-[side=right]:border-l data-[side=top]:border-r data-[side=top]:border-b data-[side=bottom]:top-1 data-[side=inline-end]:top-1/2! data-[side=inline-end]:-left-1 data-[side=inline-end]:-translate-y-1/2 data-[side=inline-start]:top-1/2! data-[side=inline-start]:-right-1 data-[side=inline-start]:-translate-y-1/2 data-[side=left]:top-1/2! data-[side=left]:-right-1 data-[side=left]:-translate-y-1/2 data-[side=right]:top-1/2! data-[side=right]:-left-1 data-[side=right]:-translate-y-1/2 data-[side=top]:-bottom-2" />
           )}
         </>
       )}

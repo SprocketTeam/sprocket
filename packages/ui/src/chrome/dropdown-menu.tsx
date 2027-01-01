@@ -9,8 +9,9 @@ import { useRestingPointer } from "../hooks/use-resting-pointer.ts";
 import { textTitle } from "../lib/text-title.ts";
 import { isDisabled } from "../lib/disabled.ts";
 import { listKeyDown } from "../lib/list-keys.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
-/** Why a row is disabled, shown as its title. Giving one disables the row. */
+/** Why a row is disabled, shown as a hint. Giving one disables the row. */
 type Reason = { disabledWhy?: string };
 
 function DropdownMenu({ ...props }: React.ComponentProps<typeof MenuPrimitive.Menu>) {
@@ -67,7 +68,7 @@ function DropdownMenuLabel({
   return (
     <MenuPrimitive.MenuGroupLabel
       data-inset={inset}
-      title={textTitle(props.children)}
+      {...hintFor(textTitle(props.children), true)}
       className={cn(
         "block truncate px-2 py-1.5 text-xs text-muted-fg data-inset:pl-7.5",
         className,
@@ -100,7 +101,7 @@ function DropdownMenuItem({
       {...props}
       onClick={isDisabled(props.disabled, disabledWhy) ? undefined : props.onClick}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children}
     </MenuPrimitive.MenuItem>
@@ -131,7 +132,7 @@ function DropdownMenuSubTrigger({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children}
       <RiArrowRightSLine className="ml-auto" />
@@ -189,7 +190,7 @@ function DropdownMenuCheckboxItem({
       {...props}
       onClick={isDisabled(props.disabled, disabledWhy) ? undefined : props.onClick}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span
         className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4"
@@ -233,7 +234,7 @@ function DropdownMenuRadioItem({
       {...props}
       onClick={isDisabled(props.disabled, disabledWhy) ? undefined : props.onClick}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span
         className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4"

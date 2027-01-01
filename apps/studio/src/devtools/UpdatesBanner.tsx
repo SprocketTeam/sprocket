@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { plural } from "@sprocket/lang";
 import { RiPauseCircleLine } from "@remixicon/react";
 import { Button } from "@sprocket/ui/chrome/button";
@@ -11,7 +12,9 @@ export function UpdatesBanner() {
     <div
       role="status"
       className="flex h-7 shrink-0 items-center gap-2 border-y border-warning/40 bg-warning/10 px-3 text-xs text-warning"
-      title="Hot updates are paused. Resume to reload the page and apply changes. This does not affect your project (only pauses changes to Sprocket's internal codebase)."
+      {...hintFor(
+        "Hot updates are paused. Resume to reload the page and apply changes. This does not affect your project (only pauses changes to Sprocket's internal codebase).",
+      )}
     >
       <RiPauseCircleLine className="size-3.5 shrink-0" />
       <span className="font-medium">Updates paused</span>

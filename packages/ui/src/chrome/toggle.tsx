@@ -3,6 +3,7 @@ import { Toggle as TogglePrimitive } from "@ui-sdk/react/toggle";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@sprocket/ui/lib/utils";
 import { hasText, isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 const toggleVariants = cva(
   "group/toggle inline-flex items-center justify-center gap-1 rounded-md text-xs font-medium whitespace-nowrap transition-all outline-none hover:bg-accent hover:text-fg focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-accent data-[state=on]:bg-accent dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -34,7 +35,7 @@ function Toggle({
   ...props
 }: ComponentProps<typeof TogglePrimitive> &
   VariantProps<typeof toggleVariants> & {
-    /** Why it's disabled, shown as its native title. Giving one disables it. */
+    /** Why it's disabled, shown as a hint. Giving one disables it. */
     disabledWhy?: string;
   }) {
   return (
@@ -45,7 +46,7 @@ function Toggle({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     />
   );
 }

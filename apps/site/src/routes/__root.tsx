@@ -1,5 +1,6 @@
 import { LOGO, PRODUCT } from "@sprocket/course";
 import { mountPanel } from "@sprocket/devtools/panel";
+import { SharedHint } from "@sprocket/ui/chrome/shared-hint";
 import { TooltipProvider } from "@sprocket/ui/chrome/tooltip";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackDevtools } from "@tanstack/react-devtools";
@@ -61,6 +62,7 @@ function Root() {
   return (
     <TooltipProvider>
       <Outlet />
+      <SharedHint />
     </TooltipProvider>
   );
 }

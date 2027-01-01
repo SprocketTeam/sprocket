@@ -6,6 +6,7 @@ import { cn } from "@sprocket/ui/lib/utils";
 import * as React from "react";
 import { hasText, isDisabled } from "../lib/disabled.ts";
 import { keepTabFocus } from "../lib/tab-focus.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 function Tabs({
   className,
@@ -70,7 +71,7 @@ function TabsTrigger({
   disabledWhy,
   ...props
 }: React.ComponentProps<typeof TabsPrimitive.TabsTab> & {
-  /** Why it's disabled, shown as its native title. Giving one disables the tab. */
+  /** Why it's disabled, shown as a hint. Giving one disables the tab. */
   disabledWhy?: string;
 }) {
   return (
@@ -87,7 +88,7 @@ function TabsTrigger({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     />
   );
 }

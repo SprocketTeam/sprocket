@@ -15,6 +15,7 @@ import { RiArrowDownSLine, RiCloseLine, RiCheckLine } from "@remixicon/react";
 import { isDisabled, withReason } from "../lib/disabled.ts";
 import { textTitle } from "../lib/text-title.ts";
 import { moveInCombobox } from "../lib/list-keys.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 /** The look of the open list, which `ValueInput` shares. */
 const contentClass =
@@ -227,7 +228,7 @@ function ComboboxItem({
   ...props
 }: Omit<React.ComponentProps<typeof ComboboxPrimitive.ComboboxItem>, "children"> & {
   children?: React.ReactNode;
-  /** Why it's disabled, shown as its title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   const query = React.useContext(QueryContext);
@@ -240,7 +241,7 @@ function ComboboxItem({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {query
         ? React.Children.map(children, (child) =>
@@ -267,7 +268,7 @@ function ComboboxLabel({
 }: React.ComponentProps<typeof ComboboxPrimitive.ComboboxGroupLabel>) {
   return (
     <ComboboxPrimitive.ComboboxGroupLabel
-      title={textTitle(props.children)}
+      {...hintFor(textTitle(props.children), true)}
       className={cn("block truncate px-2 py-1.5 text-xs text-muted-fg", className)}
       {...props}
     />

@@ -2,6 +2,7 @@ import type * as React from "react";
 import * as SegmentedControlPrimitive from "@ui-sdk/react/segmented-control";
 import { cn } from "@sprocket/ui/lib/utils";
 import { hasText, isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 /** One of a few short choices, all in view. The mark behind the choice slides to the new one. */
 function SegmentedControl({
@@ -11,7 +12,7 @@ function SegmentedControl({
   ...props
 }: Omit<React.ComponentProps<typeof SegmentedControlPrimitive.SegmentedControl>, "children"> & {
   children?: React.ReactNode;
-  /** Why it's disabled, shown as its native title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   return (
@@ -22,7 +23,7 @@ function SegmentedControl({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <SegmentedControlPrimitive.SegmentedControlIndicator className="absolute top-(--segmented-control-indicator-top) left-(--segmented-control-indicator-left) h-(--segmented-control-indicator-height) w-(--segmented-control-indicator-width) rounded-md bg-background shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.06)] transition-[left,top,width,height] duration-(--motion-enter) ease-(--motion-ease-out) data-[activation-direction=none]:transition-none dark:shadow-none" />
       {children}
@@ -46,7 +47,7 @@ function SegmentedControlItem({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     />
   );
 }

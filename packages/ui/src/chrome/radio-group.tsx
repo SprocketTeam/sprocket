@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { Radio, RadioGroup as RadioGroupPrimitive, RadioIndicator } from "@ui-sdk/react/radio";
 import { cn } from "@sprocket/ui/lib/utils";
 import { isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 function RadioGroup({ className, ...props }: ComponentProps<typeof RadioGroupPrimitive>) {
   return <RadioGroupPrimitive className={cn("grid w-full gap-3", className)} {...props} />;
@@ -12,7 +13,7 @@ function RadioGroupItem({
   disabledWhy,
   ...props
 }: ComponentProps<typeof Radio> & {
-  /** Why it's disabled, shown as its native title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   return (
@@ -23,7 +24,7 @@ function RadioGroupItem({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <RadioIndicator className="flex size-4 items-center justify-center">
         <span className="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-fg" />

@@ -34,7 +34,7 @@ test("arrow keys reach an item that can't run", async () => {
     });
   await down();
   expect(lit()).toBe("B");
-  expect(box.querySelector("[title='Not now']")!.getAttribute("aria-disabled")).toBe("true");
+  expect(box.querySelector("[data-hint='Not now']")!.getAttribute("aria-disabled")).toBe("true");
   await down();
   expect(lit()).toBe("C");
   await act(async () => root.unmount());

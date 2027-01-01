@@ -10,6 +10,6 @@ export function isDisabled(disabled: boolean | undefined, disabledWhy: ReactNode
   return !!disabled || hasText(disabledWhy);
 }
 
-/** Lets a disabled menu row with a reason take the pointer, so its title shows on hover. */
+/** Lets a disabled menu row with a reason take the pointer, so its hint shows. */
 export const withReason = (reason: ReactNode) =>
   hasText(reason) ? "data-disabled:pointer-events-auto disabled:pointer-events-auto" : "";

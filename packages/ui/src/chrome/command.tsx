@@ -6,6 +6,7 @@ import { RiLoader4Line } from "@remixicon/react";
 import { InputGroup } from "@sprocket/ui/chrome/input-group";
 import { hasText } from "../lib/disabled.ts";
 import { textTitle } from "../lib/text-title.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 function Command({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Command>) {
   return (
@@ -83,7 +84,7 @@ function CommandLabel({
 }: React.ComponentProps<typeof CommandPrimitive.CommandGroupLabel>) {
   return (
     <CommandPrimitive.CommandGroupLabel
-      title={textTitle(props.children)}
+      {...hintFor(textTitle(props.children), true)}
       className={cn("block truncate px-2 py-1.5 text-xs text-muted-fg", className)}
       {...props}
     />
@@ -112,7 +113,7 @@ function CommandItem({
 }: Omit<React.ComponentProps<typeof CommandPrimitive.CommandItem>, "children"> & {
   children?: React.ReactNode;
   icon?: React.ReactNode;
-  /** Why it can't run, shown as its title. Arrow keys still reach it, as in a menu, and the list's `onAction` ignores it. */
+  /** Why it can't run, shown as a hint. Arrow keys still reach it, as in a menu, and the list's `onAction` ignores it. */
   disabledWhy?: string;
 }) {
   const off = hasText(disabledWhy);
@@ -124,7 +125,7 @@ function CommandItem({
       )}
       {...props}
       {...(off && { "aria-disabled": true })}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {({ pending, error }) => (
         <>

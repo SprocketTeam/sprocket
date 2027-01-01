@@ -20,8 +20,9 @@ import { useRestingPointer } from "../hooks/use-resting-pointer.ts";
 import { textTitle } from "../lib/text-title.ts";
 import { isDisabled } from "../lib/disabled.ts";
 import { listKeyDown } from "../lib/list-keys.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
-/** Why a row is disabled, shown as its title. Giving one disables the row. */
+/** Why a row is disabled, shown as a hint. Giving one disables the row. */
 type Reason = { disabledWhy?: string };
 
 let openedBy: Event | undefined;
@@ -205,7 +206,7 @@ function ContextMenuLabel({
   return (
     <MenuPrimitive.MenuGroupLabel
       data-inset={inset}
-      title={textTitle(props.children)}
+      {...hintFor(textTitle(props.children), true)}
       className={cn(
         "block truncate px-2 py-1.5 text-xs text-muted-fg data-inset:pl-7.5",
         className,
@@ -245,7 +246,7 @@ function ContextMenuItem({
       {...props}
       onClick={disabled ? undefined : props.onClick}
       disabled={disabled}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children as React.ReactNode}
     </MenuPrimitive.MenuItem>
@@ -284,7 +285,7 @@ function ContextMenuSubTrigger({
       )}
       {...props}
       disabled={disabled}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children}
       <RiArrowRightSLine className="ml-auto" />
@@ -345,7 +346,7 @@ function ContextMenuCheckboxItem({
       {...props}
       onClick={disabled ? undefined : props.onClick}
       disabled={disabled}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenuPrimitive.MenuItemIndicator>
@@ -412,7 +413,7 @@ function ContextMenuRadioItem({
       {...props}
       onClick={disabled ? undefined : props.onClick}
       disabled={disabled}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenuPrimitive.MenuItemIndicator>

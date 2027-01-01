@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { Switch as SwitchPrimitive, SwitchThumb } from "@ui-sdk/react/switch";
 import { cn } from "@sprocket/ui/lib/utils";
 import { isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 function Switch({
   className,
@@ -10,7 +11,7 @@ function Switch({
   ...props
 }: ComponentProps<typeof SwitchPrimitive> & {
   size?: "sm" | "default";
-  /** Why it's disabled, shown as its native title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   return (
@@ -22,7 +23,7 @@ function Switch({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <SwitchThumb className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-3.5 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-fg group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-fg" />
     </SwitchPrimitive>

@@ -7,9 +7,7 @@ export function baseOptions(): BaseLayoutProps {
       title: ({ href, className, ...props }) => (
         <span className={className}>
           <span className="font-heading text-base font-semibold tracking-tight">
-            <a href={siteUrl()} title={`${PRODUCT} home page`}>
-              {PRODUCT}
-            </a>{" "}
+            <a href={siteUrl()}>{PRODUCT}</a>{" "}
             <a {...props} href={href} className="font-normal text-muted-fg">
               Docs
             </a>

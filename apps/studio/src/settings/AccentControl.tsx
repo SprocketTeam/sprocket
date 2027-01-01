@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { RiCheckLine } from "@remixicon/react";
 import { cn } from "@sprocket/ui/lib/utils";
 import { setSetting, useSetting, useSettingLock } from "../settings.ts";
@@ -18,7 +19,7 @@ export function AccentControl({ id }: { id: string }) {
       id={id}
       role="group"
       aria-label="Accent Color"
-      title={lock?.why}
+      {...hintFor(lock?.why)}
       className={cn("mt-2 flex flex-wrap gap-2", lock && "opacity-50")}
     >
       {ACCENTS.map((accent) => {

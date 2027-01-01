@@ -10,6 +10,7 @@ import { cn } from "@sprocket/ui/lib/utils";
 
 import { toggleVariants } from "@sprocket/ui/chrome/toggle";
 import { hasText, isDisabled } from "../lib/disabled.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
@@ -66,7 +67,7 @@ function ToggleGroupItem({
   ...props
 }: React.ComponentProps<typeof TogglePrimitive> &
   VariantProps<typeof toggleVariants> & {
-    /** Why it's disabled, shown as its native title. Giving one disables it. */
+    /** Why it's disabled, shown as a hint. Giving one disables it. */
     disabledWhy?: string;
   }) {
   const context = React.useContext(ToggleGroupContext);
@@ -87,7 +88,7 @@ function ToggleGroupItem({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children}
     </TogglePrimitive>

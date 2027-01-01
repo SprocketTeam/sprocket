@@ -1,4 +1,5 @@
 import { LOGO, PRODUCT } from "@sprocket/course";
+import { SharedHint } from "@sprocket/ui/chrome/shared-hint";
 import { cn } from "@sprocket/ui/lib/utils";
 import { useEffect } from "react";
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
@@ -69,6 +70,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <SharedHint />
         <DevtoolsBoundary name="Devtools" quiet>
           <TanStackDevtools
             config={{ position: "middle-right" }}

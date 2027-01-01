@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { Badge } from "@sprocket/ui/chrome/badge";
 import { cn } from "@sprocket/ui/lib/utils";
 import { PROJECT_KINDS, type ProjectKind } from "./projectKinds.ts";
@@ -12,7 +13,7 @@ export function KindCards({ onPick }: { onPick: (kind: ProjectKind) => void }) {
             key={k.id}
             type="button"
             disabled={!k.type}
-            title={k.type ? undefined : "Not available yet"}
+            {...hintFor(k.type ? undefined : "Not available yet")}
             onClick={() => onPick(k)}
             className="option-card flex flex-col items-start gap-1 rounded-lg border p-3 text-left outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
           >

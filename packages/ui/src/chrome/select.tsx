@@ -17,6 +17,7 @@ import {
 import { isDisabled, withReason } from "../lib/disabled.ts";
 import { textTitle } from "../lib/text-title.ts";
 import { listKeyDown } from "../lib/list-keys.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 interface NativeSelectState {
   value: unknown;
@@ -106,7 +107,7 @@ function SelectTrigger({
 }: Omit<React.ComponentProps<typeof SelectPrimitive.SelectTrigger>, "children"> & {
   children?: React.ReactNode;
   size?: "sm" | "default";
-  /** Why it's disabled, shown as its native title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   return (
@@ -118,7 +119,7 @@ function SelectTrigger({
       )}
       {...props}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       {children}
       <RiArrowDownSLine className="pointer-events-none size-3.5 text-muted-fg" />
@@ -168,7 +169,7 @@ function SelectLabel({
     return <NativeRow slot="label">{props.children as React.ReactNode}</NativeRow>;
   return (
     <SelectPrimitive.SelectGroupLabel
-      title={textTitle(props.children)}
+      {...hintFor(textTitle(props.children), true)}
       className={cn("block truncate px-2 py-1.5 text-xs text-muted-fg", className)}
       {...props}
     />
@@ -182,7 +183,7 @@ function SelectItem({
   ...props
 }: Omit<React.ComponentProps<typeof SelectPrimitive.SelectItem>, "children"> & {
   children?: React.ReactNode;
-  /** Why it's disabled, shown as its title. Giving one disables it. */
+  /** Why it's disabled, shown as a hint. Giving one disables it. */
   disabledWhy?: string;
 }) {
   const select = React.useContext(NativeSelect);
@@ -207,7 +208,7 @@ function SelectItem({
       )}
       {...props}
       disabled={disabled}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <SelectPrimitive.SelectItemText className="flex min-w-0 flex-1 gap-2 whitespace-nowrap">
         {/* A string is marked where it matches; anything else has to come from a function. */}

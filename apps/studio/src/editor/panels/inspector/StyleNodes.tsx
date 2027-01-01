@@ -1,3 +1,4 @@
+import { hintFor } from "@sprocket/ui/lib/hint-for";
 import { RiAddLine, RiCloseLine } from "@remixicon/react";
 import { Button } from "@sprocket/ui/chrome/button";
 import {
@@ -78,7 +79,7 @@ export function StyleNodes({ style }: { style: StyleFile }) {
               type="button"
               aria-label={`Remove ${node.name}`}
               disabled={!!prefab}
-              title={prefab && `${prefab.name} has this style. Remove it there.`}
+              {...hintFor(prefab && `${prefab.name} has this style. Remove it there.`)}
               onClick={() => store.detachStyle(node.id, style.id)}
               className="flex h-full items-center rounded-r-md px-1 text-muted-fg enabled:hover:bg-accent enabled:hover:text-fg disabled:opacity-50"
             >

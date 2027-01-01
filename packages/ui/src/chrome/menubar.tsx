@@ -22,6 +22,7 @@ import {
 import { RiCheckLine } from "@remixicon/react";
 import { isDisabled } from "../lib/disabled.ts";
 import { listKeyDown } from "../lib/list-keys.ts";
+import { hintFor } from "../lib/hint-for.ts";
 
 const OrientationContext = React.createContext<"horizontal" | "vertical">("horizontal");
 
@@ -121,7 +122,7 @@ function MenubarCheckboxItem({
   children?: React.ReactNode;
 } & {
   inset?: boolean;
-  /** Why it's disabled, shown as its title. Giving one disables the row. */
+  /** Why it's disabled, shown as a hint. Giving one disables the row. */
   disabledWhy?: string;
 }) {
   const id = React.useId();
@@ -137,7 +138,7 @@ function MenubarCheckboxItem({
       {...props}
       onClick={isDisabled(props.disabled, disabledWhy) ? undefined : props.onClick}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenuPrimitive.MenuItemIndicator>
@@ -163,7 +164,7 @@ function MenubarRadioItem({
   children?: React.ReactNode;
 } & {
   inset?: boolean;
-  /** Why it's disabled, shown as its title. Giving one disables the row. */
+  /** Why it's disabled, shown as a hint. Giving one disables the row. */
   disabledWhy?: string;
 }) {
   return (
@@ -177,7 +178,7 @@ function MenubarRadioItem({
       {...props}
       onClick={isDisabled(props.disabled, disabledWhy) ? undefined : props.onClick}
       disabled={isDisabled(props.disabled, disabledWhy)}
-      title={disabledWhy || props.title}
+      {...hintFor(disabledWhy)}
     >
       <span className="pointer-events-none absolute left-2 flex size-4 items-center justify-center [&_svg:not([class*='size-'])]:size-4">
         <MenuPrimitive.MenuItemIndicator>
