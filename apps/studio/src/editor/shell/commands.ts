@@ -827,7 +827,7 @@ export const COMMANDS: Command[] = [
   },
   {
     id: "settings.project",
-    title: "Settings for This Project",
+    title: "Project Settings",
     group: "View",
     icon: RiSettings3Line,
     keywords: "workspace override",

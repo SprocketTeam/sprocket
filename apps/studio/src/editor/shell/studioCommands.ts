@@ -30,6 +30,7 @@ import {
   RiLoginBoxLine,
   RiLogoutBoxRLine,
   RiFocus3Line,
+  RiFlashlightLine,
   RiSpeedLine,
   RiCloudLine,
   RiUser3Line,
@@ -425,6 +426,21 @@ export const STUDIO_COMMANDS: Command[] = [
     icon: RiSpeedLine,
     keywords: "accessibility animation",
     run: () => setReduceMotion(!getSetting("accessibility.reduceMotion")),
+  },
+  {
+    id: "theme.instantHighlights",
+    get title() {
+      return getSetting("accessibility.instantHighlights")
+        ? "Turn Off Instant Highlights"
+        : "Turn On Instant Highlights";
+    },
+    group: "Theme",
+    icon: RiFlashlightLine,
+    keywords: "accessibility animation hover",
+    when: () => !getSetting("accessibility.reduceMotion"),
+    disabledWhy: () => "Reduce motion is on.",
+    run: () =>
+      setSetting("accessibility.instantHighlights", !getSetting("accessibility.instantHighlights")),
   },
   {
     id: "ext.import",
