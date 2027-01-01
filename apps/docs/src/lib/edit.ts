@@ -1,4 +1,4 @@
-/** Turn on once SprocketTeam/Sprocket is public. */
+/** Turn on once CONTRIBUTING.md says that pull requests are open. */
 export const EDIT_ON_GITHUB: boolean = false;
 
 const PAGES = "https://github.com/SprocketTeam/Sprocket/edit/main/apps/docs/content/docs";
