@@ -59,11 +59,12 @@ export function Loading() {
         className="flex h-dvh flex-col items-center justify-center gap-8 bg-background text-fg in-data-boot:hidden"
       >
         <BlockStack />
-        <Progress value={total ? (done / total) * 100 : null} className="sp-loader w-64">
+        {/* One step has no part done to show. */}
+        <Progress value={total > 1 ? (done / total) * 100 : null} className="sp-loader w-64">
           <ProgressLabel className="text-muted-fg">
             {held ? "Waiting for Devtools" : label}…
           </ProgressLabel>
-          <ProgressValue />
+          {total > 1 && <ProgressValue />}
         </Progress>
       </div>
       <div className="hidden in-data-[boot=failed]:contents">
