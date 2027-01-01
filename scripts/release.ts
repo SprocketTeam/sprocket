@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { styleText } from "node:util";
+import { notesFor } from "./changelog.ts";
 
 // `vp run release 1.0.0-beta.1` ships what is on `nightly`. Production goes first, and only then does
 // GitHub get the version: `main` is always what is live, and a push never deploys.
@@ -32,6 +33,8 @@ if (read("rev-parse", "HEAD") !== read("rev-parse", "origin/nightly"))
 if (read("tag", "--list", `v${version}`)) stop(`v${version} is already released.`);
 if (spawnSync("git", ["merge-base", "--is-ancestor", "origin/main", "HEAD"], { cwd: root }).status)
   stop("main has something that nightly doesn't. Merge it into nightly first.");
+const notes = notesFor(version);
+if (!notes) stop(`CHANGELOG.md in the private repository says nothing about ${version}.`);
 if (dryRun) {
   console.log(`Ready to release ${version}.`);
   process.exit(0);
@@ -49,5 +52,5 @@ const pushed =
 if (!pushed)
   stop(`${version} is live, but GitHub doesn't have it. Push nightly, nightly:main, and ${tag}.`);
 const beta = version.includes("-") ? ["--prerelease"] : [];
-if (!run("gh", "release", "create", tag, "--title", version, "--generate-notes", ...beta))
+if (!run("gh", "release", "create", tag, "--title", version, "--notes", notes, ...beta))
   stop(`${version} is live and tagged. Only the GitHub release is missing.`);
