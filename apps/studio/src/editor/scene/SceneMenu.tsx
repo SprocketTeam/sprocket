@@ -257,7 +257,7 @@ export function AddSceneMenu({
   return (
     <Hint label={label}>
       <Button
-        size="icon-xs"
+        size="icon-sm"
         variant="ghost"
         aria-label={label}
         onClick={() => {
@@ -295,7 +295,7 @@ export function NewMenu({
     <DropdownMenu>
       <Hint label="New...">
         <DropdownMenuTrigger
-          render={<ToolbarButton size="icon-xs" variant="ghost" aria-label="New" />}
+          render={<ToolbarButton size="icon-sm" variant="ghost" aria-label="New" />}
         >
           <RiAddLine />
         </DropdownMenuTrigger>

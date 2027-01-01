@@ -11,6 +11,11 @@ const stopPinch = (event: Event) => {
   if (getSetting("browser.preventZoom").pinch) event.preventDefault();
 };
 
+// Only iOS zooms in on a small input, and there `maximum-scale` stops that and still allows a pinch. Android would lose the pinch.
+const isIos = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
 // The viewport tag is outside React's tree after hydration, so this edits it directly.
 export function applyZoomLock() {
   const { doubleTap, inputFocus, pinch } = getSetting("browser.preventZoom");
@@ -21,7 +26,7 @@ export function applyZoomLock() {
     .querySelector('meta[name="viewport"]')
     ?.setAttribute(
       "content",
-      pinch ? VIEWPORT.noPinch : inputFocus ? VIEWPORT.locked : VIEWPORT.free,
+      pinch ? VIEWPORT.noPinch : inputFocus && isIos() ? VIEWPORT.locked : VIEWPORT.free,
     );
 }
 

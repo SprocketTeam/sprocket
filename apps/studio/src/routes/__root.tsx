@@ -21,8 +21,13 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: VIEWPORT.locked },
+      { name: "viewport", content: VIEWPORT.free },
       { title: PRODUCT },
+      {
+        name: "description",
+        content:
+          "Build apps and games in blocks or TypeScript, with scenes, a sprite editor, and templates, in your browser.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

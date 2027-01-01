@@ -20,6 +20,9 @@ export interface AcademyIndex {
   features: Feature[];
 }
 
+/** `GET /api/academy`. */
+export type AcademyIndexReply = AcademyIndex | { signedOut: true };
+
 export interface GradedAnswer {
   choice: number;
   correct: boolean;

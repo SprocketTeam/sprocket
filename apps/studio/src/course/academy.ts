@@ -23,7 +23,7 @@ import type {
   AnswerReply,
   CheckReply,
   GradedAnswer,
-  AcademyIndex,
+  AcademyIndexReply,
   LessonListing,
   LessonReply,
 } from "./api.ts";
@@ -230,8 +230,10 @@ function activate(api: ExtensionApi) {
     render();
   };
   const fetchIndex = async () => {
-    const { status, data } = await server<AcademyIndex>("");
-    course = data ? "loaded" : status === 401 ? "signedOut" : "offline";
+    const { data: answer } = await server<AcademyIndexReply>("");
+    const signedOut = !!answer && "signedOut" in answer;
+    const data = signedOut ? undefined : answer;
+    course = data ? "loaded" : signedOut ? "signedOut" : "offline";
     listings = data?.lessons ?? [];
     done = data?.done ?? [];
     features = data?.features ?? [];

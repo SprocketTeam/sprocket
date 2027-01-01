@@ -753,7 +753,7 @@ function SideBarTitle({ view, title }: { view: SidebarView; title: string }) {
             <DropdownMenu>
               <Hint label="Sections">
                 <DropdownMenuTrigger
-                  render={<Button variant="ghost" size="icon-xs" aria-label="Sections" />}
+                  render={<Button variant="ghost" size="icon-sm" aria-label="Sections" />}
                 >
                   <RiMoreLine />
                 </DropdownMenuTrigger>
@@ -763,7 +763,7 @@ function SideBarTitle({ view, title }: { view: SidebarView; title: string }) {
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          <IconButton label="Close" size="icon-xs" onClick={closeSidebar}>
+          <IconButton label="Close" size="icon-sm" onClick={closeSidebar}>
             <RiCloseLine />
           </IconButton>
         </div>

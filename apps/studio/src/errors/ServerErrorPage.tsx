@@ -14,7 +14,7 @@ export function ServerErrorPage({ theme }: { theme: string | undefined }) {
     <html lang="en" className={system ? "overscroll-none" : `overscroll-none ${theme}`}>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content={VIEWPORT.locked} />
+        <meta name="viewport" content={VIEWPORT.free} />
         <title>{PRODUCT}</title>
         <link rel="stylesheet" href={appCss} />
         <link rel="icon" href={LOGO} />
