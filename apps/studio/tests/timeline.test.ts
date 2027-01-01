@@ -49,12 +49,33 @@ describe("Timeline restore", () => {
     store.renameProject("First");
     const first = store.state.timeline.at(-1)!;
     store.renameProject("Second");
-    const entries = store.state.timeline.length;
+    const { undo: steps } = store.history.size;
     store.restore(first.id);
-    expect(store.undoableRestore()).toBeTruthy();
-    store.undoRestore();
+    expect(store.history.size.undo).toBe(steps + 1);
+    expect(store.undoableRestore()).toBe(store.state.timeline.at(-1));
+
+    const step = (direction: "undo" | "redo") => {
+      const batch = direction === "undo" ? store.history.takeUndo() : store.history.takeRedo();
+      expect(batch).toHaveLength(1);
+      store.applyHistory(batch[0] as Parameters<typeof store.applyHistory>[0], direction);
+    };
+    step("undo");
     expect(store.state.project.name).toBe("Second");
-    expect(store.state.timeline).toHaveLength(entries);
+    expect(store.undoableRestore()).toBeUndefined();
+    step("redo");
+    expect(store.state.project.name).toBe("First");
+    step("undo");
+    step("undo");
+    expect(store.state.project.name).toBe("First");
+  });
+
+  test("isn't the next thing to undo after another edit", () => {
+    fresh();
+    store.renameProject("First");
+    const first = store.state.timeline.at(-1)!;
+    store.renameProject("Second");
+    store.restore(first.id);
+    store.history.pushBlocks("script", "typing");
     expect(store.undoableRestore()).toBeUndefined();
   });
 

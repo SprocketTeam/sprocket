@@ -20,6 +20,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@sprocket/ui/chrome/tooltip";
+import { undo } from "../../blocks/undoBridge.ts";
 import { projectDiff } from "../../project/changes.ts";
 import { store, useStudio, type TimelineEntry } from "../../project/store.ts";
 import { openTimelineDiff } from "../shell/dock/dock.ts";
@@ -45,6 +46,11 @@ function dayTitle(time: number, now: number) {
 
 function compareWithCurrent(entry: TimelineEntry) {
   openTimelineDiff({ from: entry.id, to: "current" }, `${sideTitle(entry)} ↔ Current`);
+}
+
+// An edit can come between the row showing this and the click.
+function undoRestore() {
+  if (store.undoableRestore()) undo();
 }
 
 function compareWithPrevious(entry: TimelineEntry, previous: TimelineEntry) {
@@ -194,7 +200,7 @@ function EntryItem({
         </TooltipTrigger>
         {undoable ? (
           <Hint label="Undo restore">
-            <SidebarMenuAction aria-label="Undo restore" onClick={() => store.undoRestore()}>
+            <SidebarMenuAction aria-label="Undo restore" onClick={undoRestore}>
               <RiArrowGoBackLine />
             </SidebarMenuAction>
           </Hint>
@@ -234,9 +240,7 @@ function EntryItem({
         >
           Restore
         </ContextMenuItem>
-        {undoable && (
-          <ContextMenuItem onClick={() => store.undoRestore()}>Undo Restore</ContextMenuItem>
-        )}
+        {undoable && <ContextMenuItem onClick={undoRestore}>Undo Restore</ContextMenuItem>}
         <ContextMenuSeparator />
         <ContextMenuItem
           disabledWhy={newest ? "This is the current version." : undefined}

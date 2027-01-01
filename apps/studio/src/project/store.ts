@@ -694,19 +694,12 @@ class Store {
     this.replaceProject(entry.project, `Restored to ${clockTime(source.time)}`, source);
   }
 
+  /** The newest version, while it's a restore that Undo would take back next. */
   undoableRestore() {
-    const { timeline } = this.state;
-    const last = timeline[timeline.length - 1];
-    return last?.restoredFrom && timeline.length > 1 ? last : undefined;
-  }
-
-  undoRestore() {
-    const { timeline } = this.state;
-    if (!this.undoableRestore()) return;
-    const before = timeline[timeline.length - 2]!;
-    this.state = { ...this.state, timeline: timeline.slice(0, -1) };
-    this.saveTimeline();
-    this.replaceProject(before.project);
+    const last = this.state.timeline.at(-1);
+    const step = this.history.peekUndo();
+    const next = step?.kind === "project" && step.label === last?.label;
+    return last?.restoredFrom && next ? last : undefined;
   }
 
   /** Names the next edit, so Inspector and gizmo edits with the same key in a burst are one step. */
@@ -781,14 +774,17 @@ class Store {
     label?: string,
     restoredFrom?: TimelineEntry["restoredFrom"],
   ) {
-    if (label) this.record(label, project, restoredFrom);
+    if (label && !restoredFrom) this.record(label, project);
     const scene = findScene(project, this.state.sceneId) ?? mainScene(project);
-    this.setProject(project, {
+    const patch = {
       sceneId: scene?.id ?? "",
       selectedId: this.keptSelection(scene),
       analyses: analyzeAll(project),
       reloads: this.bumpedReloads(project),
-    });
+    };
+    // A restored version is an edit, with a step to undo.
+    if (restoredFrom) return this.setProject(project, patch, label, restoredFrom);
+    this.setProject(project, patch);
     emit(this.editListeners);
   }
 
@@ -1026,7 +1022,12 @@ class Store {
   /** The script whose blocks are being made from its typed text. */
   private typing: string | undefined;
 
-  private setProject(next: Project, patch: Partial<StudioState> = {}, label?: string) {
+  private setProject(
+    next: Project,
+    patch: Partial<StudioState> = {},
+    label?: string,
+    restoredFrom?: TimelineEntry["restoredFrom"],
+  ) {
     const before = this.state.project;
     const project = keepLayouts(
       before,
@@ -1035,7 +1036,7 @@ class Store {
       this.typing,
     );
     if (label) {
-      this.record(label, project);
+      this.record(label, project, restoredFrom);
       this.pushHistory(before, project, label);
     }
     this.set({ project, ...patch });
