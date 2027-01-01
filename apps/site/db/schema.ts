@@ -180,13 +180,16 @@ export const siteSwitch = sqliteTable("site_switch", {
 });
 
 /**
- * Who is staff, and their role (`lib/staff/permissions.ts`). While nobody here is
- * elevated, the emails in `STAFF_EMAILS` are.
+ * The roles (`lib/staff/permissions.ts`) of the people in the Sprocket Team organization. A row
+ * counts only with its membership there, and goes with it. While nobody here is elevated, the
+ * emails in `STAFF_EMAILS` are.
  */
 export const staffMember = sqliteTable("staff_member", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
+  /** Null counts for nothing. */
+  memberId: text("member_id").references(() => member.id, { onDelete: "cascade" }),
   /** `StaffRole`. */
   role: text("role").notNull().default("support"),
   /** `role` replaced these two. Nothing reads them. */
@@ -473,6 +476,8 @@ export const organization = sqliteTable("organization", {
   usernameSignIn: integer("username_sign_in", { mode: "boolean" }).notNull().default(true),
   /** Its people may switch between accounts. Only elevated staff change it. */
   switching: integer("switching", { mode: "boolean" }).notNull().default(false),
+  /** Sprocket Team, which staff are in. Only `staffAccess.ts` sets it, because anyone can ask for its name. */
+  staffTeam: integer("staff_team", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
 

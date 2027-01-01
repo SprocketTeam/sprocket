@@ -55,6 +55,23 @@ export async function world(...people: string[]) {
         id,
         role,
       ),
+    /** In the Sprocket Team organization, with a role. */
+    staff: (id: string, role = "support") => {
+      run(
+        "insert or ignore into organization (id, name, slug, status, staff_team, created_at) values ('sprocket-team', 'Sprocket Team', 'sprocket-team', 'approved', 1, 1)",
+      );
+      run(
+        "insert into member (id, organization_id, user_id, role, created_at) values (?, 'sprocket-team', ?, 'instructor', 1)",
+        `staff:${id}`,
+        id,
+      );
+      run(
+        "insert into staff_member (user_id, member_id, role, created_at) values (?, ?, ?, 1)",
+        id,
+        `staff:${id}`,
+        role,
+      );
+    },
     follow: (a: string, b: string, at = 1) => run("insert into follow values (?, ?, ?)", a, b, at),
     block: (a: string, b: string) => run("insert into block values (?, ?, 1)", a, b),
     here: (id: string, at = NOW, offline = false) =>

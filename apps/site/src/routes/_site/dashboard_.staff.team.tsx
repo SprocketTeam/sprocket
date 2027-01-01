@@ -111,7 +111,7 @@ function Member({
             disabled={busy}
             confirm={{
               title: mine ? "Leave staff?" : `Remove ${username} from staff?`,
-              description: `${mine ? "You" : "They"} lose the staff dashboard at once. The account stays.`,
+              description: `${mine ? "You" : "They"} leave the Sprocket Team organization and lose the staff dashboard at once. The account stays.`,
               action: "Remove",
             }}
             onClick={() => send({ do: "remove", userId })}

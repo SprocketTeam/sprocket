@@ -173,7 +173,7 @@ test("staff find anyone, and add only adults with a verified email", async () =>
   w.age("sammy", "teen");
   w.run("update user set email_verified = 0 where id = 'sam_b'");
   expect(await find({ for: "new-staff" }, "sam")).toEqual(["samuel"]);
-  w.run("insert into staff_member (user_id, created_at) values ('samuel', 1)");
+  w.staff("samuel");
   expect(await find({ for: "new-staff" }, "sam")).toEqual([]);
   expect(await findUsernames(w.db, "owner", { for: "user" }, "sam", NOW)).toHaveLength(4);
   expect((await findUsernames(w.db, "owner", { for: "user" }, "sammy", NOW))[0]?.id).toBe("sammy");

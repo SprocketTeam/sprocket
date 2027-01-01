@@ -280,6 +280,7 @@ const org = () => ({
   memberTeams: false,
   usernameSignIn: true,
   switching: false,
+  staffTeam: false,
   offlineAllowed: true,
   slug: "school",
   logo: null,

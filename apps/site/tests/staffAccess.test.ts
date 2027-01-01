@@ -80,8 +80,7 @@ beforeEach(async () => {
   now.user = null;
 });
 
-const row = (id: string, role: StaffRole) =>
-  w.run("insert into staff_member (user_id, role, created_at) values (?, ?, 1)", id, role);
+const row = (id: string, role: StaffRole) => w.staff(id, role);
 const access = (id: string) => staffAccess(w.db, person(id), WAY_IN);
 
 describe("who is staff", () => {
@@ -114,6 +113,49 @@ describe("who is staff", () => {
     // The setting doesn't bring someone back.
     await removeStaff(w.db, person("boss"), WAY_IN, "second", NOW);
     expect(await access("second")).toBeNull();
+  });
+
+  it("is only people in the Sprocket Team organization", async () => {
+    row("pat", "elevated");
+    await addStaff(w.db, person("pat"), WAY_IN, "helper", "admin", NOW);
+    const roles = () =>
+      w.all("select user_id, role from member where organization_id = 'sprocket-team' order by 1");
+    expect(roles()).toEqual([
+      { user_id: "helper", role: "instructor" },
+      { user_id: "pat", role: "instructor" },
+    ]);
+    await setStaff(w.db, person("pat"), WAY_IN, { userId: "helper", role: "elevated" }, NOW);
+    expect(roles()[0]).toEqual({ user_id: "helper", role: "owner" });
+    // Leaving ends it, and coming back from an invitation doesn't bring it back.
+    w.run("delete from member where user_id = 'helper'");
+    expect(await access("helper")).toBeNull();
+    expect(w.all("select * from staff_member where user_id = 'helper'")).toEqual([]);
+    w.join("sprocket-team", "helper", "owner");
+    expect(await access("helper")).toBeNull();
+    expect(await staffList(w.db, WAY_IN)).toHaveLength(1);
+    // A membership somewhere else doesn't count.
+    w.organization("club");
+    w.join("club", "second", "owner");
+    w.run(
+      "insert into staff_member (user_id, member_id, role, created_at) values ('second', 'club:second', 'elevated', 1)",
+    );
+    expect(await access("second")).toBeNull();
+    await removeStaff(w.db, person("pat"), WAY_IN, "helper", NOW);
+    expect(roles().map(({ user_id }) => user_id)).toEqual(["pat"]);
+  });
+
+  it("has a way in again after the organization is deleted", async () => {
+    row("pat", "elevated");
+    w.run("delete from organization where id = 'sprocket-team'");
+    expect(await access("pat")).toBeNull();
+    expect(await access("boss")).toEqual({ role: "elevated" });
+    w.organization("other");
+    w.run("update organization set slug = 'sprocket-team'");
+    await addStaff(w.db, person("boss"), WAY_IN, "pat", "support", NOW);
+    expect(await access("pat")).toEqual({ role: "support" });
+    expect(w.all("select slug from organization where staff_team = 1")).toEqual([
+      { slug: expect.stringMatching(/^sprocket-team-\w{8}$/) },
+    ]);
   });
 
   it("lists the setting's people before there's a table", async () => {

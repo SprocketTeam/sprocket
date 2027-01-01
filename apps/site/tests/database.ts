@@ -45,8 +45,8 @@ export async function database() {
   const folder = new URL("../db/migrations/", import.meta.url);
   for (const file of readdirSync(folder).sort())
     if (file.endsWith(".sql")) sqlite.exec(readFileSync(new URL(file, folder), "utf8"));
-  // The migrations make Sprocket's own account; tests start with none.
-  sqlite.exec("delete from user");
+  // The migrations make Sprocket's own account and organization; tests start with none.
+  sqlite.exec("delete from user; delete from organization");
   const d1 = d1Of(sqlite);
   return { sqlite, d1, db: createDb(d1 as never) as unknown as typeof realDb };
 }

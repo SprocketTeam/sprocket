@@ -82,7 +82,10 @@ describe("who may", () => {
     expect(await may()).toBe(true);
     site.sqlite.exec("update organization set switching = 0");
     expect(await may()).toBe(false);
-    site.sqlite.exec(`insert into staff_member (user_id, created_at) values ('${ids.ana}', 1)`);
+    site.sqlite.exec(
+      `insert into member (id, organization_id, user_id, role, created_at) values ('s', 'sprocket-team', '${ids.ana}', 'instructor', 1);
+       insert into staff_member (user_id, member_id, created_at) values ('${ids.ana}', 's', 1);`,
+    );
     expect(await may()).toBe(true);
     ban("ana");
     expect(await may()).toBe(false);
