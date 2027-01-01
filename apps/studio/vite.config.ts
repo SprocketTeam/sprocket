@@ -61,6 +61,18 @@ export const noAgentBridge: Plugin = {
   },
 };
 
+const GENERATORS = /^blockly\/(dart|javascript|lua|php|python)$/;
+const NO_GENERATOR = "\0sprocket:no-generator";
+
+/** Blockly's color and text fields import every code generator, for blocks that we don't install. */
+const noBlocklyGenerators: Plugin = {
+  name: "sprocket:no-blockly-generators",
+  apply: "build",
+  enforce: "pre",
+  resolveId: (id) => (GENERATORS.test(id) ? NO_GENERATOR : undefined),
+  load: (id) => (id === NO_GENERATOR ? "export {};" : undefined),
+};
+
 export default defineConfig(({ mode }) => {
   // The desktop app (`--mode desktop`) loads a static SPA, so it skips Void's Worker build.
   // Prerendering reloads this config without the mode, so the env var carries it over.
@@ -132,6 +144,7 @@ export default defineConfig(({ mode }) => {
             !desktop && workerSkipsAssets,
             desktop && desktopSkipsHeaders,
             noAgentBridge,
+            noBlocklyGenerators,
             // `ANALYZE=1 vp build` writes what each chunk holds to bundle.md, for the client only.
             !!process.env.ANALYZE &&
               Object.assign(bundleAnalyzerPlugin({ fileName: "bundle.md", format: "md" }), {
