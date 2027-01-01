@@ -1250,7 +1250,7 @@ function showTypeParts(input: Blockly.Input, at: number, type: Type, change: (ty
   }
 }
 
-function setVariableType(block: Stateful<LetExtra>, type: Type) {
+export function setVariableType(block: Stateful<LetExtra>, type: Type) {
   const before = block.extra;
   if (JSON.stringify(before.type) === JSON.stringify(type)) return;
   Blockly.Events.setGroup(true);
@@ -1278,12 +1278,32 @@ function startOver(block: Blockly.Block, type: Type) {
   if (!typed) return;
   if (now && !now.isShadow()) now.dispose(false);
   const { shadow, block: made } = valueState(defaultValue(type, programOf(block)?.records ?? []));
-  connection.setShadowState(shadow ?? { type: HOLE });
-  if (made)
-    Blockly.serialization.blocks.appendInternal(made, block.workspace, {
-      parentConnection: connection,
-      recordUndo: true,
-    });
+  setSlot(connection, shadow ?? { type: HOLE });
+  if (made) appendTo(connection, made);
+}
+
+/** Changes what's typed in a slot, as part of the step to undo. */
+export function setSlot(connection: Blockly.Connection, after: BlockState) {
+  const input = connection.getParentInput();
+  const before = (connection.getShadowState(true) ?? { type: HOLE }) as BlockState;
+  connection.setShadowState(after);
+  if (input)
+    Blockly.Events.fire(new SlotChange(connection.getSourceBlock(), input.name, before, after));
+}
+
+/** Makes a block on a connection. A new block's event doesn't say where it goes, so redo needs the connecting as its own event. */
+export function appendTo(connection: Blockly.Connection, state: BlockState): Blockly.Block {
+  const owner = connection.getSourceBlock();
+  // Where it's going, so it doesn't bump what sits at the origin.
+  const { x, y } = owner.getRelativeToSurfaceXY();
+  const made = Blockly.serialization.blocks.append(
+    { ...(state as Blockly.serialization.blocks.State), x, y },
+    owner.workspace,
+    { recordUndo: true },
+  );
+  const end = made.outputConnection ?? made.previousConnection;
+  if (end) connection.connect(end);
+  return made;
 }
 
 const typeLabel = (t: Type) => (t.kind === "void" ? "nothing" : describeType(t));
@@ -3301,25 +3321,20 @@ export function turnIntoText(literal: Blockly.Block, text: string) {
   if (!group) Blockly.Events.setGroup(true);
   try {
     if (literal.isShadow()) {
-      const input = slot?.getParentInput();
-      if (!slot || !input) return;
-      const before: BlockState = {
-        type: literal.type,
-        id: literal.id,
-        fields: { NUM: Number(literal.getFieldValue("NUM")) },
-      };
-      slot.setShadowState(after);
-      Blockly.Events.fire(new SlotChange(slot.getSourceBlock(), input.name, before, after));
+      if (slot) setSlot(slot, after);
       return;
     }
     const { workspace } = literal;
     const { x, y } = literal.getRelativeToSurfaceXY();
     literal.dispose(false);
-    Blockly.serialization.blocks.appendInternal(
-      { type: after.type, fields: after.fields, ...(!slot && { x, y }) },
-      workspace,
-      { recordUndo: true, ...(slot && { parentConnection: slot }) },
-    );
+    const typed: BlockState = { type: after.type, fields: after.fields };
+    if (slot) appendTo(slot, typed);
+    else
+      Blockly.serialization.blocks.append(
+        { ...(typed as Blockly.serialization.blocks.State), x, y },
+        workspace,
+        { recordUndo: true },
+      );
   } finally {
     Blockly.Events.setGroup(group);
   }

@@ -5,7 +5,7 @@ import { blocksHost } from "./host.ts";
 import { kept } from "../hot.ts";
 import { appWords } from "./descriptions.ts";
 import { callForms } from "./completion.ts";
-import { changeSceneLabel, nodesThatHold, programOf, sceneOf } from "./definitions.ts";
+import { appendTo, changeSceneLabel, nodesThatHold, programOf, sceneOf } from "./definitions.ts";
 import {
   extensionType,
   HOLE,
@@ -322,10 +322,14 @@ export function applySwitch(block: Blockly.BlockSvg, change: Switch) {
   Blockly.Events.setGroup(true);
   try {
     block.dispose(false);
-    const made = Blockly.serialization.blocks.appendInternal(
-      { ...(state as Blockly.serialization.blocks.State), ...(!parent && { x: at.x, y: at.y }) },
-      workspace,
-      { recordUndo: true, ...(parent && { parentConnection: parent }) },
+    const made = (
+      parent
+        ? appendTo(parent, state)
+        : Blockly.serialization.blocks.append(
+            { ...(state as Blockly.serialization.blocks.State), x: at.x, y: at.y },
+            workspace,
+            { recordUndo: true },
+          )
     ) as Blockly.BlockSvg;
     made.render();
     Blockly.getFocusManager().focusNode(made);

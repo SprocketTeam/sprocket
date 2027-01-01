@@ -9,7 +9,13 @@ import { fitComments } from "./commentFit.ts";
 import { callForms, type Point } from "./completion.ts";
 import { installBlocklyChrome, pointerPosition } from "@sprocket/ui/blockly";
 import { getSetting } from "../settings.ts";
-import { onCustomColors, programOf, registerBlocks, themeBlockStyles } from "./definitions.ts";
+import {
+  onCustomColors,
+  programOf,
+  registerBlocks,
+  setSlot,
+  themeBlockStyles,
+} from "./definitions.ts";
 import { PALETTES, type BlockTheme } from "./palette.ts";
 import { installDropdownArrow } from "./icons.ts";
 import { RENDERER, registerRenderer } from "./renderer.ts";
@@ -602,7 +608,7 @@ export function insert(
   if (ownGroup) Blockly.Events.setGroup(true);
   try {
     if (target.kind === "connection" && LITERALS.has(state.type)) {
-      target.connection.setShadowState(state);
+      setSlot(target.connection, state);
       const literal = target.connection.targetBlock() as Blockly.BlockSvg | null;
       if (literal) Blockly.getFocusManager().focusNode(literal.inputList[0]!.fieldRow[0]!);
       return literal;
