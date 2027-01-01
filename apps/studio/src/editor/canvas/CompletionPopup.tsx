@@ -293,6 +293,7 @@ export function CompletionPopup({
             autoFocus
             showTrigger={false}
             placeholder={PLACEHOLDER[choice.placement.mode]}
+            aria-label={heading}
             aria-keyshortcuts={typing ? undefined : "Shift+ArrowDown Shift+ArrowUp"}
             className="m-1 h-7 w-auto border-none bg-input/20 font-mono text-xs shadow-none"
             onKeyDown={(e) => {
