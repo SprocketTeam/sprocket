@@ -130,9 +130,7 @@ export function NodeRowContent({
       {typeof layer === "string" && layer && (showLayers || !layered) && (
         <Hint
           label={
-            layered
-              ? `Draws on ${layer}`
-              : `${node.type} nodes can't be on a layer. Put it in a 2D node on ${layer}.`
+            !layered && `${node.type} nodes can't be on a layer. Put it in a 2D node on ${layer}.`
           }
         >
           <span

@@ -36,7 +36,7 @@ function InlineEdit({
               onDoubleClick={stop}
               onPointerDown={stop}
               className={cn(
-                "m-0 block h-auto w-full min-w-0 flex-1 rounded-sm border-0 bg-fg/10 p-0 text-inherit outline-none [font:inherit] [letter-spacing:inherit] aria-invalid:bg-destructive/15",
+                "m-0 block h-auto w-full min-w-0 flex-1 rounded-sm border-0 bg-background px-1 py-0 text-fg ring-1 ring-ring outline-none ring-inset [font:inherit] [letter-spacing:inherit] aria-invalid:ring-destructive",
                 className,
               )}
               {...props}

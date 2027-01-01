@@ -333,6 +333,22 @@ export const SETTINGS: Setting[] = [
     set: flag("explorer.showLayers"),
   },
   {
+    id: "explorer.doubleClick",
+    category: "Explorer",
+    title: "Double-Click a Node",
+    description:
+      "Open shows a sprite's image, an animation, a prefab, or a subscene where it's edited, and renames a node that has nothing to open. Open Images In and Open Animations In say where those two open.",
+    default: settingDefault("explorer.doubleClick"),
+    choices: [
+      { value: "open", label: "Open" },
+      { value: "rename", label: "Rename" },
+    ],
+    useValue: () => useSetting("explorer.doubleClick"),
+    set: guarded(SETTING_DEFS["explorer.doubleClick"].check, (v) =>
+      setSetting("explorer.doubleClick", v),
+    ),
+  },
+  {
     id: "editor.enterKey",
     category: "Explorer",
     title: "Enter Key",

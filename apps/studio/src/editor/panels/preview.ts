@@ -222,18 +222,17 @@ export function opensOnDoubleClick(project: Project, node: SceneNode) {
   );
 }
 
-/** Opens a node: a placed scene opens its scene, a Sprite with a picture the Sprite Editor, and one the Scene view draws shows there; otherwise a Subscenes node opens its starting subscene, an Animation its timeline, and the rest preview. */
+/** Opens a node: a placed scene opens its scene, a Sprite with a picture the Sprite Editor, a Subscenes node its starting subscene, and one the Scene view draws shows there; otherwise an Animation opens its timeline, and the rest preview. */
 export function openNode(project: Project, node: SceneNode) {
   if (node.instance) return openScene(node.instance);
   if (opensPreview(node) && ofNode(project, node))
     return openPreview({ kind: "node", id: node.id });
   if (spriteImageOf(node)) return openInSpriteEditor(node);
-  if (drawnInSceneView(node)) return showInSceneView(node);
   if (showsSubscenes(node.type)) {
     const start = subsceneIds(project, node)[startSubscene(project, node)];
-    if (start) openScene(start);
-    return;
+    if (start) return openScene(start);
   }
+  if (drawnInSceneView(node)) return showInSceneView(node);
   const edit = editorOf(node);
   if (edit) return edit();
   if (ofNode(project, node)) openPreview({ kind: "node", id: node.id });

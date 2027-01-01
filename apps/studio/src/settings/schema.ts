@@ -108,6 +108,7 @@ export const SETTINGS = {
   "explorer.lines": define("general", "selected", oneOf("selected", "all", "off")),
   "explorer.showClones": define("general", true, isBoolean),
   "explorer.showLayers": define("general", true, isBoolean),
+  "explorer.doubleClick": define("general", "open", oneOf("open", "rename")),
   "editor.enterKey": define("general", "auto", oneOf("auto", "rename", "open")),
   "files.newScripts": define("general", "blocks", oneOf("blocks", "code")),
   "run.onStop": define("general", "ask", oneOf("ask", "keep", "discard")),

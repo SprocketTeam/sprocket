@@ -24,9 +24,9 @@ import { takesAssets } from "../../../project/assetDrop.ts";
 import { findNode, findParent, nodeSpec, type SceneNode } from "../../../project/model.ts";
 import { droppedAssetId, droppedAssetIds, hasAssetDrag } from "../../../project/assets.ts";
 import { NODE_DRAG_TYPE } from "../../../project/backpackNodes.ts";
-import { openNode } from "../preview.ts";
+import { openNode, opensOnDoubleClick } from "../preview.ts";
 import { frameNode } from "../../scene/frame.ts";
-import { openScene } from "../../scene/prefabMode.ts";
+import { getSetting } from "../../../settings.ts";
 import { projectSceneWord } from "../../../project/appProject.ts";
 import { editState } from "../../../project/editState.ts";
 import { askedIn, clonesIn, madeIn, runningPrefix } from "../../../project/runningIn.ts";
@@ -41,6 +41,7 @@ import { setSetting, useSetting } from "../../../settings.ts";
 import { carryProps } from "../../../ui/carryProps.ts";
 import { rowKey } from "../../../ui/rowKeys.ts";
 import { CreateRoot, MakeProject } from "./SceneEmptyStates.tsx";
+import { PrefabBack } from "./PrefabBack.tsx";
 import { SubsceneSwitcher } from "./SubsceneSwitcher.tsx";
 import { guidesOf } from "./guides.ts";
 import { NodeMenu } from "./NodeMenu.tsx";
@@ -312,6 +313,7 @@ export function SceneTree() {
 
   return (
     <div className="flex size-full flex-col">
+      <PrefabBack />
       <SubsceneSwitcher />
       <SelectionBar count={picked.length} onClear={() => focusRow(selectedId)}>
         <SelectionButton label="Cut" icon={<RiScissorsCutLine />} onClick={() => cut(picked)} />
@@ -461,7 +463,12 @@ export function SceneTree() {
                     }}
                     onDoubleClick={() => {
                       if (renaming === node.id) return;
-                      if (node.instance) openScene(node.instance);
+                      const { project } = store.state;
+                      if (
+                        getSetting("explorer.doubleClick") === "open" &&
+                        opensOnDoubleClick(project, node)
+                      )
+                        openNode(project, node);
                       else setRenaming(node.id);
                     }}
                     className={cn(

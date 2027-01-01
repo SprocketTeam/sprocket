@@ -27,8 +27,18 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from "@sprocket/ui/chrome/context-menu";
-import { locateNode, nodeSpec, seenByAll, type SceneNode } from "../../../project/model.ts";
+import {
+  locateNode,
+  nodeSpec,
+  seenByAll,
+  showsSubscenes,
+  type SceneNode,
+} from "../../../project/model.ts";
+import { subsceneIds } from "../../../project/instances.ts";
 import { saveNodeToBackpack } from "../../../project/backpackNodes.ts";
 import { makePrefab, openScene } from "../../scene/prefabMode.ts";
 import { projectSceneWord, projectPrefabWord } from "../../../project/appProject.ts";
@@ -49,6 +59,37 @@ import {
 const sceneNameOf = (id: string) =>
   store.state.project.scenes.find((s) => s.id === id)?.name ??
   projectSceneWord(store.state.project, { capital: true });
+
+/** The scenes that a Subscenes node shows, to edit one of them. */
+function OpenSubscene({ node }: { node: SceneNode }) {
+  const { project } = store.state;
+  if (!showsSubscenes(node.type)) return null;
+  const ids = subsceneIds(project, node);
+  const word = projectSceneWord(project, { capital: true, sub: true });
+  if (ids.length < 2)
+    return (
+      <ContextMenuItem
+        disabledWhy={ids.length ? undefined : "It doesn't show any yet."}
+        onClick={() => openScene(ids[0]!, true)}
+      >
+        <RiExternalLinkLine /> Open {ids.length ? sceneNameOf(ids[0]!) : word}
+      </ContextMenuItem>
+    );
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        <RiExternalLinkLine /> Open {word}
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent className="min-w-40">
+        {ids.map((id, index) => (
+          <ContextMenuItem key={`${id}:${index}`} onClick={() => openScene(id, true)}>
+            {sceneNameOf(id)}
+          </ContextMenuItem>
+        ))}
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+  );
+}
 
 export function NodeMenu({
   node,
@@ -102,6 +143,7 @@ export function NodeMenu({
           <RiExchangeLine /> Change Type…
         </ContextMenuItem>
       )}
+      {!many && <OpenSubscene node={node} />}
       {paragraphParts(store.state.project, ids) && (
         <ContextMenuItem onClick={() => store.wrapInParagraph(ids)}>
           <RiParagraph /> Wrap in Paragraph
