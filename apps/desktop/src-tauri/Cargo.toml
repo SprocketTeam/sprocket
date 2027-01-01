@@ -1,6 +1,6 @@
 [package]
 name = "sprocket"
-version = "1.0.0"
+version = "1.0.1"
 description = "Sprocket, a block-based studio for learning real software engineering."
 license = "MIT"
 edition = "2021"

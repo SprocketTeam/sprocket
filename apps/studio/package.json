@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "The Sprocket editor.",
   "license": "MIT",

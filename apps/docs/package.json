@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/docs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Sprocket's developer docs: extensions, custom lessons, and the API reference.",
   "license": "MIT",

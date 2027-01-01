@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/course",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "What the site and the studio share about courses: the types of hosted lessons, and links between the two.",
   "license": "MIT",

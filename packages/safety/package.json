@@ -1,6 +1,6 @@
 {
   "name": "@sprocket/safety",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Checks for what people write in public, and a cleaner for SVG files.",
   "license": "MIT",
