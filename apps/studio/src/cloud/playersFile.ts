@@ -1,57 +1,60 @@
-import { strFromU8, unzipSync } from "fflate";
-import { fromFile, ProjectFileError, toFile, UNPACKED_LIMITS } from "../project/files.ts";
-import { SCRIPT_SUFFIX } from "../project/git/tree.ts";
-import { emptyProgram, type Project, type ScriptFile } from "../project/model.ts";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { UNPACKED_LIMITS } from "../project/files.ts";
+import { isProjectFile, isSafePath, kindOfPath } from "../project/git/tree.ts";
+import { fromJson, toJson } from "../project/json.ts";
+import { emptyProgram, type ScriptFile } from "../project/model.ts";
+import { writeZip, zipEntries } from "./zipEntries.ts";
 
-/** Whether anything in the file could hold a server script's code, without unpacking its assets. */
-function mayHaveServerCode(bytes: Uint8Array): boolean {
-  let left = UNPACKED_LIMITS.text;
-  let more = false;
-  const scripts = unzipSync(bytes, {
-    filter: ({ name, originalSize }) => {
-      // Older versions of the project, which sharing never sends.
-      if (name === "timeline.json") more = true;
-      return name.endsWith(SCRIPT_SUFFIX) && (left -= originalSize) >= 0;
-    },
-  });
-  return (
-    more ||
-    left < 0 ||
-    Object.values(scripts).some((data) => {
-      const script = JSON.parse(strFromU8(data)) as { server?: unknown } | null;
-      return !!script?.server;
-    })
-  );
-}
+type StoredScript = ScriptFile & { order?: string };
 
 // Only these fields, so a new one that holds code doesn't slip through.
-const nameOnly = ({ id, name, folder }: ScriptFile): ScriptFile => ({
+const nameOnly = ({ id, name, folder, order }: StoredScript): StoredScript => ({
   id,
   name,
   program: emptyProgram(),
   ...(folder && { folder }),
+  ...(order && { order }),
   server: true,
 });
 
-export const withoutServerCode = (project: Project): Project => ({
-  ...project,
-  ...(project.files && {
-    files: project.files.map((file) => (file.server ? nameOnly(file) : file)),
-  }),
-});
+/** The scripts that hold a server script's code, by path, with the code taken out. */
+function withoutCode(bytes: Uint8Array): Record<string, Uint8Array> {
+  let left = UNPACKED_LIMITS.text;
+  const scripts = unzipSync(bytes, {
+    filter: ({ name, originalSize }) => {
+      const kind = kindOfPath(name);
+      if (kind !== "script" && kind !== "baseScript") return false;
+      if ((left -= originalSize) < 0) throw new Error("Its scripts are too big.");
+      return true;
+    },
+  });
+  return Object.fromEntries(
+    Object.entries(scripts).flatMap(([path, data]) => {
+      const script = fromJson<StoredScript | null>(strFromU8(data));
+      return script?.server ? [[path, strToU8(toJson(nameOnly(script)))]] : [];
+    }),
+  );
+}
 
 /**
  * A shared file as players get it when its owner doesn't show the blocks: its Run on Server scripts
  * have no code in them. Null when the file can't be read, because nobody knows what it holds.
+ *
+ * In parts of the file it was given, because a Worker has no memory for a second copy of 50 MB.
  */
-export function playersFile(file: ArrayBuffer): ArrayBuffer | null {
+export function playersFile(file: ArrayBuffer): Uint8Array<ArrayBuffer>[] | null {
   const bytes = new Uint8Array(file);
   try {
-    if (!mayHaveServerCode(bytes)) return file;
-    const { project, files } = fromFile(bytes, "This project");
-    return toFile(withoutServerCode(project), files).buffer;
+    const entries = zipEntries(bytes);
+    const changed = withoutCode(bytes);
+    // Anything else, such as older versions of the project, could hold the code too.
+    const kept = entries.filter(({ name }) => isProjectFile(name) && isSafePath(name));
+    return writeZip([
+      ...kept.filter(({ name }) => !(name in changed)),
+      ...zipEntries(zipSync(changed) as Uint8Array<ArrayBuffer>),
+    ]);
   } catch (error) {
-    if (!(error instanceof ProjectFileError)) console.error("Couldn't read a shared file.", error);
+    console.error("Couldn't read a shared file.", error);
     return null;
   }
 }

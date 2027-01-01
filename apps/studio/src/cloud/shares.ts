@@ -649,9 +649,14 @@ export async function serveShared(request: Request, path: string): Promise<Respo
     if (!object) return gone();
     let body: BodyInit = object.body;
     if (!pass && !share.blocks) {
-      const without = playersFile(await new Response(object.body).arrayBuffer());
-      if (!without) return fail("This project's file is damaged.", 422, OPEN);
-      body = without;
+      const parts = playersFile(await new Response(object.body).arrayBuffer());
+      if (!parts) return fail("This project's file is damaged.", 422, OPEN);
+      body = new ReadableStream<Uint8Array<ArrayBuffer>>({
+        start(stream) {
+          for (const part of parts) stream.enqueue(part);
+          stream.close();
+        },
+      });
     }
     const own = new URL(request.url).searchParams.has("own");
     const count =
