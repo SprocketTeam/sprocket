@@ -31,6 +31,7 @@ import {
   useLogs,
   useWatched,
 } from "../../project/breakpoints.ts";
+import { runsLive } from "../../project/appProject.ts";
 import { findScript } from "../../project/model.ts";
 import { Toolbar, ToolbarButton } from "@sprocket/ui/chrome/toolbar";
 import { useStudio } from "../../project/store.ts";
@@ -53,7 +54,7 @@ import { shortcut } from "../shell/commands.ts";
 import { openScript } from "../shell/dock/dock.ts";
 import { Hint } from "../../ui/Hint.tsx";
 import { Heading, ValueRow, Values } from "./debuggerValues.tsx";
-import { useRunningValues } from "./runningValues.ts";
+import { useRunningScripts, useRunningValues } from "./runningValues.ts";
 import { SavedData } from "./SavedData.tsx";
 
 function reveal(scriptId: string, blockId: string) {
@@ -119,6 +120,8 @@ export function Debugger() {
             <Stack paused={paused} />
           ) : (
             <>
+              {/* A game's are in the Inspector; an app's Inspector keeps to what's saved (ADR 0027). */}
+              {running && runsLive(project) && <RunningVariables fileOf={fileOf} />}
               <Watch paused={null} frame={0} />
               <Breakpoints fileOf={fileOf} />
             </>
@@ -203,6 +206,28 @@ function Stack({ paused }: { paused: Paused }) {
         onEdit={(name, value) => setVariable(name, value)}
       />
       <Watch paused={paused} frame={Math.max(0, Math.min(chosen, frames.length - 1))} />
+    </div>
+  );
+}
+
+function RunningVariables({ fileOf }: { fileOf: (scriptId: string) => string }) {
+  const { scripts, write } = useRunningScripts(true);
+  return (
+    <div className="min-w-0">
+      <Heading>Script Variables</Heading>
+      {!scripts.length && <p className="px-3 text-muted-fg">No script variables</p>}
+      {scripts.map(({ key, scriptId, node, globals }) => (
+        <section key={key} aria-label={`${fileOf(scriptId)} on ${node}`} className="pb-1">
+          <p className="truncate px-3 text-muted-fg">
+            <span className="font-mono">{fileOf(scriptId)}</span> on {node}
+          </p>
+          <Values
+            values={globals}
+            empty="No script variables"
+            onEdit={(name, value) => write(key, name, value)}
+          />
+        </section>
+      ))}
     </div>
   );
 }
