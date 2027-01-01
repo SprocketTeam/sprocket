@@ -239,13 +239,15 @@ export function toFile(
   files: AssetFiles = {},
   history?: HandedInVersion[],
   extra: AssetFiles = {},
+  /** When the files inside say they changed. */
+  mtime = new Date(),
 ): Bytes {
   const zip: Zippable = { ...extra };
   for (const [path, content] of Object.entries(projectToFiles(withSources(project), files)))
     // Images and sounds are compressed already.
     zip[path] = typeof content === "string" ? strToU8(content) : [content, { level: 0 }];
   if (history?.length) zip[TIMELINE_ENTRY] = strToU8(toJson(history));
-  return zipSync(zip, { level: 6 }) as Bytes;
+  return zipSync(zip, { level: 6, mtime }) as Bytes;
 }
 
 export class ProjectFileError extends Error {}

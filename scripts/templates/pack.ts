@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { toFile, type AssetFiles } from "../../apps/studio/src/project/files.ts";
@@ -49,17 +50,42 @@ export async function templateAssetFile(id: string): Promise<Packed | undefined>
 
 export const packedTemplates = TEMPLATES.filter(({ id }) => !LOCAL_TEMPLATES[id]);
 
+/** Runs something with the same new ids each time, so a template that didn't change packs the same. */
+function withSteadyIds<T>(seed: string, make: () => T): T {
+  const real = crypto.getRandomValues.bind(crypto);
+  let count = 0;
+  crypto.getRandomValues = (array) => {
+    const bytes = new Uint8Array(array.buffer, array.byteOffset, array.byteLength);
+    for (let at = 0; at < bytes.length; at += 32)
+      bytes.set(
+        createHash("sha256")
+          .update(`${seed}:${count++}`)
+          .digest()
+          .subarray(0, bytes.length - at),
+        at,
+      );
+    return array;
+  };
+  try {
+    return make();
+  } finally {
+    crypto.getRandomValues = real;
+  }
+}
+// Zip files keep the local time, so this is the same in every time zone.
+const PACKED_AT = new Date(2027, 0, 1);
+
 export async function packTemplate(id: string): Promise<Packed | undefined> {
   const template = packedTemplates.find((t) => t.id === id);
   if (!template) return undefined;
-  const project = { ...template.make(), type: template.type };
+  const project = withSteadyIds(id, () => ({ ...template.make(), type: template.type }));
   const files: AssetFiles = {};
   for (const asset of assetsOf(project)) {
     const file = await templateAssetFile(asset.id);
     if (file) files[asset.id] = file.bytes;
     else if (hasTemplateFiles) throw new Error(`${id} has no file for ${asset.id}.`);
   }
-  return { bytes: toFile(project, files), type: "application/zip" };
+  return { bytes: toFile(project, files, undefined, {}, PACKED_AT), type: "application/zip" };
 }
 
 /** Every one there is or was: projects made from a template can still ask for theirs. */

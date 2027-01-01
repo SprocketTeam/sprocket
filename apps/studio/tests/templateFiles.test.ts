@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { describe, expect, test } from "vite-plus/test";
+import { describe, expect, test, vi } from "vite-plus/test";
 import {
   allTemplateAssets,
   hasTemplateFiles,
@@ -31,6 +32,29 @@ describe.skipIf(!hasTemplateFiles)("template files", () => {
         expect(existsSync(file), path).toBe(true);
         expect(statSync(file).size, path).toBe(asset.size);
       }
+  });
+
+  test("a template packs the same each time, so a release sends only what changed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Each release starts fresh, and ids also count up from the start.
+    const packedOn = async (date: Date) => {
+      vi.setSystemTime(date);
+      vi.resetModules();
+      const pack = await import("../../../scripts/templates/pack.ts");
+      const sums: [string, string][] = [];
+      for (const { id } of pack.packedTemplates) {
+        const { bytes } = (await pack.packTemplate(id))!;
+        sums.push([id, createHash("md5").update(bytes).digest("hex")]);
+      }
+      return sums;
+    };
+    try {
+      const first = await packedOn(new Date(2027, 1, 1));
+      expect(await packedOn(new Date(2027, 2, 2))).toEqual(first);
+    } finally {
+      vi.useRealTimers();
+      vi.resetModules();
+    }
   });
 
   test.each(sets)("%s says where each of its files came from", (set) => {
