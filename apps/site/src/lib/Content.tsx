@@ -1,5 +1,9 @@
-import type { ReactNode } from "react";
-import { PersonCard } from "./people/PersonCard.tsx";
+import { lazy, Suspense, type ReactNode } from "react";
+import { useIdle } from "./useIdle.ts";
+
+const PersonCard = lazy(() =>
+  import("./people/PersonCard.tsx").then(({ PersonCard }) => ({ default: PersonCard })),
+);
 
 const ID = "content";
 
@@ -22,10 +26,15 @@ export function SkipLink() {
 
 /** Where the skip link goes: what's under the header, which is a page's `main`. */
 export function Content({ children }: { children: ReactNode }) {
+  const idle = useIdle();
   return (
     <div id={ID} tabIndex={-1} className="flex min-w-0 flex-1 scroll-mt-14 flex-col outline-none">
       {children}
-      <PersonCard />
+      {idle && (
+        <Suspense>
+          <PersonCard />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,18 +1,19 @@
 import { RiArrowRightUpLine, RiMenuLine } from "@remixicon/react";
-import { Button } from "@sprocket/ui/chrome/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@sprocket/ui/chrome/dropdown-menu";
+import { buttonVariants } from "@sprocket/ui/lib/button-variants";
 import { Link } from "@tanstack/react-router";
 import { PRODUCT } from "@sprocket/course";
-import { AccountMenu } from "./account/AccountMenu.tsx";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { PREVIEWS } from "./previews.ts";
 import { useSite, useSiteLinks } from "./site.ts";
 import { ButtonAnchor, ButtonLink } from "./ui/ButtonLink.tsx";
+import { useIdle } from "./useIdle.ts";
+
+const loadMenu = () => import("./HeaderMenu.tsx");
+const HeaderMenu = lazy(loadMenu);
+// Only for someone signed in.
+const AccountMenu = lazy(() =>
+  import("./account/AccountMenu.tsx").then(({ AccountMenu }) => ({ default: AccountMenu })),
+);
 
 const PAGES = [
   { to: "/explore", label: "Explore" } as const,
@@ -24,8 +25,6 @@ const PAGES = [
 const MAIN =
   "motion-hover shrink-0 rounded-md px-2.5 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
 const OTHER = "text-muted-fg hover:text-fg";
-
-const ROW = "min-h-9 text-sm";
 
 /** On every page of the site but the dashboard's, which have a sidebar (ADR 0105). */
 export function Header() {
@@ -67,7 +66,9 @@ export function Header() {
               <ButtonLink to="/dashboard" variant="outline" className="max-[24rem]:hidden">
                 Dashboard
               </ButtonLink>
-              <AccountMenu user={account} />
+              <Suspense fallback={<span className="size-8" />}>
+                <AccountMenu user={account} />
+              </Suspense>
             </>
           ) : (
             <>
@@ -86,43 +87,31 @@ export function Header() {
   );
 }
 
-/** The same pages where there's no room for them beside the name. */
+const TRIGGER = buttonVariants({ variant: "ghost", size: "icon-lg", className: "md:hidden" });
+
+/** The same pages where there's no room for them beside the name. The menu loads after the page, or when it's pressed. */
 function PhoneMenu() {
-  const { account } = useSite();
-  const links = useSiteLinks();
+  const [pressed, setPressed] = useState(false);
+  const idle = useIdle();
+  useEffect(() => {
+    if (idle && matchMedia("(width < 48rem)").matches) void loadMenu().catch(() => {});
+  }, [idle]);
+  const closed = (
+    <button
+      type="button"
+      aria-label="Menu"
+      aria-haspopup="menu"
+      aria-expanded={false}
+      className={TRIGGER}
+      onClick={() => setPressed(true)}
+    >
+      <RiMenuLine />
+    </button>
+  );
+  if (!pressed) return closed;
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon-lg" aria-label="Menu" className="md:hidden" />}
-      >
-        <RiMenuLine />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" sideOffset={6} className="w-52">
-        {PAGES.map(({ to, label }) => (
-          <DropdownMenuItem
-            key={to}
-            className={ROW}
-            render={<Link to={to} activeProps={{ className: "bg-accent" }} />}
-          >
-            {label}
-          </DropdownMenuItem>
-        ))}
-        <DropdownMenuItem
-          className={ROW}
-          render={<a href={links.docs} target="_blank" rel="noopener" />}
-        >
-          Docs <RiArrowRightUpLine className="ml-auto" />
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {account && (
-          <DropdownMenuItem className={ROW} render={<Link to="/dashboard" />}>
-            Dashboard
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem className={ROW} render={<a href={links.studio} />}>
-          Open Studio
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Suspense fallback={closed}>
+      <HeaderMenu pages={PAGES} className={TRIGGER} />
+    </Suspense>
   );
 }

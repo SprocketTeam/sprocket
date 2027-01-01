@@ -1,16 +1,20 @@
 import { LOGO, PRODUCT } from "@sprocket/course";
 import { mountPanel } from "@sprocket/devtools/panel";
-import { SharedHint } from "@sprocket/ui/chrome/shared-hint";
-import { TooltipProvider } from "@sprocket/ui/chrome/tooltip";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { createServerFn } from "@tanstack/react-start";
+import { lazy, Suspense } from "react";
 import { NotFoundPage } from "#lib/ErrorPage.tsx";
 import { Shell } from "#lib/Shell.tsx";
 import { getRequest } from "#lib/server/page.ts";
 import { siteDataFor } from "#lib/server/siteData.ts";
+import { useIdle } from "#lib/useIdle.ts";
 import appCss from "../styles.css?url";
+
+const SharedHint = lazy(() =>
+  import("@sprocket/ui/chrome/shared-hint").then(({ SharedHint }) => ({ default: SharedHint })),
+);
 
 const loadSite = createServerFn().handler(() => siteDataFor(getRequest()));
 
@@ -59,11 +63,16 @@ export const Route = createRootRoute({
 });
 
 function Root() {
+  const idle = useIdle();
   return (
-    <TooltipProvider>
+    <>
       <Outlet />
-      <SharedHint />
-    </TooltipProvider>
+      {idle && (
+        <Suspense>
+          <SharedHint />
+        </Suspense>
+      )}
+    </>
   );
 }
 

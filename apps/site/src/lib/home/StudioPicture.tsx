@@ -1,5 +1,6 @@
 import { cn } from "@sprocket/ui/lib/utils";
 import { useState, type ReactNode } from "react";
+import { useIdle } from "#lib/useIdle.ts";
 import { Choices } from "#lib/ui/Choices.tsx";
 
 type View = "blocks" | "code";
@@ -21,6 +22,8 @@ const WORDS: Record<View, string> = {
  */
 export function StudioPicture({ children }: { children: ReactNode }) {
   const [view, setView] = useState<View>("blocks");
+  // The other picture comes last, so it doesn't hold up the one that shows.
+  const idle = useIdle();
   return (
     <div className="grid gap-8">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-8">
@@ -43,7 +46,7 @@ export function StudioPicture({ children }: { children: ReactNode }) {
           loading="lazy"
           className="drag-none block h-auto w-full max-sm:hidden"
         />
-        {VIEWS.map(({ id }) => (
+        {VIEWS.filter(({ id }) => idle || id === view).map(({ id }) => (
           <img
             key={id}
             src={`/studio/coin-${id}.webp`}

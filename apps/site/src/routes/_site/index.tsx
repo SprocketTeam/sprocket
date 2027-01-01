@@ -133,6 +133,8 @@ function Home() {
             <li key={tool.name}>
               <img
                 src={`/studio/${tool.picture}.webp`}
+                srcSet={`/studio/${tool.picture}-768.webp 768w, /studio/${tool.picture}.webp 1280w`}
+                sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 47vw, 92vw"
                 alt=""
                 width="1280"
                 height="800"

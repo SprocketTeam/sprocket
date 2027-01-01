@@ -1,8 +1,8 @@
 import { RiErrorWarningLine, RiQuestionLine, RiRefreshLine } from "@remixicon/react";
-import { Button } from "@sprocket/ui/chrome/button";
+import { buttonVariants } from "@sprocket/ui/lib/button-variants";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ErrorId, errorIdOf } from "./ErrorNotice.tsx";
+import { ErrorId, errorIdOf } from "./ErrorId.tsx";
 import { useTitle } from "./head.ts";
 import { PageError } from "./pageError.ts";
 import { ButtonLink } from "./ui/ButtonLink.tsx";
@@ -70,10 +70,14 @@ export function ErrorPage({ error }: ErrorComponentProps) {
       }
       id={errorIdOf(error, "page")}
     >
-      <Button size="lg" onClick={() => location.reload()}>
+      <button
+        type="button"
+        className={buttonVariants({ size: "lg" })}
+        onClick={() => location.reload()}
+      >
         <RiRefreshLine />
         Retry
-      </Button>
+      </button>
       <ButtonLink to="/" variant="outline">
         Go home
       </ButtonLink>

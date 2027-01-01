@@ -9,20 +9,7 @@ import { RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 import { Button } from "@sprocket/ui/chrome/button";
 import { CatchBoundary } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { logError } from "./logError.ts";
-import { PageError } from "./pageError.ts";
-import { CopyButton } from "./ui/CopyButton.tsx";
-
-export function ErrorId({ id }: { id: string }) {
-  return (
-    <div className="flex items-center gap-1 text-xs text-muted-fg">
-      <span>
-        Error ID <span className="font-mono">{id}</span>
-      </span>
-      <CopyButton text={id} label="Copy Error ID" />
-    </div>
-  );
-}
+import { ErrorId, errorIdOf } from "./ErrorId.tsx";
 
 export function ErrorNotice({
   title = "Something went wrong",
@@ -49,16 +36,6 @@ export function ErrorNotice({
       {id && <ErrorId id={id} />}
     </Empty>
   );
-}
-
-const ids = new WeakMap<object, string>();
-
-/** The id a server gave an error, or a new one for the line this writes in the browser's log. */
-export function errorIdOf(error: unknown, path: string): string | undefined {
-  if (error instanceof PageError) return error.id;
-  if (!error || typeof error !== "object") return undefined;
-  if (!ids.has(error)) ids.set(error, logError(error, path).id);
-  return ids.get(error);
 }
 
 /** Keeps a problem in one part of a page to that part. */
