@@ -92,7 +92,8 @@ export function brickBreaker(): Project {
 
   @on(Brick.bumped)
   private onBumped(other: string) {
-    if (other === "Ball") {
+    // Ball2 breaks bricks too, so there can be more than one ball.
+    if (other.includes("Ball")) {
       this.remove();
     }
   }
@@ -393,7 +394,7 @@ ${playKeys("PlayButton")}
 
   @on(Brick.bumped)
   private onBrickBumped(brick: Brick, other: string) {
-    if (other === "Ball") {
+    if (other.includes("Ball")) {
       this.score = this.score + brick.points;
       this.bricks = this.bricks - 1;
     }
