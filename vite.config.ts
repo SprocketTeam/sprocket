@@ -38,6 +38,8 @@ export default defineConfig({
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
+      // `void` also makes a one-line function return nothing.
+      "typescript/no-meaningless-void-operator": "off",
       "no-restricted-imports": ["error", { paths: CLASS_NAMES, patterns: [PRIMITIVES] }],
     },
     overrides: [

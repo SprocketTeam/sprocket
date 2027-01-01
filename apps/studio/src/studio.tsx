@@ -353,6 +353,7 @@ export function Studio() {
   useShortcuts(commandShortcuts(keybindings));
   const paletteAsk = paletteRequest.useValue();
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- a request comes from outside React
     if (paletteAsk) openPalette(paletteAsk.query);
     // Only a new request opens it; openPalette itself changes every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps

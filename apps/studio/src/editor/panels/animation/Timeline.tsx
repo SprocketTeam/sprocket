@@ -763,6 +763,7 @@ export function Timeline({
       onFocusCapture={engage}
       onPointerDownCapture={(e) => {
         engage();
+        // oxlint-disable-next-line react/immutability -- it's a ref, changed in an event
         tabbed.current = false;
         if (takesFocus(e.target)) rootRef.current?.focus({ preventScroll: true });
       }}

@@ -5,7 +5,13 @@ import { markdownText, slug } from "./text.ts";
 import { websiteFiles, type ExportedFiles, type ExportInput } from "./website.ts";
 
 /** The same as this repo's catalog; a test keeps them in step. */
-export const VOID = { void: "1.3.0", vitePlus: "1.4.0", typescript: "~7.0.2" };
+export const VOID = {
+  void: "1.3.0",
+  // Vite+ and the Vite inside it have their own version numbers.
+  vitePlus: "1.12.0",
+  vite: "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+  typescript: "~7.0.2",
+};
 
 /** The app's one project, in the address its page asks. It isn't the id in Sprocket Cloud. */
 export const VOID_PROJECT = "app";
@@ -276,7 +282,7 @@ export async function voidFiles(input: ExportInput, app?: ExportedApp): Promise<
     scripts: { dev: "vp dev", build: "vp build", check: "vp check", deploy: "void deploy" },
     devDependencies: {
       typescript: VOID.typescript,
-      vite: `npm:@voidzero-dev/vite-plus-core@${VOID.vitePlus}`,
+      vite: VOID.vite,
       "vite-plus": VOID.vitePlus,
       void: VOID.void,
     },
@@ -289,7 +295,7 @@ allowBuilds:
   workerd: true
 
 overrides:
-  vite: npm:@voidzero-dev/vite-plus-core@${VOID.vitePlus}
+  vite: ${VOID.vite}
 `;
   files["vite.config.ts"] = VITE_CONFIG;
   files["tsconfig.json"] = TSCONFIG;
@@ -299,7 +305,7 @@ overrides:
   files["db/migrations/meta/_journal.json"] = json(JOURNAL);
   files["src/person.ts"] = PERSON(app?.site ?? ORIGINS.site);
   files["routes/api/x/sprocket.cloud-blocks/[project].ts"] = ROUTE;
-  files[".gitignore"] = "node_modules/\ndist/\n.void/\n.env\n";
+  files[".gitignore"] = "node_modules/\ndist/\n.void/\n.wrangler/\n.env\n";
   files["README.md"] = readme(details, app);
   return files;
 }

@@ -52,3 +52,5 @@ playwright-report/
 
 # Void writes this on every dev run and deploy, from void.config.ts and void.lock.json
 .void-wrangler.jsonc
+
+.vitest/

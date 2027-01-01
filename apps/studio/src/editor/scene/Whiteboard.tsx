@@ -240,6 +240,7 @@ export function Whiteboard({ scene, selectedId }: { scene: Scene; selectedId: st
     view.setViewport(next);
     setOpened(true);
   });
+  // oxlint-disable-next-line react/set-state-in-effect -- it needs the size the board has once drawn
   useLayoutEffect(() => openView(), [opened, size, viewKey]);
 
   // Frame Selected (F) centers on the node, fitting it in.

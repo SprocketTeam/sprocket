@@ -3,7 +3,7 @@ import { plugin } from "./player.ts";
 import { exportedHtml } from "./src/project/exportHtml.ts";
 import { sampleProject } from "./src/project/sample.ts";
 // Vite types the hook as a function or an object; this plugin always uses the function.
-const p = plugin({}) as { load(id: string): Promise<string> };
+const p = plugin({}) as unknown as { load(id: string): Promise<string> };
 const code = await p.load("\0virtual:sprocket-player");
 const player = JSON.parse(code.replace(/^export default /, ""));
 console.log(

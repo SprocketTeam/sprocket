@@ -14,7 +14,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        command: ["vp check", "vp run -r test", "vp run -r build && vpx scripts/startWorkers.ts"]
+        command:
+          [
+            "vp check --continue-on-error",
+            "vp run -r --no-bail test",
+            "vp run -r build && vpx scripts/startWorkers.ts",
+          ]
     steps:
       - uses: actions/checkout@v7
       - uses: voidzero-dev/setup-vp@v1.23.3

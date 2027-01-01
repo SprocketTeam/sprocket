@@ -345,6 +345,7 @@ describe("Void app", () => {
     const catalog = readFileSync("../../pnpm-workspace.yaml", "utf8");
     expect(catalog).toContain(`\n  void: ${VOID.void}\n`);
     expect(catalog).toContain(`\n  vite-plus: ${VOID.vitePlus}\n`);
+    expect(catalog).toContain(`\n  vite: ${VOID.vite}\n`);
     expect(catalog).toContain(`\n  typescript: ${VOID.typescript}\n`);
   });
 });
