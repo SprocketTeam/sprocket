@@ -245,14 +245,36 @@
   > .dv-tab.dv-inactive-tab:hover {
   background-color: color-mix(in srgb, var(--accent) 60%, var(--dock-tabs, var(--card)));
 }
-/* The close button shows while the pointer is anywhere on the tab, not only over its label. */
-.dockview-theme-sprocket .dv-tab.dv-inactive-tab:hover .dv-default-tab .dv-default-tab-action {
-  visibility: visible;
+/* Every tab has the same room on both sides, and the close button sits in it, so it never changes the width. */
+.dockview-theme-sprocket .dv-tab {
+  padding: 0;
+}
+.dockview-theme-sprocket .dv-default-tab {
+  padding: 0 var(--tab-room);
+  --tab-room: 14px;
+}
+.dockview-theme-sprocket .dv-default-tab .dv-default-tab-content {
+  margin: 0;
 }
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-action {
-  padding: 3px;
-  border-radius: 4px;
+  visibility: visible;
+  opacity: 0;
+  padding: 1px;
+  border-radius: 3px;
   transition: background-color var(--motion-hover) var(--motion-ease);
+}
+.dockview-theme-sprocket .dv-tab:hover .dv-default-tab .dv-default-tab-action,
+.dockview-theme-sprocket .dv-default-tab .dv-default-tab-action:focus-visible {
+  opacity: 1;
+}
+/* A finger can't hover. */
+@media (hover: none) {
+  .dockview-theme-sprocket
+    .dv-tab.dv-active-tab
+    .dv-default-tab:not([data-unsaved])
+    .dv-default-tab-action {
+    opacity: 1;
+  }
 }
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-action:hover {
   background-color: var(--accent);
@@ -262,13 +284,12 @@
   width: 12px;
   height: 12px;
 }
-/* dockview leaves room for a close button, which panels don't have. */
-.dockview-theme-sprocket .dv-default-tab .dv-default-tab-content:last-child {
-  margin-right: 0;
-}
 .dockview-theme-sprocket .dv-tab-end {
-  position: relative;
-  display: inline-flex;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: var(--tab-room);
+  display: flex;
   align-items: center;
   justify-content: center;
 }
@@ -279,13 +300,6 @@
   background-color: var(--fg);
   opacity: 0.7;
   pointer-events: none;
-}
-.dockview-theme-sprocket .dv-default-tab[data-unsaved] .dv-default-tab-action {
-  opacity: 0;
-}
-.dockview-theme-sprocket .dv-tab:hover .dv-default-tab[data-unsaved] .dv-default-tab-action,
-.dockview-theme-sprocket .dv-default-tab[data-unsaved] .dv-default-tab-action:focus-visible {
-  opacity: 1;
 }
 .dockview-theme-sprocket .dv-tab:hover .dv-default-tab[data-unsaved] .dv-tab-dot,
 .dockview-theme-sprocket

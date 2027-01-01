@@ -208,6 +208,16 @@ function recordLayout(api: DockviewApi) {
 
 export const activePanel = createRequest<string | null>(null);
 
+/** The editor area's dock is mounted again (Strict Mode remounts without a new onReady). */
+export function keepDock(api: DockviewApi) {
+  state.dock = api;
+}
+
+/** Another project's editor is on its way. Until its dock is ready there is none: this one's panels are gone. */
+export function detachDock(api: DockviewApi) {
+  if (state.dock === api) state.dock = null;
+}
+
 export function attachDock(api: DockviewApi) {
   state.detach?.();
   state.dock = api;

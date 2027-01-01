@@ -100,6 +100,8 @@ import {
   detachBar,
   keepBar,
   attachDock,
+  detachDock,
+  keepDock,
   opensFresh,
   type BarArea,
   layoutKey,
@@ -601,6 +603,14 @@ function Workbench({
   const [reserve, setReserve] = useState(0);
   const scheme = useColorScheme();
   const floatLayer = useRef<HTMLDivElement>(null);
+  const attached = useRef<DockviewApi | null>(null);
+  useEffect(() => {
+    if (attached.current) keepDock(attached.current);
+    // Read as it unmounts: the dock is ready only after this first ran.
+    return () => {
+      if (attached.current) detachDock(attached.current);
+    };
+  }, []);
   const phone = useMobile();
   useLayoutEffect(() => {
     if (!phone) return;
@@ -655,6 +665,7 @@ function Workbench({
                   popoutUrl={POPOUT_URL}
                   onReady={(e) => {
                     if (floatLayer.current) liftFloats(floatLayer.current);
+                    attached.current = e.api;
                     attachDock(e.api);
                     // A phone side bar that covers the editor closes when it opens a tab; one beside it stays.
                     e.api.onDidActivePanelChange(() => {
@@ -689,10 +700,9 @@ function BarDock({ area }: { area: BarArea }) {
   const attached = useRef<DockviewApi | null>(null);
   useEffect(() => {
     // Strict Mode runs this twice on one mount, and dockview's onReady fires only once.
-    const api = attached.current;
-    if (api) keepBar(area, api);
+    if (attached.current) keepBar(area, attached.current);
     return () => {
-      if (api) detachBar(area, api);
+      if (attached.current) detachBar(area, attached.current);
     };
   }, [area]);
   return (

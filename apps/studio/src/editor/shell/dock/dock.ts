@@ -47,6 +47,8 @@ export {
   activePanel,
   applyPreset,
   attachDock,
+  detachDock,
+  keepDock,
   changeWorkspace,
   followWorkspaceEdit,
   layoutSnapshot,
