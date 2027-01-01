@@ -190,9 +190,7 @@ function repoPick(list: RepoList | undefined): QuickPick {
         {
           id: "github",
           label: "Choose Repos on GitHub…",
-          detail: list?.more
-            ? "Not every repo fits here"
-            : "Sprocket can only use the repos you choose there",
+          detail: list?.more ? "Not every repo fits here" : "Sprocket can only use your choices",
           icon: RiExternalLinkLine,
           group: MORE,
           run: chooseOnGitHub,
