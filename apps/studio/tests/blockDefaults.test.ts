@@ -126,3 +126,10 @@ test("a renamed block is still found by its old words", () => {
       words,
     ).toContain(key);
 });
+
+test("Text has a block that checks for a text inside another", () => {
+  expect(found("includes").map((c) => c.key)).toContain("builtin:contains:text");
+  const block = added("builtin:contains:text");
+  expect([shown(block, 0), shown(block, 1)]).toEqual(["Hello!", "ell"]);
+  expect(found("trim")[0]!.label).toBe("trim ()");
+});

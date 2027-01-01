@@ -1507,7 +1507,7 @@ const SENTENCES: Record<string, (string | number)[]> = {
   splitText: ["split", 0, "at", 1],
   upperCase: [0, "in capital letters"],
   lowerCase: [0, "in small letters"],
-  trimText: [0, "without spaces around it"],
+  trimText: ["trim", 0],
   sliceText: ["letters of", 0, "from", 1, "up to", 2],
   replaceText: ["replace", 1, "with", 2, "in", 0],
   toText: [0, "as text"],

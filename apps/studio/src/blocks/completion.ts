@@ -1249,6 +1249,22 @@ function values(
     });
   }
 
+  // `contains` checks lists too, so Text has a block of its own that starts with two texts.
+  if (want.accepts(types.boolean))
+    add({
+      key: "builtin:contains:text",
+      label: "() contains ()?",
+      slots: ["text", "part"],
+      detail: "boolean",
+      doc: "Whether a text has another text in it.",
+      keywords: ["includes", "text contains", "string contains", "has text", "substring", "find"],
+      category: callCategory("contains"),
+      group: "Operators",
+      subgroup: "Text",
+      tier: 2,
+      block: callBlock("contains", 2, false, [], [txt("Hello!"), txt("ell")]),
+    });
+
   const listTypes =
     want.exact?.kind === "list" ? [want.exact] : [types.list(types.number), types.list(types.text)];
   for (const type of listTypes) {
@@ -2031,7 +2047,7 @@ const BUILTIN_LABELS: Record<string, string> = {
   splitText: "split () at ()",
   upperCase: "() in capital letters",
   lowerCase: "() in small letters",
-  trimText: "() without spaces around it",
+  trimText: "trim ()",
   sliceText: "letters of () from () up to ()",
   sceneName: "scene name",
   subsceneNumber: "subscene number",
@@ -2120,7 +2136,7 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
   splitText: ["split", "separate", "list of words", "letters"],
   upperCase: ["toUpperCase", "uppercase", "upper case", "caps"],
   lowerCase: ["toLowerCase", "lowercase", "lower case"],
-  trimText: ["trim", "strip", "spaces"],
+  trimText: ["trim()", "strip", "remove spaces", "without spaces around it"],
   sliceText: ["from up to", "slice", "substring", "letters of", "part of text", "letter"],
   replaceText: ["replaceAll", "replace", "swap text"],
   pauseGame: ["game.paused = true", "pause", "freeze", "pause menu"],
