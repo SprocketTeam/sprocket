@@ -646,11 +646,18 @@ const FUNCTION_ALIASES: Record<string, string> = {
   "Math.cos": "mathCos",
   randomInt: "random",
   nextFrame: "nextFrame",
+  isKeyDown: "keyDown",
   "urlParams.get": "linkValue",
   "urlParams.has": "hasUrlParam",
   "urlParams.set": "setUrlParam",
   "urlParams.delete": "deleteUrlParam",
   "urlParams.keys": "urlParamNames",
+};
+const PROPERTY_ALIASES: Record<string, string> = {
+  "game.paused": "gamePaused",
+  "subscenes.number": "subsceneNumber",
+  "subscenes.count": "subsceneCount",
+  "subscenes.name": "subsceneName",
 };
 const METHOD_ALIASES: Record<string, string> = {
   push: "push",
@@ -880,6 +887,8 @@ class Parser {
       if (operand.kind === "number") return { ...operand, value: -operand.value };
       return { kind: "unary", id: id(), op: "negate", operand };
     }
+    // The code view writes `await` before the calls that take time; their blocks don't.
+    if (this.peek("await") && this.tokens[this.at + 1]?.kind === "word") this.at++;
     return this.postfix(this.primary());
   }
 
@@ -937,6 +946,9 @@ class Parser {
           expr = { ...expr, name: `${expr.name}.${name}` };
         } else if (expr.kind === "var" && this.nodeNamed(expr.name)) {
           expr = { kind: "prop", id: id(), node: this.nodeNamed(expr.name)!, name };
+        } else if (expr.kind === "var" && PROPERTY_ALIASES[`${expr.name}.${name}`]) {
+          const call = PROPERTY_ALIASES[`${expr.name}.${name}`]!;
+          expr = { kind: "call", id: id(), name: call, args: [] };
         } else if (name === "length") {
           expr = { kind: "call", id: id(), name: "length", args: [expr] };
         } else {
