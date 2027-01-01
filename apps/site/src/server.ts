@@ -3,6 +3,7 @@ import "reflect-metadata";
 import handler from "@tanstack/react-start/server-entry";
 import errorPage from "./error.html?raw";
 import { corsHeaders } from "#lib/server/cors.ts";
+import { withoutFraming } from "#lib/server/framing.ts";
 import { toForum } from "#lib/server/forum.ts";
 import { dropEndedShares } from "#lib/server/endedDaily.ts";
 import { coursesOpen, sendCourseNotices } from "#lib/server/courses.ts";
@@ -60,7 +61,7 @@ export default {
     const cors = corsHeaders(request);
     if (cors && request.method === "OPTIONS")
       return new Response(null, { status: 204, headers: cors });
-    const response = await serve(request, rest);
+    const response = withoutFraming(await serve(request, rest));
     if (!cors) return response;
     const copy = new Response(response.body, response);
     for (const [name, value] of Object.entries(cors)) copy.headers.set(name, value);
