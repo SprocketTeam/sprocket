@@ -226,6 +226,45 @@ export function pointerPosition() {
   return pointer;
 }
 
+const ARROWS: Record<string, Blockly.Direction | undefined> = {
+  ArrowUp: Blockly.Direction.UP,
+  ArrowDown: Blockly.Direction.DOWN,
+  ArrowLeft: Blockly.Direction.LEFT,
+  ArrowRight: Blockly.Direction.RIGHT,
+};
+
+function focusByKeyboard(block: Blockly.BlockSvg) {
+  Blockly.keyboardNavigationController.setIsActive(true);
+  Blockly.getFocusManager().focusNode(block);
+}
+
+/** Blockly's own keyboard move, which goes from one place the block fits to the next. */
+function moveByKeyboard(
+  block: Blockly.BlockSvg,
+  direction: Blockly.Direction,
+  e: KeyboardEvent,
+  isNew: boolean,
+) {
+  const { mover } = Blockly.KeyboardMover;
+  // A press drops it; on its own, the focus it takes away would cancel the move.
+  const onPress = () => mover.finishMove();
+  const stop = onDrag(block.workspace, ({ phase }) => {
+    if (phase !== "drop" && phase !== "revert") return;
+    stop();
+    window.removeEventListener("pointerdown", onPress, { capture: true });
+    queueMicrotask(() => Blockly.Events.setGroup(false));
+  });
+  if (isNew) dragsAsNew(block);
+  focusByKeyboard(block);
+  if (!mover.startMove(block, e)) {
+    stop();
+    Blockly.Events.setGroup(false);
+    return;
+  }
+  window.addEventListener("pointerdown", onPress, { capture: true });
+  mover.move(direction, e);
+}
+
 export function pickUp(
   block: Blockly.BlockSvg,
   from: PointerEvent,
@@ -246,6 +285,12 @@ export function pickUp(
     constructor(draggable: Blockly.IDraggable) {
       super(draggable);
       this.revertShouldDelete = fresh;
+    }
+
+    /** Ends the drag and keeps the block, for the keyboard to go on with. */
+    letGo(e: KeyboardEvent) {
+      this.revertShouldDelete = false;
+      this.onDragRevert(e);
     }
   }
   const grab = held ?? { x: 10 / ws.scale, y: 10 / ws.scale };
@@ -285,11 +330,27 @@ export function pickUp(
     if (midDrag || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 4) onDown(e);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== "Escape") return;
+    const arrow = ARROWS[e.key];
+    const drops = e.key === "Enter" || e.key === " ";
+    if (e.key !== "Escape" && !drops && !arrow) return;
     swallow(e);
+    // The Enter that picked it may still be held.
+    if (drops && e.repeat) return;
     finish();
-    dragger.onDragRevert(e);
-    Blockly.Events.setGroup(false);
+    if (arrow) {
+      dragger.letGo(e);
+      moveByKeyboard(block, arrow, e, fresh);
+      return;
+    }
+    try {
+      if (drops) dragger.onDragEnd(e);
+      else dragger.onDragRevert(e);
+    } finally {
+      Blockly.Events.setGroup(false);
+    }
+    if (!drops) return;
+    onDrop?.();
+    if (!block.isDeadOrDying()) focusByKeyboard(block);
   };
   function finish() {
     window.removeEventListener("pointermove", onMove, { capture: true });

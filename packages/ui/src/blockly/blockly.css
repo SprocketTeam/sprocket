@@ -6,6 +6,10 @@
   background-color: #ffffff !important;
   color: #575e75 !important;
 }
+/* Blockly grows the ring around an input you click into, which looks like the input changing size. */
+.blocklyWidgetDiv {
+  transition: none !important;
+}
 .blocklyWidgetDiv .blocklyHtmlInput::selection {
   background-color: color-mix(in srgb, var(--ring) 45%, transparent);
 }
