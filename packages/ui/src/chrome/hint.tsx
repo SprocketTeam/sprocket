@@ -34,9 +34,12 @@ export function Hint({
 function createRest() {
   let el: Element | undefined;
   let at: { x: number; y: number } | undefined;
+  let open = false;
   return {
+    opened: (now: boolean) => void (open = now),
     /** Stays at the last place after the pointer leaves, so the hint closes where it was. */
     move(event: PointerEvent) {
+      if (open && event.shiftKey && el === event.currentTarget) return;
       el = event.currentTarget;
       at = { x: event.clientX, y: event.clientY };
     },
@@ -55,7 +58,7 @@ function createRest() {
 
 /**
  * A hint at the bottom right of the pointer that follows it, for a wide row or a name that's cut off, where a
- * tooltip would be far from the pointer. A button with only an icon takes `Hint`.
+ * tooltip would be far from the pointer. Holding Shift keeps it where it is. A button with only an icon takes `Hint`.
  */
 export function PointerHint({
   label,
@@ -77,6 +80,7 @@ export function PointerHint({
       closeDelay={0}
       onOpenChange={(open, details) => {
         if (open && whenCut && !rest.cut()) details.cancel();
+        else rest.opened(open);
       }}
     >
       <TooltipTrigger

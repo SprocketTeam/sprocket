@@ -127,3 +127,25 @@ test("follows the pointer, and stays where it was when the pointer leaves", asyn
   expect(hint.style.left).toBe(moved);
   await close();
 });
+
+test("stays put while Shift is held, and follows again after", async () => {
+  const { box, close } = await show(
+    <PointerHint label="Details">
+      <button type="button">Row</button>
+    </PointerHint>,
+  );
+  const row = box.querySelector("button")!;
+  await rest(row);
+  const left = () => (tip() as HTMLElement).style.left;
+  const move = async (clientX: number, shiftKey: boolean) => {
+    const at = { bubbles: true, clientX, clientY: 30, pointerType: "mouse", shiftKey };
+    await act(async () => row.dispatchEvent(new PointerEvent("pointermove", at)));
+    await act(() => new Promise((done) => setTimeout(done, 40)));
+  };
+  const before = left();
+  await move(90, true);
+  expect(left()).toBe(before);
+  await move(90, false);
+  expect(left()).not.toBe(before);
+  await close();
+});
