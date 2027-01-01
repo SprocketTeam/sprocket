@@ -15,6 +15,12 @@ export function notesFor(version: string): string | undefined {
   return found?.slice(found.indexOf("\n")).trim() || undefined;
 }
 
+/** The newest version in the changelog. */
+export function nextVersion(): string | undefined {
+  if (!existsSync(file)) return undefined;
+  return /^## (\S+)/m.exec(readFileSync(file, "utf8"))?.[1];
+}
+
 if (import.meta.main) {
   const notes = notesFor(process.argv[2] ?? "");
   if (!notes) {
