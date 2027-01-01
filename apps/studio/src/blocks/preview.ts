@@ -16,6 +16,7 @@ import { RENDERER } from "./renderer.ts";
 import { setup, themes } from "./workspace.ts";
 import { CANVASES_RELOADED } from "./canvases.ts";
 import { kept } from "../hot.ts";
+import { emit } from "../listeners.ts";
 
 // Kept, so a hot update neither leaks another hidden workspace nor keeps a dead one.
 const state = kept(import.meta.hot, "state", () => ({
@@ -54,8 +55,38 @@ function contextKey(context: PreviewContext | undefined) {
 const { cache } = state;
 const MAX_CACHED = 600;
 
+interface Drawn {
+  version: number;
+  latest: SVGSVGElement;
+  again: () => SVGSVGElement | null;
+}
+
+const pictures = kept(import.meta.hot, "pictures", () => ({
+  version: 0,
+  drawn: new WeakMap<SVGSVGElement, Drawn>(),
+  listeners: new Set<() => void>(),
+}));
+
 export function forgetPreviews() {
   cache.clear();
+  pictures.version++;
+  emit(pictures.listeners);
+}
+
+export function onPreviewsChange(listener: () => void) {
+  pictures.listeners.add(listener);
+  return () => void pictures.listeners.delete(listener);
+}
+
+/** A picture in the colors of now: two block styles on one base share a theme, so its key can't tell. */
+export function latestPreview(svg: SVGSVGElement): SVGSVGElement {
+  const drawn = pictures.drawn.get(svg);
+  if (!drawn) return svg;
+  if (drawn.version !== pictures.version) {
+    drawn.version = pictures.version;
+    drawn.latest = drawn.again() ?? drawn.latest;
+  }
+  return drawn.latest;
 }
 
 const alive = (ws: Blockly.WorkspaceSvg) =>
@@ -89,6 +120,10 @@ function workspace() {
     program: () => (state.context ?? NOWHERE).program,
     scene: () => (state.context ?? NOWHERE).scene,
   });
+  // After its colors are in, which can be later than `forgetPreviews` was called.
+  state.host.addChangeListener((event) => {
+    if (event.type === Blockly.Events.THEME_CHANGE) forgetPreviews();
+  });
   return state.host;
 }
 
@@ -114,10 +149,10 @@ export function renderPreview(
   let svg: SVGSVGElement | null = null;
   let failed = false;
   const ws = workspace();
-  if (ws.getTheme() !== themes[theme]) ws.setTheme(themes[theme]);
   Blockly.Events.disable();
   state.context = context;
   try {
+    if (ws.getTheme() !== themes[theme]) ws.setTheme(themes[theme]);
     ws.clear();
     place(ws);
     for (const block of ws.getBlocksByType("sp_var", false)) styleVariable(block);
@@ -148,6 +183,12 @@ export function renderPreview(
   }
   if (failed) return null;
   cache.set(cacheKey, svg);
+  if (svg)
+    pictures.drawn.set(svg, {
+      version: pictures.version,
+      latest: svg,
+      again: () => renderPreview(key, theme, place, scale, context),
+    });
   if (cache.size > MAX_CACHED) cache.delete(cache.keys().next().value!);
   return svg;
 }

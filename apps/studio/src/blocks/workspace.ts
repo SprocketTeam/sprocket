@@ -19,6 +19,7 @@ import {
 import { PALETTES, type BlockTheme } from "./palette.ts";
 import { installDropdownArrow } from "./icons.ts";
 import { RENDERER, registerRenderer } from "./renderer.ts";
+import { installRenderQueue } from "./renderQueue.ts";
 import {
   blockToRestore,
   deletableBlocks,
@@ -492,7 +493,8 @@ function anchorFor(workspace: Blockly.WorkspaceSvg, target: Target): Anchor {
       return slot.getSvgRoot();
     return (target.connection.getSourceBlock() as Blockly.BlockSvg).getSvgRoot();
   }
-  const screen = Blockly.utils.svgMath.wsToScreenCoordinates(workspace, target.at);
+  // A copy, because Blockly scales the point it's given, and the new block goes there.
+  const screen = Blockly.utils.svgMath.wsToScreenCoordinates(workspace, target.at.clone());
   return { x: screen.x, y: screen.y + 8 };
 }
 
@@ -602,7 +604,8 @@ export function insert(
   workspace: Blockly.WorkspaceSvg,
   target: Target,
   state: BlockState,
-  { focus = true } = {},
+  // `editNow` opens the first slot's box at once, so what's typed right after a pick goes in it.
+  { focus = true, editNow = false } = {},
 ): Blockly.BlockSvg | null {
   const ownGroup = !Blockly.Events.getGroup();
   if (ownGroup) Blockly.Events.setGroup(true);
@@ -642,7 +645,7 @@ export function insert(
     }
     replaced?.dispose(false);
     below?.follow(block);
-    if (focus) focusFirstHole(workspace, block);
+    if (focus) focusFirstHole(workspace, block, editNow);
     return block;
   } finally {
     if (ownGroup) Blockly.Events.setGroup(false);
@@ -674,14 +677,20 @@ function detachBelow(target: Target) {
   };
 }
 
-function focusFirstHole(workspace: Blockly.WorkspaceSvg, block: Blockly.BlockSvg) {
+function focusFirstHole(
+  workspace: Blockly.WorkspaceSvg,
+  block: Blockly.BlockSvg,
+  editNow: boolean,
+) {
   const slot = block
     .getDescendants(true)
     .find((b) => b.isShadow() && (b.type === HOLE || LITERALS.has(b.type)));
   const field = slot?.inputList[0]?.fieldRow[0];
   Blockly.getFocusManager().focusNode(field ?? block);
   if (block.getParent()) workspace.scrollBoundsIntoView(block.getBoundingRectangle());
-  if (slot && LITERALS.has(slot.type) && field) setTimeout(() => field.showEditor(), 50);
+  if (!slot || !LITERALS.has(slot.type) || !field) return;
+  if (editNow) field.showEditor();
+  else setTimeout(() => field.showEditor(), 50);
 }
 
 function focusedBlock(node: unknown): Blockly.BlockSvg | null {
@@ -819,6 +828,7 @@ export function setup() {
   registerSelectionShortcuts();
   installArrange();
   registerRenderer();
+  installRenderQueue();
   installTextWidthFix();
   installDropdownArrow();
   installBlockSwitching();

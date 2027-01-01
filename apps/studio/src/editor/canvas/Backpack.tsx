@@ -9,7 +9,8 @@ import {
   RiSearchLine,
 } from "@remixicon/react";
 import { cn } from "@sprocket/ui/lib/utils";
-import { dropZoneClass, pickUp } from "@sprocket/ui/blockly";
+import { dropZoneClass } from "@sprocket/ui/blockly";
+import { carryBlock } from "../../blocks/carry.ts";
 import { Button } from "@sprocket/ui/chrome/button";
 import {
   Collapsible,
@@ -151,7 +152,7 @@ export function Backpack({
     );
     const placed = unpack(workspace, item, { at });
     if (!placed) return Blockly.Events.setGroup(false);
-    pickUp(placed.block, e.nativeEvent, true, {
+    carryBlock(placed.block, e.nativeEvent, {
       dropOnRelease: true,
       onDrop: placed.placeRest,
     });

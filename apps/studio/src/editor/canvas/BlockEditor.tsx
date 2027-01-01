@@ -11,7 +11,6 @@ import {
   BlocklyDeleteZone,
   isDragging,
   onDrag,
-  pickUp,
   pointerPosition,
   useBlockDrag,
 } from "@sprocket/ui/blockly";
@@ -49,6 +48,7 @@ import {
   type ParamRequest,
 } from "../../blocks/definitions.ts";
 import { arrange } from "../../blocks/arrange.ts";
+import { carryBlock } from "../../blocks/carry.ts";
 import { setCanvasReload } from "../../blocks/canvases.ts";
 import {
   type Layout,
@@ -226,6 +226,8 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
   // Loose blocks this canvas can't draw now, kept as they were saved.
   const apartRef = useRef<Layout>({});
   const [hotReloads, setHotReloads] = useState(0);
+  // A function made where someone clicked stays there, instead of going to the middle.
+  const madeHere = useRef<typeof reveal>(null);
   // Blockly clamps scrolling to the canvas size, so a hidden tab waits until it has one.
   const sizeRef = useRef({ width: 0, height: 0 });
   const place = useEffectEvent(() => {
@@ -581,7 +583,9 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
       if (!block) return;
       const name = reveal.rename && block.getField("NAME");
       if (name) return editField(workspace, name);
-      workspace.centerOnBlock(block.id);
+      if (reveal === madeHere.current)
+        workspace.scrollBoundsIntoView(block.getBoundingRectangleWithoutChildren());
+      else workspace.centerOnBlock(block.id);
       Blockly.getFocusManager().focusNode(block);
     });
     return () => {
@@ -602,10 +606,10 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
       });
       return;
     }
-    placeBlock(completion, target);
+    placeBlock(completion, target, true);
   };
 
-  const placeBlock = (completion: Completion, target: Target) => {
+  const placeBlock = (completion: Completion, target: Target, editNow = false) => {
     const workspace = workspaceRef.current;
     if (!workspace) return;
     if (target.kind === "connection" && target.connection.getSourceBlock().isDeadOrDying()) return;
@@ -617,7 +621,8 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
       store.makeVariable(scriptId, target.kind === "top" ? target.at : freeSpotInView(workspace));
     else if (completion.action) store.openDialog({ kind: completion.action, scriptId });
     else if (completion.block && carryFrom) carry(workspace, target, completion.block, carryFrom);
-    else if (completion.block && !insert(workspace, target, completion.block)) refocus(workspace);
+    else if (completion.block && !insert(workspace, target, completion.block, { editNow }))
+      refocus(workspace);
   };
 
   // One group from the new block to its drop, so one undo takes it back.
@@ -626,11 +631,11 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
     target: Target,
     state: BlockState,
     from: PointerEvent,
-    options?: Parameters<typeof pickUp>[3],
+    options?: Parameters<typeof carryBlock>[2],
   ) => {
     Blockly.Events.setGroup(true);
     const block = insert(workspace, target, state, { focus: false });
-    if (block) return pickUp(block, from, true, options);
+    if (block) return carryBlock(block, from, options);
     Blockly.Events.setGroup(false);
     refocus(workspace);
   };
@@ -666,6 +671,7 @@ export function BlockEditor({ scriptId }: { scriptId: string }) {
         ? { x: target.at.x, y: target.at.y }
         : { x: view.left + 40, y: view.top + 40 };
     store.makeFunction(scriptId, at);
+    madeHere.current = store.state.reveal;
   };
 
   return (
