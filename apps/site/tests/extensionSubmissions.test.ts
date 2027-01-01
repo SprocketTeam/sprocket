@@ -82,9 +82,25 @@ test("an approved file has the account that submitted it, with its badge", async
   expect(await publishers()).toEqual({});
   const [{ id }] = await waitingSubmissions(db);
   await answerSubmission(db, id, true, "");
-  expect(await publishers()).toEqual({ [fields().url]: { username: "ana", badge: null } });
+  expect(await publishers()).toEqual({
+    [fields().url]: { username: "ana", name: null, badge: null },
+  });
   w.run("update user set badge = 'verified' where id = 'ana'");
   expect((await publishers())[fields().url]?.badge).toBe("verified");
+  // A name, only for an adult who shows it.
+  const name = async () => (await publishers())[fields().url]?.name;
+  w.run("update user set name = 'Ana Silva' where id = 'ana'");
+  expect(await name()).toBeNull();
+  w.run("update user set profile = '{\"named\":true}' where id = 'ana'");
+  expect(await name()).toBe("Ana Silva");
+  for (const group of ["teen", "child", null]) {
+    w.age("ana", group);
+    w.run("update user set profile = '{\"named\":true,\"shown\":true}' where id = 'ana'");
+    expect(await name(), String(group)).toBeFalsy();
+  }
+  w.age("ana", "adult");
+  w.run("update user set name = 'Sprocket Support' where id = 'ana'");
+  expect(await name()).toBeNull();
   // A hidden profile and a banned account stay out of it.
   w.show("ana", false);
   expect(await publishers()).toEqual({});

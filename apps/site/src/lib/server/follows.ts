@@ -182,7 +182,7 @@ export async function takeTurn(
 }
 
 /** Sprocket's own account, which the migrations make. */
-const OFFICIAL = "sprocket-team";
+export const OFFICIAL = "sprocket-team";
 
 /** A new account starts out following @Sprocket. A child can't follow anyone. */
 export async function followOfficial(

@@ -75,11 +75,12 @@ function Card({ username }: { username: string }) {
         <div className="grid min-w-0 gap-0.5">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium wrap-anywhere">
             <span className="inline-flex items-center gap-1">
-              {person.username}
+              {person.name ?? person.username}
               <PersonBadge badge={person.badge} />
             </span>
             {standing && <Badge variant="secondary">{standing}</Badge>}
           </p>
+          {person.name && <p className="text-xs text-muted-fg">@{person.username}</p>}
           <p className="text-xs text-muted-fg">Joined {monthOf(person.joined)}</p>
         </div>
       </div>

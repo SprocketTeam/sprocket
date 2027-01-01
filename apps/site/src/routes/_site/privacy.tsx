@@ -104,9 +104,10 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong>Profile page.</strong> It shows your username, the color and bio you pick, the
-            month you joined, and any shared projects you choose to show. You can hide it on your
-            Account page. If you're under 18, it's hidden until you show it, and it has no bio.
-            Accounts from an organization don't have one.
+            month you joined, and any shared projects you choose to show. If you're 18 or older, you
+            can also choose to show your name there, and then it's on your extensions too. You can
+            hide the page on your Account page. If you're under 18, it's hidden until you show it,
+            and it has no name or bio. Accounts from an organization don't have one.
           </li>
           <li>
             <strong>Password.</strong> We store it only in a scrambled, one-way form (a hash), so

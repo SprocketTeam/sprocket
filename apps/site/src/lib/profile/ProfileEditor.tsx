@@ -22,6 +22,7 @@ interface Form {
   bio: string;
   visible: boolean;
   projects: boolean;
+  named: boolean;
 }
 
 export function ProfileEditor({
@@ -36,7 +37,9 @@ export function ProfileEditor({
   renames: { left: number; next: string | null };
   teen: boolean;
   /** Null when the account can't have a public one. */
-  profile: Pick<Form, "color" | "bio" | "visible" | "projects"> | null;
+  profile:
+    | (Pick<Form, "color" | "bio" | "visible" | "projects" | "named"> & { adult: boolean })
+    | null;
   /** The bio that waits for staff, or that they didn't allow. */
   bioReview?: { text: string; refused: boolean } | null;
 }) {
@@ -54,6 +57,7 @@ export function ProfileEditor({
     bio,
     visible: profile?.visible ?? false,
     projects: profile?.projects ?? false,
+    named: profile?.named ?? false,
     ...edits,
   };
   const edit = (change: Partial<Form>) => setEdits((before) => ({ ...before, ...change }));
@@ -66,28 +70,37 @@ export function ProfileEditor({
     (form.color !== profile.color ||
       newBio ||
       form.visible !== profile.visible ||
-      form.projects !== profile.projects);
+      form.projects !== profile.projects ||
+      form.named !== profile.named ||
+      // The server looks at a name again before it shows it.
+      (newName && form.named));
   const changed = (teen || form.name.trim() !== "") && (newName || newUsername || newProfile);
 
   async function send(): Promise<string | undefined> {
-    if (newProfile) {
-      const { color, visible, projects } = form;
-      const response = await fetch("/api/account/profile", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ color, shown: visible, projects, ...(newBio && { bio: form.bio }) }),
-      }).catch(() => null);
-      if (!response?.ok) {
-        const body = (await response?.json().catch(() => null)) as { error?: string } | null;
-        return body?.error ?? "Couldn't save.";
-      }
-    }
     if (newName || newUsername) {
       const { error } = await authClient.updateUser({
         ...(newName && { name: form.name.trim() }),
         ...(newUsername && { username: tidyUsername(form.username) }),
       });
       if (error) return error.message ?? "Couldn't save.";
+    }
+    if (newProfile) {
+      const { color, visible, projects, named } = form;
+      const response = await fetch("/api/account/profile", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          color,
+          shown: visible,
+          projects,
+          named,
+          ...(newBio && { bio: form.bio }),
+        }),
+      }).catch(() => null);
+      if (!response?.ok) {
+        const body = (await response?.json().catch(() => null)) as { error?: string } | null;
+        return body?.error ?? "Couldn't save.";
+      }
     }
   }
 
@@ -159,7 +172,11 @@ export function ProfileEditor({
             <LabeledField
               label="Name"
               htmlFor="account-name"
-              description="Only you see it, not your profile."
+              description={
+                form.named
+                  ? "Anyone can see it on your profile."
+                  : "Only you see it, not your profile."
+              }
             >
               <Input
                 id="account-name"
@@ -222,6 +239,13 @@ export function ProfileEditor({
             label="Show my shared projects on my profile"
             checked={form.projects}
             onChange={(projects) => edit({ projects })}
+          />
+        )}
+        {profile?.adult && (
+          <LabeledCheckbox
+            label="Show my name on my profile"
+            checked={form.named}
+            onChange={(named) => edit({ named })}
           />
         )}
         <FieldError className="text-sm">{problem}</FieldError>

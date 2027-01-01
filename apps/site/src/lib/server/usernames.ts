@@ -30,6 +30,12 @@ const isReserved = (name: string) => {
   return RESERVED.has(plain) || OURS.some((ours) => plain.includes(ours));
 };
 
+/** A person's name that seems to be Sprocket's or its owner's. */
+export const looksOfficial = (name: string) => {
+  const plain = letters(name.toLowerCase());
+  return ["sprocket", ...OURS].some((ours) => plain.includes(ours));
+};
+
 // The same words for every reason, so nobody learns which one to get around.
 const UNAVAILABLE = "That username isn't available.";
 

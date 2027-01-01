@@ -186,6 +186,8 @@ const load = createServerFn()
               bio: profile.bio,
               visible: profile.visible,
               projects: profile.projects,
+              named: profile.named,
+              adult: profile.adult,
             }
           : null,
       bioReview: profile && !profile.hidden && !profile.teen ? bioReview : null,

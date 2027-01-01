@@ -5,25 +5,22 @@ import { isShown, readProfile, type Profile } from "../profile/profile.ts";
 import { auth } from "./auth.ts";
 import { activeBan } from "./bans.ts";
 import { planFor } from "./plan.ts";
+import { parsedProfile as parsed, publicName } from "./publicName.ts";
 import { checker } from "./textModel.ts";
 import * as reviews from "./textReview.ts";
 
 const banned = async (userId: string) =>
   (await activeBan((await auth().$context).adapter, userId))?.kind === "account";
 
-function parsed(json: string | null): unknown {
-  try {
-    return json ? JSON.parse(json) : null;
-  } catch {
-    return null;
-  }
-}
-
 export interface FoundProfile extends Profile {
   userId: string;
   username: string;
+  /** Null unless they're an adult and show it. */
+  name: string | null;
   badge: Badge | null;
   teen: boolean;
+  /** Known to be 18 or older, which is what it takes to show a name. */
+  adult: boolean;
   joined: Date;
   /** Whether other people can see it. */
   visible: boolean;
@@ -36,6 +33,7 @@ async function find(where: ReturnType<typeof eq>): Promise<FoundProfile | null> 
     .select({
       userId: schema.user.id,
       username: schema.user.username,
+      name: schema.user.name,
       ageGroup: schema.user.ageGroup,
       joined: schema.user.createdAt,
       profile: schema.user.profile,
@@ -53,8 +51,11 @@ async function find(where: ReturnType<typeof eq>): Promise<FoundProfile | null> 
     bio: teen || hidden ? "" : profile.bio,
     userId: row.userId,
     username: row.username,
+    name: hidden ? null : publicName({ ...row, id: row.userId }),
     badge: readBadge(row.badge),
     teen,
+    adult: row.ageGroup === "adult" && !hidden,
+    named: profile.named && row.ageGroup === "adult" && !hidden,
     joined: row.joined,
     visible: !hidden && isShown(profile, teen),
     hidden,
@@ -77,7 +78,7 @@ export const profileOf = (userId: string) => find(eq(schema.user.id, userId));
 
 export async function saveProfile(
   userId: string,
-  profile: Pick<Profile, "color" | "shown" | "projects">,
+  profile: Pick<Profile, "color" | "shown" | "projects" | "named">,
 ) {
   await reviews.saveLook(db, userId, profile);
 }

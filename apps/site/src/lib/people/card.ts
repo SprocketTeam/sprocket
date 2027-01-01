@@ -10,9 +10,18 @@ const load = createServerFn()
     const session = await sessionOf(getRequest()).catch(() => null);
     const seen = await viewProfile(data, session?.user.id ?? null);
     if (!seen) return null;
-    const { username, color, badge, bio, joined } = seen.found;
+    const { username, name, color, badge, bio, joined } = seen.found;
     const { counts, relation } = seen;
-    return { username, color, badge, bio, joined: joined.toISOString(), counts, relation };
+    return {
+      username,
+      name,
+      color,
+      badge,
+      bio,
+      joined: joined.toISOString(),
+      counts,
+      relation,
+    };
   });
 
 export type Person = NonNullable<Awaited<ReturnType<typeof load>>>;

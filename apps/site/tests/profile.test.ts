@@ -2,12 +2,19 @@ import { expect, it } from "vite-plus/test";
 import { isShown, MAX_BIO, readProfile } from "../src/lib/profile/profile.ts";
 
 it("reads only what a profile can have", () => {
-  expect(readProfile(null)).toEqual({ color: "gray", bio: "", shown: null, projects: false });
+  expect(readProfile(null)).toEqual({
+    color: "gray",
+    bio: "",
+    shown: null,
+    projects: false,
+    named: false,
+  });
   expect(readProfile({ color: "constructor", bio: " a\n\n b ", shown: "yes" })).toEqual({
     color: "gray",
     bio: "a b",
     shown: null,
     projects: false,
+    named: false,
   });
   expect(readProfile({ bio: "x".repeat(500) }).bio).toHaveLength(MAX_BIO);
 });

@@ -28,6 +28,7 @@ const { PersonLink } = await import("../src/lib/people/PersonLink.tsx");
 
 const ANA: Person = {
   username: "ana",
+  name: null,
   badge: null,
   color: "gray",
   bio: "Makes games",

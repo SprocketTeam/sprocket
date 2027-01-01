@@ -64,12 +64,17 @@ const profileJson = sql`case when json_valid(${user.profile}) then ${user.profil
 export async function saveLook(
   db: Database,
   userId: string,
-  { color, shown, projects }: { color: string; shown: boolean | null; projects: boolean },
+  {
+    color,
+    shown,
+    projects,
+    named,
+  }: { color: string; shown: boolean | null; projects: boolean; named: boolean },
 ) {
   await db
     .update(user)
     .set({
-      profile: sql`json_set(${profileJson}, '$.color', ${color}, '$.shown', json(${JSON.stringify(shown)}), '$.projects', json(${JSON.stringify(projects)}))`,
+      profile: sql`json_set(${profileJson}, '$.color', ${color}, '$.shown', json(${JSON.stringify(shown)}), '$.projects', json(${JSON.stringify(projects)}), '$.named', json(${JSON.stringify(named)}))`,
     })
     .where(eq(user.id, userId));
 }

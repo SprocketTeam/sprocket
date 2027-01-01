@@ -25,7 +25,7 @@ const load = createServerFn()
     // One address for each profile, with the capitals its owner picked.
     if (username !== typed) goTo(`/@${encodeURIComponent(username)}`, 302);
     keepPrivate();
-    const { color, badge, bio, visible, joined } = found;
+    const { name, color, badge, bio, visible, joined } = found;
     const projects = found.hidden || !found.projects ? [] : await listedProjects(found.userId);
     return {
       mine,
@@ -35,6 +35,7 @@ const load = createServerFn()
       projects,
       profile: {
         username,
+        name,
         color,
         badge,
         bio,
@@ -49,7 +50,11 @@ export const Route = createFileRoute("/_site/@{$username}")({
   loader: ({ params }) => load({ data: params.username }),
   head: ({ loaderData }) => {
     if (!loaderData) return {};
-    const { meta } = pageHead(`@${loaderData.profile.username}`);
+    const { meta } = pageHead(
+      loaderData.profile.name
+        ? `${loaderData.profile.name} (@${loaderData.profile.username})`
+        : `@${loaderData.profile.username}`,
+    );
     return { meta: [...meta, { name: "robots", content: "noindex" }] };
   },
   component: Profile,
@@ -69,7 +74,7 @@ function Profile() {
         <div className="grid min-w-0 flex-1 gap-1">
           <h1 className="flex flex-wrap items-center gap-3 font-heading text-3xl font-semibold tracking-tight wrap-anywhere">
             <span className="inline-flex items-center gap-1.5">
-              {profile.username}
+              {profile.name ?? profile.username}
               <PersonBadge badge={profile.badge} className="size-5" />
             </span>
             {!profile.visible && <Badge variant="secondary">Only you can see this</Badge>}
@@ -82,6 +87,7 @@ function Profile() {
             )}
           </h1>
           <Details className="text-sm text-muted-fg">
+            {profile.name && <span>@{profile.username}</span>}
             <span>{RANK}</span>
             <span>Joined {monthOf(profile.joined)}</span>
           </Details>

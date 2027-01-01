@@ -20,11 +20,18 @@ test("only a public address is asked about", () => {
 
 test("an answer that isn't as expected has nobody in it", () => {
   const url = "https://example.org/dice.ts";
-  expect(readPublishers({ [url]: { username: "ana", badge: "verified" } }).get(url)).toEqual({
+  expect(
+    readPublishers({ [url]: { username: "ana", name: "Ana", badge: "verified" } }).get(url),
+  ).toEqual({
     username: "ana",
+    name: "Ana",
     badge: "verified",
   });
-  expect(readPublishers({ [url]: { username: "ana", badge: "owner" } }).get(url)?.badge).toBeNull();
+  expect(readPublishers({ [url]: { username: "ana", badge: "owner" } }).get(url)).toEqual({
+    username: "ana",
+    name: null,
+    badge: null,
+  });
   for (const answer of [null, "no", [], { [url]: null }, { [url]: { username: 4 } }])
     expect(readPublishers(answer).size).toBe(0);
 });

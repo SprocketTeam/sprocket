@@ -282,10 +282,10 @@ describe("a bio", () => {
 
   test("the color and visibility save without touching the bio", async () => {
     sqlite.prepare("update user set profile = 'broken'").run();
-    await saveLook(db, "ana", { color: "red", shown: null, projects: false });
+    await saveLook(db, "ana", { color: "red", shown: null, projects: false, named: false });
     expect(await profileNamed("ana")).toMatchObject({ color: "red", bio: "", visible: true });
     await saveBio("ana", 'It\'s "me"', "", saying(SAFE));
-    await saveLook(db, "ana", { color: "blue", shown: false, projects: false });
+    await saveLook(db, "ana", { color: "blue", shown: false, projects: false, named: false });
     expect(await profileNamed("ana")).toMatchObject({
       color: "blue",
       bio: 'It\'s "me"',

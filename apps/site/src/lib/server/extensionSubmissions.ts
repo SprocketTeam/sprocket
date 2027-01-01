@@ -4,6 +4,7 @@ import { extensionSubmission, user } from "../../../db/schema.ts";
 import { SUBMISSION_LIMITS, type SubmissionFields } from "../extensions/fields.ts";
 import { visible } from "./follows.ts";
 import type { Database } from "./notify.ts";
+import { publicName } from "./publicName.ts";
 
 export const MOST_WAITING = 3;
 
@@ -98,6 +99,8 @@ export async function answerSubmission(
 
 export interface Publisher {
   username: string;
+  /** Only for an adult who shows it on their profile. */
+  name: string | null;
   badge: Badge | null;
 }
 
@@ -109,7 +112,15 @@ export async function publishersOf(
 ): Promise<Record<string, Publisher>> {
   if (!urls.length) return {};
   const rows = await db
-    .select({ url: extensionSubmission.url, username: user.username, badge: user.badge })
+    .select({
+      url: extensionSubmission.url,
+      id: user.id,
+      name: user.name,
+      username: user.username,
+      badge: user.badge,
+      ageGroup: user.ageGroup,
+      profile: user.profile,
+    })
     .from(extensionSubmission)
     .innerJoin(user, eq(user.id, extensionSubmission.userId))
     .where(
@@ -122,8 +133,10 @@ export async function publishersOf(
     // The last one approved counts.
     .orderBy(asc(extensionSubmission.answeredAt));
   return Object.fromEntries(
-    rows.flatMap(({ url, username, badge }) =>
-      username ? [[url, { username, badge: readBadge(badge) }]] : [],
+    rows.flatMap(({ url, username, badge, ...person }) =>
+      username
+        ? [[url, { username, name: publicName({ ...person, badge }), badge: readBadge(badge) }]]
+        : [],
     ),
   );
 }

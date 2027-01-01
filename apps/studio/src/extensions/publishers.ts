@@ -8,10 +8,12 @@ import type { Source } from "./installed.ts";
 /** The account an extension comes from. Its `publisher` is only a name that its file says. */
 export interface Publisher {
   username: string;
+  /** Only for an adult who shows it on their profile. */
+  name: string | null;
   badge: Badge | null;
 }
 
-const SPROCKET: Publisher = { username: "Sprocket", badge: "team" };
+const SPROCKET: Publisher = { username: "Sprocket", name: "Sprocket Team", badge: "team" };
 
 const known = new Map<string, Publisher | null>();
 const wanted = new Set<string>();
@@ -35,8 +37,13 @@ export function readPublishers(answer: unknown): Map<string, Publisher> {
   const found = new Map<string, Publisher>();
   if (!answer || typeof answer !== "object") return found;
   for (const [url, value] of Object.entries(answer)) {
-    const { username, badge } = (value ?? {}) as Record<string, unknown>;
-    if (typeof username === "string") found.set(url, { username, badge: readBadge(badge) });
+    const { username, name, badge } = (value ?? {}) as Record<string, unknown>;
+    if (typeof username === "string")
+      found.set(url, {
+        username,
+        name: typeof name === "string" && name ? name : null,
+        badge: readBadge(badge),
+      });
   }
   return found;
 }
