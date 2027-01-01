@@ -185,6 +185,7 @@ export function createGitHub(deps: GitHubDeps) {
         headers: {
           accept: "application/json",
           "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Sprocket",
         },
         body: new URLSearchParams({
           client_id: config.clientId,
