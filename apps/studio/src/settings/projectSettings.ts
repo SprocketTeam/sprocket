@@ -15,5 +15,7 @@ onSaveProjectValues((next) => store.setStudioSettings(next));
 
 if (typeof window !== "undefined") {
   apply();
-  import.meta.hot?.dispose(store.subscribe(apply));
+  // On its own line: in production, what is inside `hot?.dispose()` never runs.
+  const stop = store.subscribe(apply);
+  import.meta.hot?.dispose(stop);
 }
