@@ -8,7 +8,10 @@ export default defineConfig({
   inference: { bindings: { ai: withModel } },
   cloudflare: {
     main: "./src/server.ts",
-    routes: [{ pattern: "sprocket.ethen.net", custom_domain: true }],
+    routes: [
+      { pattern: "sprocket.ethen.net", custom_domain: true },
+      { pattern: "forum.sprocket.ethen.net", custom_domain: true },
+    ],
     workers_dev: false,
     preview_urls: false,
     observability: { enabled: true },

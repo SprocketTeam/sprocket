@@ -3,6 +3,7 @@ import "reflect-metadata";
 import handler from "@tanstack/react-start/server-entry";
 import errorPage from "./error.html?raw";
 import { corsHeaders } from "#lib/server/cors.ts";
+import { toForum } from "#lib/server/forum.ts";
 import { dropEndedShares } from "#lib/server/endedDaily.ts";
 import { coursesOpen, sendCourseNotices } from "#lib/server/courses.ts";
 import { canEmail, sendEmail } from "#lib/server/email.ts";
@@ -54,6 +55,8 @@ async function serve(request: Request, rest: unknown[]): Promise<Response> {
 
 export default {
   async fetch(request: Request, ...rest: unknown[]) {
+    const forum = toForum(request);
+    if (forum) return forum;
     const cors = corsHeaders(request);
     if (cors && request.method === "OPTIONS")
       return new Response(null, { status: 204, headers: cors });
