@@ -21,6 +21,7 @@ import { templateAssetKey, templateKey } from "../../apps/studio/src/project/tem
 
 const BUCKET = "sprocket-studio-storage";
 const AT_ONCE = 8;
+const TRIES = 5;
 const dry = process.argv.includes("--dry-run");
 
 if (!hasTemplateFiles) {
@@ -29,9 +30,17 @@ if (!hasTemplateFiles) {
 }
 
 const run = promisify(execFile);
-const cf = async (...args: string[]) =>
-  (await run("cf", ["r2", "objects", ...args, "--bucket-name", BUCKET], { maxBuffer: 1 << 26 }))
-    .stdout;
+/** Hundreds of requests, so one that the network drops is tried again. */
+const cf = async (...args: string[]) => {
+  for (let tries = 1; ; tries++)
+    try {
+      const all = ["r2", "objects", ...args, "--bucket-name", BUCKET];
+      return (await run("cf", all, { maxBuffer: 1 << 26 })).stdout;
+    } catch (error) {
+      if (tries === TRIES) throw error;
+      await new Promise((done) => setTimeout(done, 1000 * 2 ** (tries - 1)));
+    }
+};
 
 interface Listed {
   key: string;
@@ -72,6 +81,8 @@ const changed = [...files].filter(
 );
 console.log(`${changed.length} of ${files.size} files to send.`);
 if (!dry && changed.length) {
+  const failed: string[] = [];
+  let sent = 0;
   const dir = mkdtempSync(join(tmpdir(), "sprocket-templates-"));
   try {
     const queue = changed.entries();
@@ -80,12 +91,24 @@ if (!dry && changed.length) {
         const file = join(dir, String(lane));
         for (const [, [key, { bytes, type }]] of queue) {
           writeFileSync(file, bytes);
-          await cf("put", key, "--file", file, "--content-type", type);
+          try {
+            await cf("put", key, "--file", file, "--content-type", type);
+            if (++sent % 50 === 0) console.log(`${sent} of ${changed.length}`);
+          } catch (error) {
+            failed.push(
+              `${key}: ${(error as { stderr?: string }).stderr?.trim() || String(error)}`,
+            );
+          }
         }
       }),
     );
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+  if (failed.length) {
+    console.error(`${failed.length} files didn't arrive:\n${failed.slice(0, 10).join("\n")}`);
+    console.error("Run it again to send only what's missing.");
+    process.exit(1);
   }
   console.log("Published the templates.");
 }
