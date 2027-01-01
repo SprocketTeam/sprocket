@@ -361,23 +361,26 @@ export async function peopleOn(
   { gone: true } | { gone: false; counts: Record<List, number>; relation: Relation | null }
 > {
   if (viewer && viewer !== owner && (await blocks(db, owner, viewer)).length) return { gone: true };
-  const [followers, following, related] = await Promise.all([
+  const relationOf = async () => {
+    if (!viewer || viewer === owner || !(await mayMeet(db, viewer, now))) return null;
+    const [row] = await db
+      .select({
+        following: yes(follows(db, viewer, user.id)),
+        followsYou: yes(follows(db, user.id, viewer)),
+        friends: yes(friends(db, viewer, now)),
+        online: yes(and(friends(db, viewer, now), online(db, now))),
+        blocked: yes(exists(blocks(db, viewer, user.id))),
+      })
+      .from(user)
+      .where(eq(user.id, owner));
+    return row ?? null;
+  };
+  const [followers, following, relation] = await Promise.all([
     size(db, owner, "followers", viewer, now),
     size(db, owner, "following", viewer, now),
-    viewer && viewer !== owner && (await mayMeet(db, viewer, now))
-      ? db
-          .select({
-            following: yes(follows(db, viewer, user.id)),
-            followsYou: yes(follows(db, user.id, viewer)),
-            friends: yes(friends(db, viewer, now)),
-            online: yes(and(friends(db, viewer, now), online(db, now))),
-            blocked: yes(exists(blocks(db, viewer, user.id))),
-          })
-          .from(user)
-          .where(eq(user.id, owner))
-      : [],
+    relationOf(),
   ]);
-  return { gone: false, counts: { followers, following }, relation: related[0] ?? null };
+  return { gone: false, counts: { followers, following }, relation };
 }
 
 export interface Listed {

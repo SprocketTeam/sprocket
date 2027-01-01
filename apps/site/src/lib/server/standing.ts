@@ -12,11 +12,12 @@ export interface Standing {
 }
 
 export async function standingOf(userId: string): Promise<Standing> {
-  const [[row], plan, ban] = await Promise.all([
+  const ban = async () => activeBan((await auth().$context).adapter, userId);
+  const [[row], plan, banned] = await Promise.all([
     db.select({ ageGroup: user.ageGroup }).from(user).where(eq(user.id, userId)),
     planFor(userId),
-    activeBan((await auth().$context).adapter, userId),
+    ban(),
   ]);
-  const meets = !!row && !plan.hidden && ban?.kind !== "account";
+  const meets = !!row && !plan.hidden && banned?.kind !== "account";
   return { meets, comments: meets && row.ageGroup === "adult" };
 }
