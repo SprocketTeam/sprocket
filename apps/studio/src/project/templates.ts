@@ -33,7 +33,7 @@ const MAKERS: Record<string, () => Project> = {
   "star-rush": multiplayer,
 };
 
-// The server builds these for `/api/templates/<id>`; tests build them directly.
+// `scripts/templates/pack.ts` makes `.sprocket` files of these; tests build them directly.
 export const TEMPLATES: Template[] = TEMPLATE_INFO.map((info) => ({
   ...info,
   make: MAKERS[info.id]!,

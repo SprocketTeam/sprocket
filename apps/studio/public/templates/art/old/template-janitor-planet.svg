@@ -1,3 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><defs><clipPath id="p"><circle cx="150" cy="150" r="146"/></clipPath></defs>
-<circle cx="150" cy="150" r="146" fill="#2f8f83"/>
-<g clip-path="url(#p)"><path d="M-10 74c60-30 110 14 170-8s90-20 160 0v36c-60-22-100 10-160 18S50 86-10 112z" fill="#9be3c4"/><path d="M-10 160c70-24 120 12 190-6s90-10 140 4v22c-70-18-110 8-170 12S40 170-10 188z" fill="#58b89c"/><path d="M-10 222c70-16 130 14 200 0s70-10 130 0v16c-80-10-120 6-190 8s-80-10-140 0z" fill="#9be3c4"/><circle cx="216" cy="132" r="19" fill="#ff6f59"/><circle cx="216" cy="132" r="11" fill="#ffa07a"/><path d="M150-10a160 160 0 0 1 0 320 220 220 0 0 0 0-320z" fill="#0a1f2e" opacity=".28"/></g></svg>

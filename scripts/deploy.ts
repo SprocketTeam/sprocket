@@ -134,6 +134,13 @@ for (const command of before) {
   }
 }
 
+// The new studio reads them, and the one that is live now keeps its own.
+say("Publishing templates");
+if (!run("vp run templates:remote")) {
+  bad("The templates didn't publish. Nothing was deployed.");
+  process.exit(1);
+}
+
 for (const [i, { app }] of versions.entries()) {
   say(`Deploying ${app}`);
   if (run(`vpr ${app}#deploy`)) {

@@ -10,8 +10,8 @@ import {
 import { organize } from "./templateKit.ts";
 import { newId } from "../id";
 
-// What the studio shows of each template. Only the empty ones are built here; the rest come from
-// the server (`/api/templates/<id>`), so their code, art and music stay out of the app.
+// What the studio shows of each template. Only the empty ones are built here; the rest are
+// files from the server (`/api/templates/<id>.sprocket`), so their code, art, and music stay out of the app.
 
 export interface TemplateInfo {
   id: string;

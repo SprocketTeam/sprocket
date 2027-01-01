@@ -1,4 +1,4 @@
-// Pictures from templates that were replaced (`public/templates/art/old`). Projects made from them
+// Pictures from templates that were replaced (`templates/art/old` in the private repository). Projects made from them
 // still load these by id, so keep them served.
 export const OLD_ART = [
   "template-brickfast-bacon",

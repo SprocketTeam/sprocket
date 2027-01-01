@@ -114,6 +114,7 @@ for (const [name, svg] of Object.entries(art) as [ArtName, string][]) {
 
 /** A template picture's bytes by asset id. */
 export const bundledArt = (id: string) => byId.get(id);
+export const artIds = () => [...byId.keys()];
 
 /** What a Sprite's or Shape2D's image is set to, to show this picture. */
 export const artRef = (name: ArtName) => `asset:${idOf(name)}`;

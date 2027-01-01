@@ -1,21 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TEMPLATES } from "../project/templates.ts";
+import { templateFromStorage } from "../project/templateStorage.ts";
 
-// A template, built here so its code, art and music never ship in the app. Public, and asked for by the desktop app too.
+// A template as a `.sprocket` file, with its art and music. Public, and the desktop app asks for it too.
+// A deploy puts it in storage (`scripts/templates/publish.ts`); the dev server packs it instead.
 export const Route = createFileRoute("/api/templates/$id")({
   server: {
     handlers: {
-      GET: ({ params }) => {
-        const template = TEMPLATES.find((t) => t.id === params.id);
-        if (!template)
-          return Response.json({ error: "No such template." }, { status: 404, headers: CORS });
-        return Response.json(
-          { ...template.make(), type: template.type },
-          { headers: { ...CORS, "Cache-Control": "no-store" } },
-        );
-      },
+      GET: ({ params }) => templateFromStorage(/^([\w-]+)\.sprocket$/.exec(params.id)?.[1]),
     },
   },
 });
-
-const CORS = { "Access-Control-Allow-Origin": "*" };

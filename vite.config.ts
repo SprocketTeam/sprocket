@@ -84,6 +84,8 @@ export default defineConfig({
       // Writes the lessons from the private repository beside this one into the studio's database.
       "lessons:local": { command: "vpx scripts/lessons/publish.ts", cache: false },
       "lessons:remote": { command: "vpx scripts/lessons/publish.ts --remote", cache: false },
+      // Packs the templates and puts them in the studio's storage in production.
+      "templates:remote": { command: "vpx scripts/templates/publish.ts", cache: false },
       // Copies the shared values from each app's .env to production (scripts/secrets.ts).
       secrets: { command: "vpx scripts/secrets.ts", cache: false },
       // dev plus the desktop app (needs Rust; builds it the first time).

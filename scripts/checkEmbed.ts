@@ -1,3 +1,5 @@
+import { fromFile } from "../apps/studio/src/project/files.ts";
+
 // Downloads everything a template's embed needs, the way the embed does: from no origin.
 
 const EXAMPLE = "/examples/web-tools-demo.sprocket";
@@ -21,11 +23,13 @@ export async function embedProblems(studio: string, template = "platformer"): Pr
   const page = await (await get("/embed", false))?.text();
   for (const [, path] of page?.matchAll(/(?:href|src)="([^"]+)"/g) ?? []) await get(path!, false);
   await get(EXAMPLE);
-  const project = (await (await get(`/api/templates/${template}`))?.json().catch(() => null)) as {
-    assets?: { id: string }[];
-  } | null;
-  if (project && !project.assets?.length) problems.push(`${template} has no files`);
-  for (const { id } of project?.assets ?? [])
-    await get(`/api/templates/assets/${encodeURIComponent(id)}`);
+  const file = await get(`/api/templates/${template}.sprocket`);
+  if (file) {
+    const { files } = fromFile(new Uint8Array(await file.arrayBuffer()), template);
+    const [id] = Object.keys(files);
+    if (!id) problems.push(`${template} has no files`);
+    // Projects made before templates were files ask for theirs one at a time.
+    else await get(`/api/templates/assets/${encodeURIComponent(id)}`);
+  }
   return problems;
 }

@@ -1,3 +1,4 @@
+import { serveTemplates } from "../../scripts/templates/serve.ts";
 import tailwindcss from "@tailwindcss/vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
@@ -38,16 +39,14 @@ const workerSkipsAssets: Plugin = {
   },
 };
 
-// Template sounds come from the web studio (`/api/templates/assets`), so the desktop app leaves them out.
-const desktopSkipsTemplates: Plugin = {
-  name: "sprocket:desktop-skips-templates",
+// Only a server reads `_headers`.
+const desktopSkipsHeaders: Plugin = {
+  name: "sprocket:desktop-skips-headers",
   apply: "build",
   closeBundle() {
-    for (const path of ["templates", "_headers"])
-      rmSync(fileURLToPath(new URL(`./dist/desktop/client/${path}`, import.meta.url)), {
-        recursive: true,
-        force: true,
-      });
+    rmSync(fileURLToPath(new URL("./dist/desktop/client/_headers", import.meta.url)), {
+      force: true,
+    });
   },
 };
 
@@ -120,9 +119,11 @@ export default defineConfig(({ mode }) => {
             player(define),
             updates(),
             devtools(),
+            // Before Void, whose Worker answers every other request.
+            serveTemplates(),
             !desktop && voidPlugin(),
             !desktop && workerSkipsAssets,
-            desktop && desktopSkipsTemplates,
+            desktop && desktopSkipsHeaders,
             noAgentBridge,
             tailwindcss(),
             fittedCn("studio"),

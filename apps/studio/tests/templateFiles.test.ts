@@ -1,20 +1,33 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { describe, expect, test } from "vite-plus/test";
+import {
+  allTemplateAssets,
+  hasTemplateFiles,
+  packedTemplates,
+  packTemplate,
+  templateAssetFile,
+  templatesDir,
+} from "../../../scripts/templates/pack.ts";
+import { fromFile } from "../src/project/files.ts";
 import { templateFile } from "../src/project/templateAssets.ts";
 import { OLD_ART, OLD_PNGS } from "../src/project/oldArt.ts";
 import { importSvg } from "../src/project/svgImport.ts";
 import { TEMPLATES } from "../src/project/templates.ts";
 
-const ROOT = new URL("../public/templates/art/", import.meta.url);
-const sets = readdirSync(ROOT).filter((name) => name !== "old" && !name.startsWith("."));
+// In the private repository, which most people don't have.
+const ROOT = pathToFileURL(`${templatesDir}/art/`);
+const sets = (hasTemplateFiles ? readdirSync(ROOT) : []).filter(
+  (name) => name !== "old" && !name.startsWith("."),
+);
 
-describe("template files", () => {
+describe.skipIf(!hasTemplateFiles)("template files", () => {
   test("a used file is there, with the size the project says", () => {
     for (const template of TEMPLATES)
       for (const asset of template.make().assets ?? []) {
         const path = templateFile(asset.id);
         if (!path?.startsWith("/templates/art/")) continue;
-        const file = new URL(`../public${path}`, import.meta.url);
+        const file = `${templatesDir}${path.replace("/templates", "")}`;
         expect(existsSync(file), path).toBe(true);
         expect(statSync(file).size, path).toBe(asset.size);
       }
@@ -48,5 +61,21 @@ describe("template files", () => {
           name,
         ).toEqual([]);
       }
+  });
+
+  test.each(packedTemplates.map(({ id }) => id))(
+    "%s is a file that opens, with everything it uses in it",
+    async (id) => {
+      const { project, files } = fromFile((await packTemplate(id))!.bytes, id);
+      expect(Object.keys(files).toSorted()).toEqual(
+        (project.assets ?? []).map((asset) => asset.id).toSorted(),
+      );
+      for (const asset of project.assets ?? [])
+        expect(files[asset.id]!.length, asset.name).toBe(asset.size);
+    },
+  );
+
+  test("older projects find every file that a template ever had", async () => {
+    for (const id of allTemplateAssets()) expect(await templateAssetFile(id), id).toBeDefined();
   });
 });

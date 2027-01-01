@@ -1,3 +1,4 @@
+import { templatesDir } from "../../../scripts/templates/pack.ts";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,7 +8,7 @@ import { join } from "node:path";
 // The loops need ffmpeg. It prints the sizes `templateAssets.ts` lists.
 
 const RATE = 22050;
-const OUT = join(import.meta.dirname, "../public/templates/sounds");
+const OUT = join(templatesDir, "sounds");
 
 type Wave = (phase: number) => number;
 const sine: Wave = (p) => Math.sin(p * Math.PI * 2);

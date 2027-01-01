@@ -23,8 +23,9 @@ interface Entry {
 const byId = new Map<string, Entry>();
 
 export const templateArt = (id: string) => byId.get(id)?.blob;
-/** Where a file is served from. */
+/** Where a file is in `templates`, in the private repository. */
 export const templateFile = (id: string) => byId.get(id)?.path;
+export const templateAssetIds = () => [...byId.keys()];
 
 for (const id of OLD_ART) add(id, id, "image/svg+xml", 0, { path: `/templates/art/old/${id}.svg` });
 
@@ -71,7 +72,7 @@ export function pictures<Name extends string>(
 }
 
 /**
- * A template's files in `public/templates/art/<set>`, each as its ending and size in bytes. Say where
+ * A template's files in `templates/art/<set>`, in the private repository, each as its ending and size in bytes. Say where
  * each one came from in that folder's SOURCES.md (`templateFiles.test.ts` checks both).
  */
 export function files<Name extends string>(

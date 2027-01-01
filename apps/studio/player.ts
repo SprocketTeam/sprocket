@@ -121,8 +121,6 @@ export function plugin(define: Record<string, string>): Plugin {
       server = s;
       s.middlewares.use((req, res, next) => {
         const path = req.url?.split("?")[0] ?? "";
-        // An embed's page has no origin, which the dev server's own CORS rule leaves out.
-        if (path.startsWith("/templates/")) res.setHeader("Access-Control-Allow-Origin", "*");
         const kind = /^\/embed\/player\.(js|css)$/.exec(path)?.[1] as "js" | "css" | undefined;
         if (!kind) return next();
         player().then((built) => {

@@ -1,7 +1,7 @@
 import type { Asset } from "./model.ts";
 
-// The templates' music and sound effects, served from `public/templates/sounds` by the web studio
-// only (never shipped in the desktop app). Their ids are fixed so every project made from a template finds them.
+// The templates' music and sound effects, kept in the private repository's
+// `templates/sounds`. Their ids are fixed so every project made from a template finds them.
 
 const sounds = {
   jump: ["/templates/sounds/jump.wav", "Jump.wav", 7100],
@@ -26,8 +26,9 @@ const byId = new Map(
     url,
   ]),
 );
-/** Where a template sound's file is served, by asset id. */
+/** Where a template sound's file is in `templates`, in the private repository, by asset id. */
 export const templateSoundPath = (id: string) => byId.get(id);
+export const templateSoundIds = () => [...byId.keys()];
 
 /** What a sound prop is set to, to play this one. */
 export const soundRef = (name: SoundName) => `asset:${idOf(name)}`;

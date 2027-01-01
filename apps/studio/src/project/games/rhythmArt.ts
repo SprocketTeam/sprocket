@@ -1,6 +1,6 @@
 import { files } from "../templateAssets.ts";
 
-// Where each file came from is in public/templates/art/rhythm/SOURCES.md.
+// Where each file came from is in the private repository, in templates/art/rhythm/SOURCES.md.
 export const art = files("rhythm", {
   noteLeft: ["svg", 2557],
   noteDown: ["svg", 2472],
