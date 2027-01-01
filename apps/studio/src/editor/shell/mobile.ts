@@ -6,14 +6,15 @@ export function isMobileViewport() {
   return typeof matchMedia !== "undefined" && matchMedia(QUERY).matches;
 }
 
-function subscribe(listener: () => void) {
+/** Hears the window become phone-sized, or stop being. */
+export function onMobileChange(listener: () => void) {
   const query = matchMedia(QUERY);
   query.addEventListener("change", listener);
   return () => query.removeEventListener("change", listener);
 }
 
 export function useMobile() {
-  return useSyncExternalStore(subscribe, isMobileViewport, () => false);
+  return useSyncExternalStore(onMobileChange, isMobileViewport, () => false);
 }
 
 const COMPACT = "(max-width: 1350px)";

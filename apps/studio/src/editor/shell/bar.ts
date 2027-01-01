@@ -6,6 +6,8 @@ export interface BarHandle {
   expand(): void;
   resize(size: string): void;
   getSize(): { inPixels: number };
+  /** Whether it shows now, for one that can be attached after the bar opened or closed. */
+  isOpen?(): boolean;
 }
 
 export interface BarState<V extends string> {
@@ -91,6 +93,9 @@ export function createBar<V extends string>(name: string, defaults: BarState<V>)
     },
     attach: (handle: BarHandle | null) => {
       panel = handle;
+      if (!handle?.isOpen || handle.isOpen() === state.open) return;
+      if (state.open) expand();
+      else handle.collapse();
     },
     resized: (pixels: number) => {
       const open = pixels > 0;

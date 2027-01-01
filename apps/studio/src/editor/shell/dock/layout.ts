@@ -4,13 +4,15 @@ import type { DockviewApi } from "dockview-react";
 import { store } from "../../../project/store.ts";
 import { settleEdits } from "../../../project/pendingEdits.ts";
 import { isAppProject } from "../../../project/appProject.ts";
-import { isMobileViewport } from "../mobile.ts";
+import { Debouncer } from "@tanstack/pacer";
+import { isMobileViewport, onMobileChange } from "../mobile.ts";
 import {
   applySidebar,
   leftBar,
   resetSidebar,
   savedSidebar,
   showSidebar,
+  startSidebar,
   type SideView,
 } from "../../sidebar/sidebar.ts";
 import { bottomBar, rightBar } from "../bar.ts";
@@ -28,7 +30,7 @@ import { forgetChoices } from "./choices.ts";
 import { choosePanel } from "./panelChoices.ts";
 import { scriptPanelId, scriptTitle, resolveScript, syncScriptTabs } from "./scripts.ts";
 import { AREAS, findPanel } from "./lookup.ts";
-import { keepEditorArea, guardCloses, oneOfEach } from "./patches.ts";
+import { keepEditorArea, guardCloses, oneOfEach, plainFloatDrops } from "./patches.ts";
 import { TITLES, sceneClosed, showSide, showPanel, syncSceneView } from "./panels.ts";
 import { getSetting, onSettingsChange } from "../../../settings.ts";
 import {
@@ -165,6 +167,31 @@ export function changeWorkspace(pick: () => void) {
   followScript(api.activePanel?.id);
 }
 
+/** Brings the phone layout, or the desktop one, to a window that was resized into it. */
+function followWindow(api: DockviewApi) {
+  const phone = isMobileViewport();
+  if (state.dock !== api || phone === state.phone) return;
+  settleEdits();
+  const was = shownTabs(api);
+  state.phone = phone;
+  state.switching = true;
+  try {
+    startBars();
+    startSidebar(layoutKey("sidebar"), !phone && workspaceViews().explorer);
+    applySidebar(savedSidebar());
+    // A saved workspace has one layout, for any window.
+    if (!activeWorkspace()) {
+      applyLayout();
+      showAgain(api, was);
+    }
+    showAllowedSideView();
+  } finally {
+    state.switching = false;
+  }
+  recordLayout(api);
+  followScript(api.activePanel?.id);
+}
+
 /** Only the bars and panels change; the tabs stay mounted, with their scroll, undo, and selection. */
 function keepEditors(api: DockviewApi, was: ShownTabs) {
   const layout = workspaceLayout();
@@ -229,6 +256,8 @@ export function attachDock(api: DockviewApi) {
   guardCloses(api);
   state.ownedMode = store.state.owner !== null;
   keepEditorArea(api);
+  plainFloatDrops(api);
+  state.phone = isMobileViewport();
   const layout = workspaceLayout();
   const before = editorsFromBefore(layout);
   if (before && loadLayout(api, before)) {
@@ -286,11 +315,16 @@ export function attachDock(api: DockviewApi) {
     split = getSetting("editor.splitViews");
     if (!state.switching) syncSceneView();
   });
+  // Once the window settles, so a layout is measured in the room it gets.
+  const fit = new Debouncer(() => followWindow(api), { wait: 150 });
+  const stopWindow = onMobileChange(() => fit.maybeExecute());
   state.detach = () => {
     unsubscribe();
     stopEdits();
     stopIntent();
     stopSettings();
+    stopWindow();
+    fit.cancel();
   };
   api.onDidRemovePanel((panel) => panel.id === "scene" && sceneClosed());
   api.onDidMovePanel(({ panel }) => choosePanel(panel.id, "opened"));
@@ -300,8 +334,9 @@ export function attachDock(api: DockviewApi) {
       store.setActiveScript(panel.id.slice("script:".length));
   });
   api.onDidLayoutChange(() => {
-    // The next project's editor is on its way; this layout isn't its.
-    if (store.state.workspace !== attachedTo) return;
+    // The next project's editor is on its way; this layout isn't its. Nor is it the phone's (or the
+    // desktop's) while the window has just changed.
+    if (store.state.workspace !== attachedTo || isMobileViewport() !== state.phone) return;
     recordStudioTabs();
     recordLayout(api);
   });

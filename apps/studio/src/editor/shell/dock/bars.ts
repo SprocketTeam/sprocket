@@ -181,7 +181,7 @@ export function attachBar(area: BarArea, api: DockviewApi) {
     if (!state.filling && api.panels.length === 0) BAR_STATE[area].close();
   });
   api.onDidLayoutChange(() => {
-    if (store.state.workspace !== attachedTo) return;
+    if (store.state.workspace !== attachedTo || isMobileViewport() !== state.phone) return;
     recordStudioTabs();
     if (activeWorkspace()) return updateActiveWorkspace(layoutSnapshot());
     try {

@@ -1,4 +1,5 @@
 import type { DockviewApi } from "dockview-react";
+import { isMobileViewport } from "../mobile.ts";
 import { bottomBar, rightBar, type BottomView, type RightView } from "../bar.ts";
 
 // The first four are where a project with no saved layout starts, by its kind.
@@ -28,6 +29,8 @@ export const isBarView = (id: string): id is BottomView | RightView => id in HOM
 export const bars: Partial<Record<BarArea, DockviewApi>> = import.meta.hot?.data.bars ?? {};
 export const state = {
   dock: (import.meta.hot?.data.dock ?? null) as DockviewApi | null,
+  /** Whether what's laid out now is the phone layout, which the window can have outgrown. */
+  phone: (import.meta.hot?.data.phone ?? isMobileViewport()) as boolean,
   ownedMode: (import.meta.hot?.data.ownedMode ?? false) as boolean,
   // Rebuilding a bar removes its tabs on the way; that mustn't close it.
   filling: 0,
@@ -43,4 +46,5 @@ import.meta.hot?.dispose((data) => {
   data.bars = bars;
   data.dock = state.dock;
   data.ownedMode = state.ownedMode;
+  data.phone = state.phone;
 });

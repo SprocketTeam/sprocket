@@ -10,6 +10,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -92,16 +93,21 @@ export function Shell({ regions, hidden, bars, reserve = 0, children }: ShellPro
   const [grid, setGrid] = useState<GridviewApi | null>(null);
   const [starts] = useState(bars);
 
-  useEffect(() => {
-    if (!grid) return;
-    const cleanups = (Object.entries(starts) as [ShellBar, ShellBarState][]).map(([id, bar]) => {
-      const panel = grid.getPanel(id)!;
+  const attachBars = useEffectEvent((api: GridviewApi) =>
+    (["sidebar", "bottom", "right"] as const).map((id) => {
+      const bar = bars[id];
+      const panel = api.getPanel(id)!;
+      if (!bar) {
+        panel.api.setVisible(false);
+        return () => {};
+      }
       const side = edgeOf(id).size;
       bar.attach({
         collapse: () => panel.api.setVisible(false),
         expand: () => panel.api.setVisible(true),
         resize: (size) => panel.api.setSize({ [side]: Number.parseFloat(size) }),
         getSize: () => ({ inPixels: panel.api.isVisible ? panel.api[side] : 0 }),
+        isOpen: () => panel.api.isVisible,
       });
       const change = panel.api.onDidVisibilityChange(({ isVisible }) =>
         bar.resized(isVisible ? Math.max(1, panel.api[side]) : 0),
@@ -110,9 +116,15 @@ export function Shell({ regions, hidden, bars, reserve = 0, children }: ShellPro
         change.dispose();
         bar.attach(null);
       };
-    });
-    return () => cleanups.forEach((stop) => stop());
-  }, [grid, starts]);
+    }),
+  );
+  const shown = (["sidebar", "bottom", "right"] as const).filter((id) => bars[id]).join();
+  // Before paint, and so that a bar something else takes over is let go of first.
+  useLayoutEffect(() => {
+    if (!grid) return;
+    const stops = attachBars(grid);
+    return () => stops.forEach((stop) => stop());
+  }, [grid, shown]);
 
   // The largest a bar gets is a share of the window, so it's worked out again as that changes.
   useEffect(() => {

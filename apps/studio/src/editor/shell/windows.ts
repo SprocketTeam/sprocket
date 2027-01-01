@@ -1,3 +1,4 @@
+import { isEditorPanel } from "./dock/lookup.ts";
 import { resetSplit } from "./resetSplit.ts";
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import type { DockviewApi, DockviewGroupPanel, IDockviewPanel } from "dockview-react";
@@ -270,7 +271,9 @@ export const floatBox = (api: DockviewApi) => {
 
 /** Puts a floating or popped-out group back in the editor area. */
 export function dockGroup(api: DockviewApi, group: DockviewGroupPanel) {
-  const target = api.groups.find((g) => g !== group && g.api.location.type === "grid");
+  const places = api.groups.filter((g) => g !== group && g.api.location.type === "grid");
+  const files = group.panels.some((p) => isEditorPanel(p.id));
+  const target = (files && places.find((g) => !g.panels.length)) || places[0];
   if (target) group.api.moveTo({ group: target, position: "center" });
   else group.api.moveTo({ position: "right" });
 }
