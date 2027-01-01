@@ -153,6 +153,7 @@ export function FileRowMenu({
             <RiEditLine /> Rename
             <ContextMenuShortcut>{keys.rename}</ContextMenuShortcut>
           </ContextMenuItem>
+          <ClipboardItems onCut={() => onCut(one)} onCopy={() => onCopy(one)} onPaste={onPaste} />
           <MoveToFolder id={row.id} name={name} current={row.parent} />
           <ContextMenuSeparator />
           <ContextMenuItem variant="destructive" onClick={() => onRemoveRows(one)}>

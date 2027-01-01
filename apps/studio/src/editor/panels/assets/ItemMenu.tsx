@@ -33,10 +33,22 @@ import { deleteFiles, deleteFromBackpack } from "../../shell/deleteFiles.ts";
 import { openSlicer } from "../../shell/dock/dock.ts";
 import { useRowKeys } from "../../../ui/rowKeys.ts";
 import { MoveToFolder, ScriptFileMenuItems } from "../fileParts.tsx";
+import { ClipboardItems } from "../hierarchy/FilesMenuParts.tsx";
 import { openPreview } from "../preview.ts";
 import { downloadAsset, duplicateAsset } from "./assetFiles.ts";
 import type { AssetsContext } from "./assetsContext.ts";
 import { openAsset } from "./openAsset.ts";
+
+/** Cut, Copy, and Paste of one item. A folder takes what's pasted on it. */
+function ItemClipboard({ ctx, id, folder }: { ctx: AssetsContext; id: string; folder?: string }) {
+  return (
+    <ClipboardItems
+      onCut={() => store.cutFiles([id])}
+      onCopy={() => store.copyFiles([id])}
+      onPaste={() => ctx.paste(folder)}
+    />
+  );
+}
 
 /** The right-click menu of one item. */
 export function ItemMenu({
@@ -70,7 +82,12 @@ export function ItemMenu({
           scene={scene}
           inAssets
           onRename={() => ctx.setRenaming(id)}
-          extra={<MoveToFolder id={id} name={name} current={placeOf(project, folder)} />}
+          extra={
+            <>
+              <ItemClipboard ctx={ctx} id={id} />
+              <MoveToFolder id={id} name={name} current={placeOf(project, folder)} />
+            </>
+          }
         />
       </ContextMenuContent>
     );
@@ -84,6 +101,7 @@ export function ItemMenu({
           isMain={id === ctx.mainFileId}
           folder={placeOf(project, file.folder)}
           onRename={() => ctx.setRenaming(id)}
+          extra={<ItemClipboard ctx={ctx} id={id} />}
         />
       </ContextMenuContent>
     );
@@ -95,7 +113,7 @@ export function ItemMenu({
 }
 
 function FolderMenu({
-  ctx: { project, go, setRenaming },
+  ctx,
   id,
   newFolder,
 }: {
@@ -104,6 +122,7 @@ function FolderMenu({
   newFolder: (parent?: string) => void;
 }) {
   const keys = useRowKeys();
+  const { project, go, setRenaming } = ctx;
   const folder = findFolder(project, id)!;
   return (
     <ContextMenuContent className="min-w-52">
@@ -122,6 +141,7 @@ function FolderMenu({
         <RiEditLine /> Rename
         <ContextMenuShortcut>{keys.rename}</ContextMenuShortcut>
       </ContextMenuItem>
+      <ItemClipboard ctx={ctx} id={folder.id} folder={folder.id} />
       <MoveToFolder id={folder.id} name={folder.name} current={placeOf(project, folder.parent)} />
       <ContextMenuSeparator />
       <ContextMenuItem variant="destructive" onClick={() => deleteFiles([folder.id])}>
@@ -176,6 +196,7 @@ function UploadMenu({ ctx, id }: { ctx: AssetsContext; id: string }) {
         <RiEditLine /> Rename
         <ContextMenuShortcut>{keys.rename}</ContextMenuShortcut>
       </ContextMenuItem>
+      <ItemClipboard ctx={ctx} id={asset.id} />
       <ContextMenuItem onClick={() => void duplicateAsset(asset)}>
         <RiFileCopy2Line /> Duplicate
       </ContextMenuItem>

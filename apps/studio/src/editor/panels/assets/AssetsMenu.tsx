@@ -24,7 +24,7 @@ export function AssetsMenu({
   changeSort,
   chosen,
   onAdded,
-  onPasted,
+  onPaste,
 }: {
   inBackpack: boolean;
   current: string | undefined;
@@ -34,7 +34,7 @@ export function AssetsMenu({
   changeSort: (sort: Sort) => void;
   chosen: string[];
   onAdded: (id: string) => void;
-  onPasted: (ids: string[]) => void;
+  onPaste: () => void;
 }) {
   const showBackpack = useSetting("files.showBackpack");
   const items = inBackpack ? [] : chosen.filter((id) => kindOf(store.state.project, id));
@@ -48,7 +48,7 @@ export function AssetsMenu({
         noCopy={!items.length}
         onCut={() => store.cutFiles(items)}
         onCopy={() => store.copyFiles(items)}
-        onPaste={() => onPasted(inBackpack ? [] : store.pasteFiles(current))}
+        onPaste={onPaste}
       />
       <ContextMenuSeparator />
       <ContextMenuSub>

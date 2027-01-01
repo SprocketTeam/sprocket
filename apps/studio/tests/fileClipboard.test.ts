@@ -95,4 +95,16 @@ describe("Files clipboard", () => {
     store.deleteAsset(pic);
     expect(isAssetUsed(project(), pic)).toBe(false);
   });
+
+  test("styles copy too, and a scene takes a pasted image", () => {
+    const { pic } = fresh();
+    const style = store.addStyle({ name: "Loud" });
+    store.copyFiles([style]);
+    const [copy] = store.pasteFiles();
+    expect(project().styles!.find((s) => s.id === copy)!.name).toBe("Loud 2");
+    const scene = project().scenes[0]!.id;
+    store.copyFiles([pic]);
+    const [image] = store.pasteFiles(scene);
+    expect(project().assets!.find((a) => a.id === image)!.folder).toBe(scene);
+  });
 });

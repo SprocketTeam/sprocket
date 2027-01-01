@@ -1,10 +1,20 @@
 import { newId } from "../id";
 import { assetRef, assetsOf, freeAssetName, getAssetBytes, putAssetBytes } from "./assets.ts";
-import { findFolder, foldersOf, freeFolderName, kindOf, moveItem } from "./folders.ts";
+import {
+  canDrop,
+  findFolder,
+  foldersOf,
+  freeFolderName,
+  kindOf,
+  moveItem,
+  placeOf,
+} from "./folders.ts";
+import { freshStyleName } from "./styles.ts";
 import {
   allNodes,
   copyTree,
   freshScriptName,
+  styleFilesOf,
   uniqueSceneName,
   type Project,
   type Scene,
@@ -31,6 +41,7 @@ export function topItems(project: Project, ids: readonly string[]): string[] {
     ...project.scenes.map((s): [string, string | undefined] => [s.id, s.folder]),
     ...assetsOf(project).map((a): [string, string | undefined] => [a.id, a.folder]),
     ...(project.files ?? []).map((f): [string, string | undefined] => [f.id, f.folder]),
+    ...styleFilesOf(project).map((s): [string, string | undefined] => [s.id, s.folder]),
   ]);
   const inside = (id: string) => {
     for (let f = findFolder(project, places.get(id)); f; f = findFolder(project, f.parent))
@@ -68,6 +79,7 @@ function copyOne(
         ...from.scenes.filter((s) => s.folder === id),
         ...assetsOf(from).filter((a) => a.folder === id),
         ...(from.files ?? []).filter((f) => f.folder === id),
+        ...styleFilesOf(from).filter((s) => s.folder === id),
       ];
       for (const item of inside) copyOne(from, item.id, copy.id, acc);
       return copy.id;
@@ -119,6 +131,15 @@ function copyOne(
       acc.project = { ...project, files: [...(project.files ?? []), copy] };
       return copy.id;
     }
+    case "style": {
+      const style = styleFilesOf(from).find((s) => s.id === id)!;
+      const copy = withFolder(
+        { ...structuredClone(style), id: newId(), name: freshStyleName(project, style.name) },
+        into,
+      );
+      acc.project = { ...project, styles: [...styleFilesOf(project), copy] };
+      return copy.id;
+    }
   }
 }
 
@@ -128,10 +149,15 @@ export function pasteItems(
   clip: FileClipboard,
   folder: string | undefined,
 ): FilePaste {
-  const into = findFolder(project, folder)?.id;
+  // A scene holds files and assets too, but a folder or scene pasted there goes to the top level.
+  const placeFor = (id: string) => {
+    const scene = kindOf(project, folder ?? "") === "scene";
+    return !scene || canDrop(project, id, { folder }) ? placeOf(project, folder) : undefined;
+  };
   const ids = topItems(project, clip.ids);
   const acc: FilePaste = { project, ids: [], bytes: [] };
   for (const id of ids) {
+    const into = placeFor(id);
     if (clip.cut) {
       const moved = moveItem(acc.project, id, { folder: into });
       if (moved === acc.project) continue;
@@ -168,6 +194,7 @@ export function itemLabel(project: Project, id: string) {
     findFolder(project, id)?.name ??
     project.scenes.find((s) => s.id === id)?.name ??
     assetsOf(project).find((a) => a.id === id)?.name ??
+    styleFilesOf(project).find((s) => s.id === id)?.name ??
     (file ? `${file.name}.ts` : id)
   );
 }

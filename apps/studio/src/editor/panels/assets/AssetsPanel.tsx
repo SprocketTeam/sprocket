@@ -14,7 +14,7 @@ import { AssetRows } from "./AssetRows.tsx";
 import type { AssetsContext } from "./assetsContext.ts";
 import { ContextMenu, ContextMenuTrigger } from "@sprocket/ui/chrome/context-menu";
 import { RowList, type RowListHandle } from "@sprocket/ui/chrome/row-list";
-import { pickedForMenu } from "@sprocket/ui/lib/row-list";
+import { isTyping, pickedForMenu } from "@sprocket/ui/lib/row-list";
 import { spotlight } from "@sprocket/ui/lib/spotlight";
 import { SoundPreviewDialog } from "../../../ui/WaveformPlayer.tsx";
 import { rowAt } from "../hierarchy/reveal.ts";
@@ -258,6 +258,28 @@ export function AssetsPanel() {
     else deleteFiles(gone);
   };
 
+  const paste = (folder?: string) => {
+    if (inBackpack) return;
+    const ids = store.pasteFiles(folder ?? current);
+    const lead = ids.at(-1);
+    if (!lead || (folder !== undefined && folder !== current)) return;
+    pickedAssets.set(ids);
+    requestAnimationFrame(() => list.current?.focus(lead));
+  };
+
+  const clip = (action: "cut" | "copy" | "paste") => {
+    if (action === "paste") paste();
+    else if (movable.length && !inBackpack)
+      store[action === "cut" ? "cutFiles" : "copyFiles"](movable);
+  };
+
+  // The menu bar's Cut, Copy, and Paste.
+  const onClip = (e: React.ClipboardEvent, action: "cut" | "copy" | "paste") => {
+    if (isTyping(e.target)) return;
+    e.preventDefault();
+    clip(action);
+  };
+
   const ctx: AssetsContext = {
     project,
     grid,
@@ -266,6 +288,7 @@ export function AssetsPanel() {
     setRenaming,
     place: current,
     go: goInside,
+    paste,
     counts,
     dnd,
     sceneId,
@@ -393,6 +416,9 @@ export function AssetsPanel() {
               onItemKeyDown={onItemKeyDown}
               className="scroll-fade min-h-0 flex-1 overflow-auto py-1 outline-none"
               {...dnd.rootDrop}
+              onCut={(e) => onClip(e, "cut")}
+              onCopy={(e) => onClip(e, "copy")}
+              onPaste={(e) => onClip(e, "paste")}
               onFocus={(e) => {
                 const id = e.target instanceof HTMLElement ? e.target.dataset.id : undefined;
                 if (!id) return;
@@ -401,7 +427,9 @@ export function AssetsPanel() {
               }}
               onKeyDown={(e) => {
                 if (e.target instanceof Element && e.target.closest("input, textarea")) return;
-                if (e.key === "Escape" && picked.length) pickedAssets.set([]);
+                const action = ({ x: "cut", c: "copy", v: "paste" } as const)[e.key.toLowerCase()];
+                if (action && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) clip(action);
+                else if (e.key === "Escape" && picked.length) pickedAssets.set([]);
                 else if (
                   e.target === e.currentTarget &&
                   chosen.length > 0 &&
@@ -439,6 +467,7 @@ export function AssetsPanel() {
             project={project}
             ids={chosen}
             inBackpack={inBackpack}
+            onPaste={paste}
             onDelete={() => remove(chosen)}
           />
         ) : menuFor ? (
@@ -460,10 +489,7 @@ export function AssetsPanel() {
             changeSort={changeSort}
             chosen={chosen}
             onAdded={setRenaming}
-            onPasted={(ids) => {
-              const last = ids.at(-1);
-              if (last) pickedAssets.set([last]);
-            }}
+            onPaste={paste}
           />
         )}
       </ContextMenu>
