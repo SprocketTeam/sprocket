@@ -304,6 +304,13 @@ export const shareReport = sqliteTable(
   (t) => [index("share_report_share").on(t.shareId)],
 );
 
+/** How big the settings file of an account is, for `fitsBudget`. The file itself is in the storage. */
+export const syncedSettings = sqliteTable("synced_settings", {
+  /** The account's id on the site (ADR 0034). */
+  userId: text("user_id").primaryKey(),
+  size: integer("size").notNull(),
+});
+
 // Someone's GitHub connection for Source Control (ADR 0064). The tokens are encrypted (`src/github/seal.ts`).
 export const githubConnection = sqliteTable("github_connection", {
   /** The account's id on the site (ADR 0034). */

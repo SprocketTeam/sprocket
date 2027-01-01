@@ -1,5 +1,7 @@
+import { db, eq } from "void/db";
 import { storage } from "void/storage";
-import { CLOUD_OFF, spend } from "../cloud/budget.ts";
+import * as schema from "../../db/schema.ts";
+import { CLOUD_FULL, CLOUD_OFF, fitsBudget, spend } from "../cloud/budget.ts";
 import { overLimit } from "../cloud/projects.ts";
 import { isRecord } from "../isRecord.ts";
 import { signedIn } from "./session.ts";
@@ -23,6 +25,7 @@ export async function syncedSettings(userId: string): Promise<unknown> {
 
 export async function deleteSyncedSettings(userId: string) {
   await storage.delete(keyFor(userId));
+  await db.delete(schema.syncedSettings).where(eq(schema.syncedSettings.userId, userId));
 }
 
 export async function serveSettings(request: Request): Promise<Response> {
@@ -48,19 +51,28 @@ export async function serveSettings(request: Request): Promise<Response> {
     return fail("Too many syncs. Try again in a while.", 429);
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > SETTINGS_LIMITS.bytes) return fail("Your settings are too big to sync.", 413);
-  const text = await request.text();
-  if (text.length > SETTINGS_LIMITS.bytes) return fail("Your settings are too big to sync.", 413);
+  const sent = await request.arrayBuffer();
+  if (sent.byteLength > SETTINGS_LIMITS.bytes)
+    return fail("Your settings are too big to sync.", 413);
   let data: unknown;
   try {
-    data = JSON.parse(text);
+    data = JSON.parse(new TextDecoder().decode(sent));
   } catch {
     return fail("Send the settings as JSON.", 400);
   }
   if (!isRecord(data)) return fail("Send the settings as JSON.", 400);
-  if (!(await spend("write"))) return fail(CLOUD_OFF, 503);
   const updatedAt = Date.now();
-  await storage.put(key, JSON.stringify({ updatedAt, data }), {
-    httpMetadata: { contentType: "application/json" },
-  });
+  const file = new TextEncoder().encode(JSON.stringify({ updatedAt, data }));
+  if (!(await fitsBudget({ settings: account.userId }, file.byteLength)))
+    return fail(CLOUD_FULL, 507);
+  if (!(await spend("write"))) return fail(CLOUD_OFF, 503);
+  await storage.put(key, file, { httpMetadata: { contentType: "application/json" } });
+  await db
+    .insert(schema.syncedSettings)
+    .values({ userId: account.userId, size: file.byteLength })
+    .onConflictDoUpdate({
+      target: schema.syncedSettings.userId,
+      set: { size: file.byteLength },
+    });
   return reply({ ok: true, updatedAt });
 }

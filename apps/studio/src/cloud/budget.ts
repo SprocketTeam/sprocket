@@ -1,6 +1,12 @@
 import { env } from "cloudflare:workers";
 import { db, sql } from "void/db";
-import { cloudProject, cloudTrash, rateLimit, sharedProject } from "../../db/schema.ts";
+import {
+  cloudProject,
+  cloudTrash,
+  rateLimit,
+  sharedProject,
+  syncedSettings,
+} from "../../db/schema.ts";
 import type { Except } from "./room.ts";
 
 // Server only. R2 has no spending cap, so Sprocket Cloud stops short of the free tier
@@ -46,7 +52,16 @@ export async function spend(op: "read" | "write"): Promise<boolean> {
 
 /** Whether everything kept together still fits with `size` more. An updated share counts twice, with the version before it. */
 export async function fitsBudget(
-  { project, share }: { project?: Except["project"]; share?: { userId: string; id: string } },
+  {
+    project,
+    share,
+    settings,
+  }: {
+    project?: Except["project"];
+    share?: { userId: string; id: string };
+    /** Whose settings file is replaced. */
+    settings?: string;
+  },
   size: number,
 ): Promise<boolean> {
   const [kept] = await db.all<{ bytes: number }>(sql`select
@@ -54,6 +69,8 @@ export async function fitsBudget(
       where not (${cloudProject.userId} = ${project?.space ?? ""} and ${cloudProject.projectId} = ${project?.id ?? ""}))
     + (select coalesce(sum(${cloudTrash.size}), 0) from ${cloudTrash})
     + (select coalesce(sum(case when ${sharedProject.version} > 1 then ${sharedProject.size} * 2 else ${sharedProject.size} end), 0) from ${sharedProject}
-      where not (${sharedProject.userId} = ${share?.userId ?? ""} and ${sharedProject.projectId} = ${share?.id ?? ""})) as bytes`);
+      where not (${sharedProject.userId} = ${share?.userId ?? ""} and ${sharedProject.projectId} = ${share?.id ?? ""}))
+    + (select coalesce(sum(${syncedSettings.size}), 0) from ${syncedSettings}
+      where ${syncedSettings.userId} <> ${settings ?? ""}) as bytes`);
   return Number(kept?.bytes ?? 0) + size <= BUDGET.bytes;
 }
