@@ -67,7 +67,7 @@ export function FileRowMenu({
         <ContextMenuSeparator />
         <ContextMenuItem
           variant="destructive"
-          disabled={!doable.length}
+          disabledWhy={!doable.length ? "This can't be deleted" : undefined}
           onClick={() => onRemoveRows(group)}
         >
           <RiDeleteBinLine /> Delete {doable.length} Items

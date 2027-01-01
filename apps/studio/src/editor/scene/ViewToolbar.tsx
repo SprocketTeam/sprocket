@@ -385,7 +385,7 @@ function ZoomInput({
             variant="ghost"
             size="xs"
             className="flex-1"
-            disabled={scale >= MAX_ZOOM}
+            disabledWhy={scale >= MAX_ZOOM ? "This is as close as it goes" : undefined}
             onClick={() => step(1)}
           >
             <RiZoomInLine />
@@ -395,7 +395,7 @@ function ZoomInput({
             variant="ghost"
             size="xs"
             className="flex-1"
-            disabled={scale <= MIN_ZOOM}
+            disabledWhy={scale <= MIN_ZOOM ? "This is as far as it goes" : undefined}
             onClick={() => step(-1)}
           >
             <RiZoomOutLine />

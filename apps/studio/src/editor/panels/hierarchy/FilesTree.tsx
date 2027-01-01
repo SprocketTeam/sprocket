@@ -324,19 +324,19 @@ export function FilesTree() {
         <SelectionButton
           label="Cut"
           icon={<RiScissorsCutLine />}
-          disabled={!chosenItems.length}
+          disabledWhy={!chosenItems.length ? "None of these can be cut" : undefined}
           onClick={() => cut(chosenItems)}
         />
         <SelectionButton
           label="Copy"
           icon={<RiFileCopyLine />}
-          disabled={!chosenItems.length}
+          disabledWhy={!chosenItems.length ? "None of these can be copied" : undefined}
           onClick={() => copy(chosenItems)}
         />
         <SelectionButton
           label="Delete"
           icon={<RiDeleteBinLine />}
-          disabled={!chosenItems.length}
+          disabledWhy={!chosenItems.length ? "None of these can be deleted" : undefined}
           onClick={() => removeRows(chosen)}
         />
       </SelectionBar>

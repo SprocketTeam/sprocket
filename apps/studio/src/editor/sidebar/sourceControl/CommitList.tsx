@@ -130,7 +130,10 @@ export function CommitItem({
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem onClick={() => copyText(commit.oid)}>Copy Commit Hash</ContextMenuItem>
-          <ContextMenuItem disabled={!commit.message} onClick={() => copyText(commit.message)}>
+          <ContextMenuItem
+            disabledWhy={!commit.message ? "It has no message" : undefined}
+            onClick={() => copyText(commit.message)}
+          >
             Copy Message
           </ContextMenuItem>
         </ContextMenuContent>

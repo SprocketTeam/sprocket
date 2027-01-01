@@ -164,10 +164,16 @@ export function TimelineLabels({
               )}
             </ContextMenuTrigger>
             <ContextMenuContent>
-              <ContextMenuItem disabled={n === 0} onClick={() => moveBy(n, -1)}>
+              <ContextMenuItem
+                disabledWhy={n === 0 ? "It's already first" : undefined}
+                onClick={() => moveBy(n, -1)}
+              >
                 Move Up <ContextMenuShortcut>⌥↑</ContextMenuShortcut>
               </ContextMenuItem>
-              <ContextMenuItem disabled={n === layers.length - 1} onClick={() => moveBy(n, 1)}>
+              <ContextMenuItem
+                disabledWhy={n === layers.length - 1 ? "It's already last" : undefined}
+                onClick={() => moveBy(n, 1)}
+              >
                 Move Down <ContextMenuShortcut>⌥↓</ContextMenuShortcut>
               </ContextMenuItem>
               <ContextMenuSeparator />

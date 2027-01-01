@@ -146,7 +146,8 @@ export function PostEditor({ opened }: { opened?: EditedPost }) {
             <Button
               size="lg"
               variant="outline"
-              disabled={busy || !form.title.trim()}
+              disabled={busy}
+              disabledWhy={!form.title.trim() ? "Add a title first" : undefined}
               onClick={() => void save(true)}
             >
               Publish
@@ -154,7 +155,10 @@ export function PostEditor({ opened }: { opened?: EditedPost }) {
           )}
           <Button
             size="lg"
-            disabled={busy || !unsaved || !form.title.trim()}
+            disabled={busy}
+            disabledWhy={
+              !form.title.trim() ? "Add a title first" : !unsaved ? "Nothing changed" : undefined
+            }
             onClick={() => void save(false)}
           >
             {saved?.published ? "Save" : "Save Draft"}

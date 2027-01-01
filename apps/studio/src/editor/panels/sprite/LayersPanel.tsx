@@ -102,7 +102,7 @@ export function LayersPanel({
             variant="ghost"
             aria-label={label}
             tooltip={label}
-            disabled={!run}
+            disabledWhy={!run ? "Select a shape that can move this way" : undefined}
             onClick={run}
           >
             {icon}

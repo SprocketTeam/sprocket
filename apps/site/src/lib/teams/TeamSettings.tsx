@@ -87,7 +87,8 @@ function OwnerSettings({ team }: { team: TeamPage }) {
           type="submit"
           size="lg"
           variant="secondary"
-          disabled={busy || name.trim() === team.name}
+          disabled={busy}
+          disabledWhy={name.trim() === team.name ? "The name didn't change" : undefined}
         >
           Rename
         </Button>
@@ -105,7 +106,8 @@ function OwnerSettings({ team }: { team: TeamPage }) {
           <Button
             size="lg"
             variant="secondary"
-            disabled={busy || !tidyUsername(heir)}
+            disabled={busy}
+            disabledWhy={!tidyUsername(heir) ? "Enter a username first" : undefined}
             confirm={ownerQuestion(tidyUsername(heir))}
             onClick={() =>
               void change(() =>

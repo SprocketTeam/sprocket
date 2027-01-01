@@ -133,8 +133,14 @@ export function AddProperty({
     >
       <ComboboxTrigger
         chevron={false}
-        disabled={!byLabel.size}
-        render={<Button variant="outline" size="default" className="w-full justify-center" />}
+        render={
+          <Button
+            variant="outline"
+            size="default"
+            className="w-full justify-center"
+            disabledWhy={byLabel.size ? undefined : "It has every property"}
+          />
+        }
       >
         <RiAddLine /> Property…
       </ComboboxTrigger>

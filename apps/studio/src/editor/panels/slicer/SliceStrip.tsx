@@ -37,12 +37,12 @@ export function SliceStrip({
     <div className="flex h-28 shrink-0 items-stretch gap-3 border-t bg-card p-2">
       <div className="flex w-36 shrink-0 flex-col gap-1.5">
         <div className="flex items-center gap-1">
-          <Hint label={playing ? "Pause" : "Play"}>
+          <Hint label={!!urls.length && (playing ? "Pause" : "Play")}>
             <Button
               size="icon-sm"
               variant="ghost"
               aria-label={playing ? "Pause" : "Play"}
-              disabled={!urls.length}
+              disabledWhy={!urls.length ? "There are no frames to play" : undefined}
               onClick={() => setPlaying(!playing)}
             >
               {playing ? <RiPauseLine /> : <RiPlayLine />}

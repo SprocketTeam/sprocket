@@ -101,7 +101,7 @@ export function ColorEdit({
                   size="icon-sm"
                   aria-label="Reset"
                   tooltip="Reset"
-                  disabled={empty}
+                  disabledWhy={empty ? "It has no color" : undefined}
                   onClick={() => onChange("")}
                 >
                   <RiProhibitedLine />

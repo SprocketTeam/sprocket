@@ -117,7 +117,11 @@ export function MakeFrames({
         </p>
       )}
       {problem && <p className="text-destructive">{problem}</p>}
-      <Button disabled={!frames.length || busy} onClick={() => void make()}>
+      <Button
+        disabled={busy}
+        disabledWhy={!frames.length ? "Draw a frame on the picture first" : undefined}
+        onClick={() => void make()}
+      >
         <RiScissorsCutLine /> Make {frames.length} {frames.length === 1 ? "Frame" : "Frames"}
       </Button>
     </div>

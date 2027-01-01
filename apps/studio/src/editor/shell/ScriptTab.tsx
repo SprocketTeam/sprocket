@@ -134,22 +134,34 @@ export function EditorTab({
       </ContextMenuTrigger>
       <ContextMenuContent className="min-w-52">
         <PickedClose panel={panel} />
-        <ContextMenuItem disabled={hideClose} onClick={close}>
+        <ContextMenuItem
+          disabledWhy={hideClose ? "This workspace keeps it open" : undefined}
+          onClick={close}
+        >
           Close
           {closeShortcut && <ContextMenuShortcut>{closeShortcut}</ContextMenuShortcut>}
         </ContextMenuItem>
-        <ContextMenuItem disabled={count < 2} onClick={() => closeTabs((i, at) => i === at)}>
+        <ContextMenuItem
+          disabledWhy={count < 2 ? "It's the only tab here" : undefined}
+          onClick={() => closeTabs((i, at) => i === at)}
+        >
           Close Others
         </ContextMenuItem>
-        <ContextMenuItem disabled={last} onClick={() => closeTabs((i, at) => i <= at)}>
+        <ContextMenuItem
+          disabledWhy={last ? "There are no tabs to the right" : undefined}
+          onClick={() => closeTabs((i, at) => i <= at)}
+        >
           Close to the Right
         </ContextMenuItem>
-        <ContextMenuItem disabled={hideClose} onClick={() => closeTabs(() => false)}>
+        <ContextMenuItem
+          disabledWhy={hideClose ? "This workspace keeps it open" : undefined}
+          onClick={() => closeTabs(() => false)}
+        >
           Close All
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem
-          disabled={count < 2}
+          disabledWhy={count < 2 ? "It's the only tab here" : undefined}
           onClick={() => api.moveTo({ group: api.group, position: "right" })}
         >
           Split Right

@@ -637,7 +637,7 @@ function BrowserFooter({ canOpen, onOpen }: { canOpen: boolean; onOpen: () => vo
       <Button variant="outline" onClick={close}>
         Cancel
       </Button>
-      <Button disabled={!canOpen} onClick={onOpen}>
+      <Button disabledWhy={!canOpen ? "Select a project first" : undefined} onClick={onOpen}>
         Open
       </Button>
     </DialogFooter>

@@ -116,11 +116,17 @@ function Grip({
         className="w-40"
         aria-label={`Move ${nameOf(id)}`}
       >
-        <DropdownMenuItem disabled={at === 0} onClick={() => onMove(at, at - 1)}>
+        <DropdownMenuItem
+          disabledWhy={at === 0 ? "It's already first" : undefined}
+          onClick={() => onMove(at, at - 1)}
+        >
           <RiArrowUpLine />
           Move Up
         </DropdownMenuItem>
-        <DropdownMenuItem disabled={at === count - 1} onClick={() => onMove(at, at + 1)}>
+        <DropdownMenuItem
+          disabledWhy={at === count - 1 ? "It's already last" : undefined}
+          onClick={() => onMove(at, at + 1)}
+        >
           <RiArrowDownLine />
           Move Down
         </DropdownMenuItem>

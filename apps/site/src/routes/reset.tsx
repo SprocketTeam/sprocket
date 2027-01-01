@@ -84,7 +84,12 @@ function Reset() {
           />
         </LabeledField>
         <div className="flex justify-end">
-          <Button type="submit" size="lg" disabled={busy || !token}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={busy}
+            disabledWhy={!token ? "This link is incomplete" : undefined}
+          >
             Save Password
           </Button>
         </div>

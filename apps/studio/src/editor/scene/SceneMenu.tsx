@@ -197,13 +197,13 @@ function OwnMenuItems({ scene, onRename, inAssets = false, canOpen = true, extra
         <RiFileCopyLine /> Duplicate
       </ContextMenuItem>
       <ContextMenuItem
-        disabled={up < 0}
+        disabledWhy={up < 0 ? "It's already first" : undefined}
         onClick={() => store.moveScene(scene.id, -1, { inFolder: inAssets })}
       >
         <RiArrowUpLine /> {inAssets ? "Move Up" : "Move Left"}
       </ContextMenuItem>
       <ContextMenuItem
-        disabled={down < 0}
+        disabledWhy={down < 0 ? "It's already last" : undefined}
         onClick={() => store.moveScene(scene.id, 1, { inFolder: inAssets })}
       >
         <RiArrowDownLine /> {inAssets ? "Move Down" : "Move Right"}

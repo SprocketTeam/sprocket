@@ -92,7 +92,12 @@ export function CreateGroups({
       </p>
       <FieldError className="text-sm">{problem}</FieldError>
       <div className="flex gap-2">
-        <Button type="submit" size="lg" disabled={busy || !people}>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={busy}
+          disabledWhy={!people ? "Add people first" : undefined}
+        >
           {teams > 1 ? `Create ${teams} Teams` : "Create Team"}
         </Button>
         <Button size="lg" variant="ghost" disabled={busy} onClick={onClose}>

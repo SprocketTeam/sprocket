@@ -41,7 +41,12 @@ export function WriteComment({
         className="text-sm"
       />
       <FieldError className="text-sm">{problem}</FieldError>
-      <Button type="submit" size="lg" disabled={busy || !text.trim()}>
+      <Button
+        type="submit"
+        size="lg"
+        disabled={busy}
+        disabledWhy={!text.trim() ? "Write something first" : undefined}
+      >
         Comment
       </Button>
     </form>

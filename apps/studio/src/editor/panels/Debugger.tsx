@@ -62,6 +62,9 @@ function reveal(scriptId: string, blockId: string) {
   requestAnimationFrame(() => revealPaused(scriptId, blockId));
 }
 
+const NOT_PAUSED = "Only while it's paused at a breakpoint";
+const NOT_RUNNING = "Nothing is running";
+
 export function Debugger() {
   const running = useStudio((s) => s.running);
   const paused = usePaused();
@@ -72,35 +75,40 @@ export function Debugger() {
       <Toolbar aria-label="Debugger tools" className="h-8 shrink-0 border-b px-2">
         <ToolButton
           label={`Continue (${shortcut("F8")})`}
-          disabled={!paused}
+          disabledWhy={paused ? undefined : NOT_PAUSED}
           onClick={resume}
           icon={<RiPlayLine />}
         />
         <ToolButton
           label={`Step Over (${shortcut("F10")})`}
-          disabled={!paused}
+          disabledWhy={paused ? undefined : NOT_PAUSED}
           onClick={stepOver}
           icon={<RiArrowGoForwardLine />}
         />
         <ToolButton
           label={`Step Into (${shortcut("F11")})`}
-          disabled={!paused}
+          disabledWhy={paused ? undefined : NOT_PAUSED}
           onClick={stepInto}
           icon={<RiArrowDownLine />}
         />
         <ToolButton
           label={`Step Out (${shortcut("Shift+F11")})`}
-          disabled={!paused}
+          disabledWhy={paused ? undefined : NOT_PAUSED}
           onClick={stepOut}
           icon={<RiArrowUpLine />}
         />
         <ToolButton
           label="Pause"
-          disabled={!running || !!paused}
+          disabledWhy={!running ? NOT_RUNNING : paused ? "Already paused" : undefined}
           onClick={pauseAll}
           icon={<RiPauseLine />}
         />
-        <ToolButton label="Stop" disabled={!running} onClick={() => stop()} icon={<RiStopFill />} />
+        <ToolButton
+          label="Stop"
+          disabledWhy={running ? undefined : NOT_RUNNING}
+          onClick={() => stop()}
+          icon={<RiStopFill />}
+        />
         <span className="ml-2 truncate text-sm text-muted-fg">
           {paused ? (
             <>
@@ -138,17 +146,17 @@ export function Debugger() {
 
 function ToolButton(props: {
   label: string;
-  disabled: boolean;
+  disabledWhy: string | undefined;
   onClick: () => void;
   icon: React.ReactNode;
 }) {
   return (
-    <Hint label={props.label}>
+    <Hint label={!props.disabledWhy && props.label}>
       <ToolbarButton
         size="icon-xs"
         variant="ghost"
         aria-label={props.label}
-        disabled={props.disabled}
+        disabledWhy={props.disabledWhy}
         onClick={props.onClick}
       >
         {props.icon}

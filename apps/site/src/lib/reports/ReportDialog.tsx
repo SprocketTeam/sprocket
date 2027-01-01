@@ -62,7 +62,7 @@ export function ReportDialog({
 
   if (reported)
     return (
-      <Button variant="ghost" size={size} disabled>
+      <Button variant="ghost" size={size} disabledWhy="You already reported it">
         Reported
       </Button>
     );
@@ -94,7 +94,11 @@ export function ReportDialog({
           <FieldError className="text-sm">{problem}</FieldError>
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={busy || !reason}>
+            <Button
+              type="submit"
+              disabled={busy}
+              disabledWhy={!reason ? "Pick a reason" : undefined}
+            >
               Send Report
             </Button>
           </DialogFooter>

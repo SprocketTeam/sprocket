@@ -1010,12 +1010,16 @@ function PlaceButtons() {
   };
   return (
     <>
-      <IconButton label={label("Go Back", "nav.back")} disabled={!back} onClick={goBack}>
+      <IconButton
+        label={label("Go Back", "nav.back")}
+        disabledWhy={!back ? "Nothing to go back to" : undefined}
+        onClick={goBack}
+      >
         <RiArrowLeftLine />
       </IconButton>
       <IconButton
         label={label("Go Forward", "nav.forward")}
-        disabled={!forward}
+        disabledWhy={!forward ? "Nothing to go forward to" : undefined}
         onClick={goForward}
       >
         <RiArrowRightLine />
@@ -1138,7 +1142,7 @@ function ActivityBar({ onOpenPalette }: { onOpenPalette: (query: string) => void
               <ContextMenuCheckboxItem
                 key={key}
                 checked={shown}
-                disabled={shown && views.length === 1}
+                disabledWhy={shown && views.length === 1 ? "One has to stay" : undefined}
                 onCheckedChange={(on) => setViewHidden(key, !on)}
               >
                 {title}

@@ -109,7 +109,8 @@ function Add({ team }: { team: OrgTeamPage }) {
           <>
             <Button
               size="lg"
-              disabled={busy || !picked.length}
+              disabled={busy}
+              disabledWhy={!picked.length ? "Pick someone first" : undefined}
               onClick={() =>
                 void change(() =>
                   changeOrgTeam({ data: { teamId: team.id, do: "add", ids: picked } }),
@@ -213,7 +214,8 @@ export function OrgTeamSettings({ team }: { team: OrgTeamPage }) {
             type="submit"
             size="lg"
             variant="secondary"
-            disabled={busy || name.trim() === team.name}
+            disabled={busy}
+            disabledWhy={name.trim() === team.name ? "The name didn't change" : undefined}
           >
             Rename
           </Button>

@@ -347,13 +347,13 @@ export function AssetsPanel() {
             <SelectionButton
               label="Cut"
               icon={<RiScissorsCutLine />}
-              disabled={!movable.length}
+              disabledWhy={!movable.length ? "None of these can be cut" : undefined}
               onClick={() => store.cutFiles(movable)}
             />
             <SelectionButton
               label="Copy"
               icon={<RiFileCopyLine />}
-              disabled={!movable.length}
+              disabledWhy={!movable.length ? "None of these can be copied" : undefined}
               onClick={() => store.copyFiles(movable)}
             />
           </>
@@ -361,7 +361,11 @@ export function AssetsPanel() {
         <SelectionButton
           label="Delete"
           icon={<RiDeleteBinLine />}
-          disabled={!deletable(project, chosen, inBackpack).length}
+          disabledWhy={
+            deletable(project, chosen, inBackpack).length
+              ? undefined
+              : "None of these can be deleted"
+          }
           onClick={() => remove(chosen)}
         />
       </SelectionBar>

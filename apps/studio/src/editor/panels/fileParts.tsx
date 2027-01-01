@@ -61,14 +61,23 @@ export function MoveToFolder({
         <RiFolderTransferLine /> Move to Folder
       </ContextMenuSubTrigger>
       <ContextMenuSubContent className="min-w-44">
-        <ContextMenuItem disabled={current === undefined} onClick={() => go(undefined)}>
+        <ContextMenuItem
+          disabledWhy={current === undefined ? "It's already there" : undefined}
+          onClick={() => go(undefined)}
+        >
           <RiFoldersLine /> Top Level
         </ContextMenuItem>
         {paths.length > 0 && <ContextMenuSeparator />}
         {paths.map(([f, path]) => (
           <ContextMenuItem
             key={f.id}
-            disabled={f.id === current || !fits(f.id)}
+            disabledWhy={
+              f.id === current
+                ? "It's already there"
+                : fits(f.id)
+                  ? undefined
+                  : "It can't go in this folder"
+            }
             onClick={() => go(f.id)}
           >
             <RiFolder3Line /> {path}

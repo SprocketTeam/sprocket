@@ -52,7 +52,12 @@ function Team() {
             />
           </LabeledField>
           <RoleSelect label="Role" value={role} onChange={setRole} />
-          <Button type="submit" size="lg" disabled={busy || !username.trim()}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={busy}
+            disabledWhy={!username.trim() ? "Enter a username first" : undefined}
+          >
             Add
           </Button>
         </form>

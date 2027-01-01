@@ -409,7 +409,7 @@ function TransitionEditor({
                 size="icon-sm"
                 variant="ghost"
                 aria-label="Swap"
-                disabled={!swappable}
+                disabledWhy={!swappable ? "These two can't swap" : undefined}
                 className="cursor-pointer"
                 onClick={() => {
                   setFromId(to.id);
@@ -584,10 +584,15 @@ function OwnerHeader({
         )
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1 pl-3">
-        <Button size="sm" variant="ghost" disabled={!changed} onClick={revert}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabledWhy={!changed ? "Nothing changed" : undefined}
+          onClick={revert}
+        >
           Revert
         </Button>
-        <Button size="sm" disabled={!changed} onClick={apply}>
+        <Button size="sm" disabledWhy={!changed ? "Nothing changed" : undefined} onClick={apply}>
           Save
         </Button>
       </div>

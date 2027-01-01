@@ -128,7 +128,14 @@ export function ReportProject({
               <DialogClose render={<Button variant="outline" />}>Cancel</DialogClose>
               <Button
                 type="submit"
-                disabled={state === "sending" || !reason || (!!ask && !details.trim())}
+                disabled={state === "sending"}
+                disabledWhy={
+                  !reason
+                    ? "Pick a reason"
+                    : ask && !details.trim()
+                      ? "Say what happened"
+                      : undefined
+                }
               >
                 Send Report
               </Button>

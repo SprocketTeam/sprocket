@@ -207,7 +207,7 @@ export function SectionToggles({
       <Item
         key={s.id}
         checked={shown}
-        disabled={shown && shownCount === 1}
+        disabledWhy={shown && shownCount === 1 ? "One has to stay" : undefined}
         onCheckedChange={(on) => hideSection(group, s, !on)}
       >
         {s.menuTitle ?? s.title}

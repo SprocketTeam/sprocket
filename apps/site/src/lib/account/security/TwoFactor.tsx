@@ -141,7 +141,11 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
             <CodeInput id="authenticator-code" autoFocus value={code} onChange={setCode} />
           </LabeledField>
           <div className="flex gap-2">
-            <Button type="submit" disabled={busy || !code.trim()}>
+            <Button
+              type="submit"
+              disabled={busy}
+              disabledWhy={!code.trim() ? "Enter the code first" : undefined}
+            >
               Turn On
             </Button>
             <Button variant="ghost" onClick={close}>
@@ -173,7 +177,8 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
               <Button
                 type="submit"
                 variant={task === "turnOff" ? "destructive" : "default"}
-                disabled={busy || !password}
+                disabled={busy}
+                disabledWhy={!password ? "Enter your password first" : undefined}
               >
                 {ACTIONS[task]}
               </Button>

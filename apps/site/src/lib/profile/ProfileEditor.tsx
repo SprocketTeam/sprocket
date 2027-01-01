@@ -254,7 +254,8 @@ export function ProfileEditor({
           size="lg"
           variant="outline"
           className="justify-self-start"
-          disabled={!changed || saving}
+          disabled={saving}
+          disabledWhy={!changed ? "Nothing changed" : undefined}
         >
           Save
         </Button>

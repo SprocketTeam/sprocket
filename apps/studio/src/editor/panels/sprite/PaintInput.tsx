@@ -108,7 +108,7 @@ export function PaintInput({
                 size="icon-sm"
                 aria-label="No Color"
                 tooltip="No Color"
-                disabled={!value.fill.trim()}
+                disabledWhy={!value.fill.trim() ? "It has no color" : undefined}
                 onClick={() => onChange({ fill: "" }, true)}
               >
                 <RiProhibitedLine />

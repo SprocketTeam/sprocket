@@ -25,21 +25,21 @@ export function SelectionBar({
 export function SelectionButton({
   label,
   icon,
-  disabled,
+  disabledWhy,
   onClick,
 }: {
   label: string;
   icon: React.ReactNode;
-  disabled?: boolean;
+  disabledWhy?: string;
   onClick: () => void;
 }) {
   return (
-    <Hint label={label}>
+    <Hint label={!disabledWhy && label}>
       <ToolbarButton
         size="icon-xs"
         variant="ghost"
         aria-label={label}
-        disabled={disabled}
+        disabledWhy={disabledWhy}
         onClick={onClick}
       >
         {icon}

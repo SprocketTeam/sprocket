@@ -148,7 +148,10 @@ export function StatusBar() {
         <CommandMenuItem id={running ? "stop" : "run"} />
         <CommandMenuItem id="panel.toggle" />
         <ContextMenuSeparator />
-        <ContextMenuItem disabled={!selected} onClick={() => selected && copyText(selected)}>
+        <ContextMenuItem
+          disabledWhy={!selected ? "Select a node first" : undefined}
+          onClick={() => selected && copyText(selected)}
+        >
           <RiFileCopyLine /> Copy Selected Node Name
         </ContextMenuItem>
         <CommandMenuItem id="settings.open" />

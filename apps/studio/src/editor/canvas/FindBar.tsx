@@ -274,21 +274,21 @@ function Bar({ seq }: { seq: number }) {
                   className="text-xs"
                 />
               </InputGroup>
-              <Hint label="Replace (Enter)">
+              <Hint label={!!total && "Replace (Enter)"}>
                 <Button
                   size="xs"
                   variant="ghost"
-                  disabled={!total}
+                  disabledWhy={!total ? "Nothing to replace" : undefined}
                   onClick={() => textView && replaceInCode(textView, false)}
                 >
                   Replace
                 </Button>
               </Hint>
-              <Hint label={`Replace all (${shortcut("Mod+Enter")})`}>
+              <Hint label={!!total && `Replace all (${shortcut("Mod+Enter")})`}>
                 <Button
                   size="xs"
                   variant="ghost"
-                  disabled={!total}
+                  disabledWhy={!total ? "Nothing to replace" : undefined}
                   onClick={() => textView && replaceInCode(textView, true)}
                 >
                   All

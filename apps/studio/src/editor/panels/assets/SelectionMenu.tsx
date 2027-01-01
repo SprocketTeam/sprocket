@@ -39,7 +39,11 @@ export function SelectionMenu({
           <ContextMenuSeparator />
         </>
       )}
-      <ContextMenuItem variant="destructive" disabled={!count} onClick={onDelete}>
+      <ContextMenuItem
+        variant="destructive"
+        disabledWhy={!count ? "None of these can be deleted" : undefined}
+        onClick={onDelete}
+      >
         <RiDeleteBinLine /> Delete {count} Items…
         <ContextMenuShortcut>Delete</ContextMenuShortcut>
       </ContextMenuItem>

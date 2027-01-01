@@ -484,7 +484,7 @@ function LinkPage({
           spellCheck={false}
           onChange={(e) => setUrl(e.target.value)}
         />
-        <Button type="submit" size="sm" disabled={!url.trim()}>
+        <Button type="submit" size="sm" disabledWhy={!url.trim() ? "Enter a link" : undefined}>
           Use
         </Button>
       </form>
@@ -527,7 +527,7 @@ function EmojiPage({
             grid.current?.focus();
           }}
         />
-        <Button type="submit" size="sm" disabled={!valid}>
+        <Button type="submit" size="sm" disabledWhy={!valid ? "Enter one emoji" : undefined}>
           Use
         </Button>
       </form>

@@ -23,7 +23,12 @@ export function SourceControlView() {
   const staging = useStaging();
   const staged = staging ? state.changes.filter((c) => c.staged) : [];
   const unstaged = staging ? state.changes.filter((c) => c.unstaged) : state.changes;
-  const canCommit = state.changes.length > 0 && message.trim() !== "" && !state.busy;
+  const cantCommit = !state.changes.length
+    ? "There's nothing to commit"
+    : !message.trim()
+      ? "Enter a message first"
+      : undefined;
+  const canCommit = !cantCommit && !state.busy;
 
   const commit = () => {
     if (!canCommit) return;
@@ -60,9 +65,10 @@ export function SourceControlView() {
           className="min-h-0 resize-none text-xs"
         />
         <Button
-          aria-disabled={!canCommit}
+          disabled={!!state.busy}
+          disabledWhy={cantCommit}
           onClick={commit}
-          className="w-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className="w-full"
         >
           <RiCheckLine /> {staged.length ? "Commit Staged" : staging ? "Commit All" : "Commit"}
         </Button>

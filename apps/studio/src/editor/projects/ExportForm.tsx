@@ -216,7 +216,11 @@ export default function ExportForm() {
         <Button variant="outline" disabled={busy} onClick={close}>
           Cancel
         </Button>
-        <Button disabled={busy || blocked} onClick={() => void run()}>
+        <Button
+          disabled={busy}
+          disabledWhy={blocked ? "Fix the problems above first" : undefined}
+          onClick={() => void run()}
+        >
           {busy && <RiLoader4Line data-icon="inline-start" className="animate-spin" />}
           {busy ? "Exporting…" : "Export"}
         </Button>

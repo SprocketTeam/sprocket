@@ -48,9 +48,12 @@ export function UnusedAccount({ years, verified }: { years: number | null; verif
           items={CHOICES}
           value={picked ?? years ?? 0}
           onValueChange={(value) => void pick(value)}
-          disabled={!verified && !years}
         >
-          <SelectTrigger id={id} className="text-sm data-[size=default]:h-8">
+          <SelectTrigger
+            id={id}
+            className="text-sm data-[size=default]:h-8"
+            disabledWhy={!verified && !years ? "Verify your email first" : undefined}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

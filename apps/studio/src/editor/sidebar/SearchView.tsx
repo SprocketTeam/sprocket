@@ -155,12 +155,12 @@ export function SearchView({ active }: { active: boolean }) {
                 className="text-xs"
               />
             </InputGroup>
-            <Hint label="Replace All">
+            <Hint label={!!count && "Replace All"}>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label="Replace All"
-                disabled={!count}
+                disabledWhy={!count ? "Nothing to replace" : undefined}
                 onClick={() => replace()}
               >
                 <RiCheckDoubleLine />

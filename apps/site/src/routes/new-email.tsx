@@ -76,7 +76,12 @@ function NewEmail() {
       problem={problem}
     >
       <div>
-        <Button size="lg" disabled={busy || !token} onClick={() => void change()}>
+        <Button
+          size="lg"
+          disabled={busy}
+          disabledWhy={!token ? "This link is incomplete" : undefined}
+          onClick={() => void change()}
+        >
           Change Email
         </Button>
       </div>

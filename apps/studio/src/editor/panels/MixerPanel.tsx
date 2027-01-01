@@ -293,7 +293,10 @@ function Strip({
               >
                 <RiArrowLeftLine /> Move Left
               </DropdownMenuItem>
-              <DropdownMenuItem disabled={index === buses.length - 1} onClick={() => onMove(1)}>
+              <DropdownMenuItem
+                disabledWhy={index === buses.length - 1 ? "It's already last" : undefined}
+                onClick={() => onMove(1)}
+              >
                 <RiArrowRightLine /> Move Right
               </DropdownMenuItem>
               <DropdownMenuSeparator />

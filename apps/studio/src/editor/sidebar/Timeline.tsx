@@ -252,7 +252,7 @@ function EntryItem({
           Compare with Current
         </ContextMenuItem>
         <ContextMenuItem
-          disabled={!previous}
+          disabledWhy={!previous ? "This is the first version" : undefined}
           onClick={() => {
             onSelect();
             if (previous) compareWithPrevious(entry, previous);

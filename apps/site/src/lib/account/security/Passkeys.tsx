@@ -40,7 +40,11 @@ function NameForm({
         value={name}
         onChange={(event) => setName(event.target.value)}
       />
-      <Button type="submit" disabled={busy || !name.trim()}>
+      <Button
+        type="submit"
+        disabled={busy}
+        disabledWhy={!name.trim() ? "Enter a name first" : undefined}
+      >
         {action}
       </Button>
       <Button variant="ghost" onClick={onCancel}>
@@ -102,7 +106,11 @@ export function Passkeys({
           )}
         </div>
         {naming !== "new" && (
-          <Button variant="outline" disabled={!supported} onClick={() => start("new")}>
+          <Button
+            variant="outline"
+            disabledWhy={!supported ? "This browser can't use passkeys" : undefined}
+            onClick={() => start("new")}
+          >
             Add Passkey
           </Button>
         )}

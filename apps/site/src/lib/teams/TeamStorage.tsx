@@ -83,7 +83,13 @@ export function TeamStorage({
                 value={typed}
                 onChange={(event) => setTyped(event.target.value.trim())}
               />
-              <Button type="submit" size="lg" variant="secondary" disabled={busy || typed === now}>
+              <Button
+                type="submit"
+                size="lg"
+                variant="secondary"
+                disabled={busy}
+                disabledWhy={typed === now ? "The amount didn't change" : undefined}
+              >
                 Save
               </Button>
             </div>

@@ -45,7 +45,7 @@ export function SharePreview() {
           size="icon-sm"
           aria-label="Restart Preview"
           tooltip="Restart"
-          disabled={!html}
+          disabledWhy={!html ? "The preview is still loading" : undefined}
           onClick={() => setRound((n) => n + 1)}
         >
           <RiRestartLine />

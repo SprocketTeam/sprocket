@@ -527,7 +527,10 @@ export function SceneTree() {
               <RiAddLine /> Add Node…
               <ContextMenuShortcut>{shortcut("Mod+Alt+A")}</ContextMenuShortcut>
             </ContextMenuItem>
-            <ContextMenuItem disabled={!store.canPasteNodes} onClick={() => paste(root.id)}>
+            <ContextMenuItem
+              disabledWhy={!store.canPasteNodes ? "Copy or cut a node first" : undefined}
+              onClick={() => paste(root.id)}
+            >
               <RiClipboardLine /> Paste
               <ContextMenuShortcut>{shortcut("Mod+V")}</ContextMenuShortcut>
             </ContextMenuItem>

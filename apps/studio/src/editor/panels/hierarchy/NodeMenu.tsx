@@ -209,7 +209,10 @@ export function NodeMenu({
         <RiFileCopyLine /> {many ? `Copy ${count} Nodes` : "Copy"}
         <ContextMenuShortcut>{shortcut("Mod+C")}</ContextMenuShortcut>
       </ContextMenuItem>
-      <ContextMenuItem disabled={!store.canPasteNodes} onClick={onPaste}>
+      <ContextMenuItem
+        disabledWhy={!store.canPasteNodes ? "Copy or cut a node first" : undefined}
+        onClick={onPaste}
+      >
         <RiClipboardLine /> Paste
         <ContextMenuShortcut>{shortcut("Mod+V")}</ContextMenuShortcut>
       </ContextMenuItem>
@@ -221,16 +224,30 @@ export function NodeMenu({
         <ContextMenuShortcut>{shortcut("Mod+D")}</ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem
-        disabled={many || at <= 0}
-        disabledWhy={isRoot && !many ? "The root node can't move." : undefined}
+        disabledWhy={
+          many
+            ? "Select one node to move it."
+            : isRoot
+              ? "The root node can't move."
+              : at <= 0
+                ? "It's already first."
+                : undefined
+        }
         onClick={() => store.moveNode(node.id, -1)}
       >
         <RiArrowUpLine /> Move Up
         <ContextMenuShortcut>{shortcut("Alt+ArrowUp")}</ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem
-        disabled={many || !siblings || at >= siblings.length - 1}
-        disabledWhy={isRoot && !many ? "The root node can't move." : undefined}
+        disabledWhy={
+          many
+            ? "Select one node to move it."
+            : isRoot
+              ? "The root node can't move."
+              : !siblings || at >= siblings.length - 1
+                ? "It's already last."
+                : undefined
+        }
         onClick={() => store.moveNode(node.id, 1)}
       >
         <RiArrowDownLine /> Move Down

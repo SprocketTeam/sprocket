@@ -129,18 +129,21 @@ export function ClipboardItems({
   return (
     <>
       {onCut && (
-        <ContextMenuItem disabled={noCut} onClick={onCut}>
+        <ContextMenuItem disabledWhy={noCut ? "This can't be cut" : undefined} onClick={onCut}>
           <RiScissorsCutLine /> {many ? `Cut ${count} Items` : "Cut"}
           <ContextMenuShortcut>{shortcut("Mod+X")}</ContextMenuShortcut>
         </ContextMenuItem>
       )}
       {onCopy && (
-        <ContextMenuItem disabled={noCopy} onClick={onCopy}>
+        <ContextMenuItem disabledWhy={noCopy ? "This can't be copied" : undefined} onClick={onCopy}>
           <RiFileCopyLine /> {many ? `Copy ${count} Items` : "Copy"}
           <ContextMenuShortcut>{shortcut("Mod+C")}</ContextMenuShortcut>
         </ContextMenuItem>
       )}
-      <ContextMenuItem disabled={!store.canPasteFiles} onClick={onPaste}>
+      <ContextMenuItem
+        disabledWhy={!store.canPasteFiles ? "Copy or cut a file first" : undefined}
+        onClick={onPaste}
+      >
         <RiClipboardLine /> Paste
         <ContextMenuShortcut>{shortcut("Mod+V")}</ContextMenuShortcut>
       </ContextMenuItem>

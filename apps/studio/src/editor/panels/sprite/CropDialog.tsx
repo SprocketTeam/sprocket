@@ -79,7 +79,7 @@ export function CropDialog({
             Cancel
           </Button>
           <Button
-            disabled={!crop}
+            disabledWhy={!crop ? "Drag over the part to keep" : undefined}
             onClick={() => {
               if (crop) onCrop({ x: crop.x, y: crop.y, w: crop.width, h: crop.height });
               onClose();

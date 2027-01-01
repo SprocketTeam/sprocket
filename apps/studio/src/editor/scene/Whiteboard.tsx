@@ -457,7 +457,10 @@ export function Whiteboard({ scene, selectedId }: { scene: Scene; selectedId: st
           <SnapLines board={scene.id} />
         </ContextMenuTrigger>
         <ContextMenuContent className="min-w-48">
-          <ContextMenuItem disabled={!selectedId} onClick={() => frameNode(selectedId)}>
+          <ContextMenuItem
+            disabledWhy={!selectedId ? "Select a node first" : undefined}
+            onClick={() => frameNode(selectedId)}
+          >
             Frame Selected
             <ContextMenuShortcut>F</ContextMenuShortcut>
           </ContextMenuItem>

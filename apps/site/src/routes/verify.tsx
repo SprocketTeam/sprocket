@@ -52,7 +52,12 @@ function Verify() {
       problem={problem}
     >
       <div>
-        <Button size="lg" disabled={busy || !token} onClick={() => void verify()}>
+        <Button
+          size="lg"
+          disabled={busy}
+          disabledWhy={!token ? "This link is incomplete" : undefined}
+          onClick={() => void verify()}
+        >
           Verify Email
         </Button>
       </div>

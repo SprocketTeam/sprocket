@@ -156,7 +156,7 @@ export function ParamMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            disabled={!request.canMoveBack}
+            disabledWhy={!request.canMoveBack ? "It can't move further" : undefined}
             onClick={() => act(() => request.move(-1))}
             tooltip={request.stacked ? "Move Up" : "Move Left"}
           >
@@ -165,7 +165,7 @@ export function ParamMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            disabled={!request.canMoveForward}
+            disabledWhy={!request.canMoveForward ? "It can't move further" : undefined}
             onClick={() => act(() => request.move(1))}
             tooltip={request.stacked ? "Move Down" : "Move Right"}
           >

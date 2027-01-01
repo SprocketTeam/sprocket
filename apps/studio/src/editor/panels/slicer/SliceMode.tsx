@@ -225,7 +225,7 @@ export function SliceMode({ asset, url, pixels }: { asset: Asset; url: string; p
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!boxes.length}
+                  disabledWhy={!boxes.length ? "There are no frames" : undefined}
                   onClick={() => {
                     setBoxes([]);
                     setPicked(null);
