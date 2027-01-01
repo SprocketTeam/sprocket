@@ -6,7 +6,9 @@ import { registerBlocks, setVariableType } from "../src/blocks/definitions.ts";
 
 registerBlocks();
 
-const flush = () => new Promise((done) => setTimeout(done, 20));
+// Blockly records a step in a timeout after the next frame, and this one is asked for after it.
+const flush = () =>
+  new Promise<void>((done) => requestAnimationFrame(() => setTimeout(() => setTimeout(done))));
 const list = types.list;
 
 /** What a variable's slot has, as text, and how many blocks lie loose. */

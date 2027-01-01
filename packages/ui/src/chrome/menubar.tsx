@@ -20,7 +20,7 @@ import {
   DropdownMenuTrigger,
 } from "@sprocket/ui/chrome/dropdown-menu";
 import { RiCheckLine } from "@remixicon/react";
-import { isDisabled, withReason } from "../lib/disabled.ts";
+import { isDisabled } from "../lib/disabled.ts";
 import { listKeyDown } from "../lib/list-keys.ts";
 
 const OrientationContext = React.createContext<"horizontal" | "vertical">("horizontal");
@@ -130,8 +130,7 @@ function MenubarCheckboxItem({
       value={value ?? id}
       data-inset={inset}
       className={cn(
-        "relative flex min-h-7 cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs outline-hidden select-none focus:bg-accent focus:text-accent-fg focus:**:text-accent-fg data-inset:pl-7.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        withReason(disabledWhy),
+        "relative flex min-h-7 cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs outline-hidden select-none focus:bg-accent focus:text-accent-fg focus:**:text-accent-fg data-inset:pl-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         className,
       )}
       checked={checked}
@@ -171,8 +170,7 @@ function MenubarRadioItem({
     <MenuPrimitive.MenuRadioItem
       data-inset={inset}
       className={cn(
-        "relative flex min-h-7 cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs outline-hidden select-none focus:bg-accent focus:text-accent-fg focus:**:text-accent-fg data-inset:pl-7.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
-        withReason(disabledWhy),
+        "relative flex min-h-7 cursor-default items-center gap-2 rounded-md py-1.5 pr-2 pl-7.5 text-xs outline-hidden select-none focus:bg-accent focus:text-accent-fg focus:**:text-accent-fg data-inset:pl-7.5 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
         className,
       )}
       closeOnSelect

@@ -60,7 +60,7 @@ export function MoveToFolder({
       <ContextMenuSubTrigger>
         <RiFolderTransferLine /> Move to Folder
       </ContextMenuSubTrigger>
-      <ContextMenuSubContent className="max-h-72 min-w-44 overflow-y-auto">
+      <ContextMenuSubContent className="min-w-44">
         <ContextMenuItem disabled={current === undefined} onClick={() => go(undefined)}>
           <RiFoldersLine /> Top Level
         </ContextMenuItem>

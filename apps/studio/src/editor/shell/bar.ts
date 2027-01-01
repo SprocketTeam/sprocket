@@ -135,6 +135,11 @@ export function createBar<V extends string>(name: string, defaults: BarState<V>)
       held = null;
       if (open !== null) bar.setOpen(open);
     },
+    /** Its first size again. A closed bar opens with it. */
+    resetSize: () => {
+      set({ width: defaults.width });
+      if (state.open) panel?.resize(`${defaults.width}px`);
+    },
     reset: (open: boolean) => {
       if (held !== null) {
         held = open;

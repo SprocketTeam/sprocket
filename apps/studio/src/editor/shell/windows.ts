@@ -1,3 +1,4 @@
+import { resetSplit } from "./resetSplit.ts";
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import type { DockviewApi, DockviewGroupPanel, IDockviewPanel } from "dockview-react";
 import { PortalContainer } from "@sprocket/ui/lib/portal";
@@ -111,6 +112,12 @@ if (Native) window.ResizeObserver = WindowResizeObserver;
 
 const rehomeAll = () => setTimeout(() => live.forEach((o) => o.rehome()));
 
+// A popout's nodes belong to its own window, so `instanceof` doesn't know them.
+function resetBorder(event: MouseEvent) {
+  const sash = (event.target as Element).closest<HTMLElement>(".dv-sash");
+  if (sash) resetSplit(sash);
+}
+
 // Editor code listens on the main window for drags and keys; a popout passes them on.
 const FORWARDED = ["keydown", "keyup", "pointermove", "pointerup", "pointercancel"];
 
@@ -137,12 +144,14 @@ function bridge(popout: Window) {
   };
   for (const type of FORWARDED) popout.addEventListener(type, forward);
   popout.addEventListener("pointerdown", noShiftFloat, true);
+  popout.addEventListener("dblclick", resetBorder);
   const stopShortcuts = addShortcutWindow(popout.document);
   return () => {
     stopShortcuts();
     observer.disconnect();
     for (const type of FORWARDED) popout.removeEventListener(type, forward);
     popout.removeEventListener("pointerdown", noShiftFloat, true);
+    popout.removeEventListener("dblclick", resetBorder);
   };
 }
 

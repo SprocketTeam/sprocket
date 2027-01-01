@@ -118,10 +118,7 @@ function renderNode(node: MenuNode, index: number): ReactNode {
             {node.icon && <node.icon />} {node.text}
           </MenubarSubTrigger>
           <MenubarSubContent
-            className={cn(
-              "max-h-72 w-max max-w-(--available-width) overflow-y-auto",
-              node.wide ? "min-w-56" : "min-w-44",
-            )}
+            className={cn("w-max max-w-(--available-width)", node.wide ? "min-w-56" : "min-w-44")}
           >
             {renderList(node.items)}
           </MenubarSubContent>

@@ -16,6 +16,7 @@ import {
   type ReactNode,
 } from "react";
 import type { BarHandle } from "./bar.ts";
+import { resetSplit, sizeAlong } from "./resetSplit.ts";
 import { edgeOf, SIZES, type Region, type ShellBar } from "./shellSizes.ts";
 
 /** One of the studio's closable bars: how it starts, and what it tells `createBar`. */
@@ -24,6 +25,7 @@ export interface ShellBarState {
   attach: (handle: BarHandle | null) => void;
   resized: (pixels: number) => void;
   dragged: () => void;
+  resetSize: () => void;
 }
 
 interface ShellProps {
@@ -162,11 +164,28 @@ export function Shell({ regions, hidden, bars, reserve = 0, children }: ShellPro
     window.addEventListener("pointercancel", done, true);
   };
 
+  /** Double-clicking a border puts it back where it started. */
+  const resetBorder = (e: React.MouseEvent) => {
+    const sash = (e.target as Element).closest<HTMLElement>(".dv-sash");
+    if (!grid || !sash) return;
+    if (sash.closest("[data-region], .sp-float-layer")) return resetSplit(sash);
+    for (const [id, bar] of Object.entries(bars) as [ShellBar, ShellBarState][]) {
+      const el = root.current?.querySelector(`[data-region="${id}"]`);
+      const { size, inside } = edgeOf(id);
+      if (!el || !grid.getPanel(id)?.api.isVisible || sizeAlong(sash) !== size) continue;
+      const line = sash.getBoundingClientRect();
+      const at = { clientX: line.x + line.width / 2, clientY: line.y + line.height / 2 };
+      const box = el.getBoundingClientRect();
+      if (Math.abs(inside(box, at) - box[size]) < 6) return bar.resetSize();
+    }
+  };
+
   return (
     <div
       ref={root}
       className="dockview-theme-sprocket sp-shell relative min-h-0 flex-1 overflow-hidden"
       onPointerDownCapture={watchSash}
+      onDoubleClickCapture={resetBorder}
     >
       <Regions.Provider value={regions}>
         <GridviewReact

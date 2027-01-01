@@ -19,6 +19,7 @@ export const toggleSideView = leftBar.toggleView;
 export const toggleSidebar = leftBar.toggle;
 export const closeSidebar = leftBar.close;
 export const resetSidebar = leftBar.reset;
+export const resetSidebarSize = leftBar.resetSize;
 export const showSidebar = leftBar.show;
 export const getSidebar = leftBar.get;
 export const savedSidebar = leftBar.saved;

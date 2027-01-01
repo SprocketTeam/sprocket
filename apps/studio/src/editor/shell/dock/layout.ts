@@ -7,6 +7,7 @@ import { isAppProject } from "../../../project/appProject.ts";
 import { isMobileViewport } from "../mobile.ts";
 import {
   applySidebar,
+  leftBar,
   resetSidebar,
   savedSidebar,
   showSidebar,
@@ -343,6 +344,8 @@ export function resetLayout() {
       forgetChoices(layoutKey("choices"));
       forgetChoices(projectChoicesKey(store.state.workspace));
     } catch {}
+  // First, because the preset shares out the room that the bars leave.
+  for (const bar of [leftBar, bottomBar, rightBar]) bar.resetSize();
   applyPreset(defaultPreset());
   if (active) state.dock?.getPanel(active)?.api.setActive();
   resetSidebar(workspaceViews().explorer);
@@ -373,6 +376,21 @@ export function applyPreset(next: LayoutPreset) {
   if (state.dock) pruneDisallowed(state.dock);
   restoreStudioTabs();
   syncSceneView();
+}
+
+/** The room a preset gives Scene or Game beside the scripts, which a double-click on their border brings back. */
+export function presetSize(ids: string[], axis: "width" | "height"): number | undefined {
+  if (layoutKind() !== "stage") return undefined;
+  const preset = defaultPreset();
+  const has = (id: string) => ids.includes(id);
+  if (preset === "code" || preset === "game") return undefined;
+  if (preset === "app")
+    return axis === "width" && has("preview") && !has("scene")
+      ? Math.round((state.dock?.width ?? 0) * 0.4)
+      : undefined;
+  if (!has("scene")) return undefined;
+  if (preset === "mobile") return axis === "height" ? Math.round(innerHeight * 0.45) : undefined;
+  return axis === "width" ? 360 : undefined;
 }
 
 function buildPreset(next: LayoutPreset) {
