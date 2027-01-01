@@ -3,8 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { load } from "../loading.ts";
 import { openStudioProject } from "../editor/projects/actions.ts";
 import { openFromLink } from "../editor/projects/openFromLink.ts";
-import { useStudio } from "../project/store.ts";
-import { Studio } from "../studio.tsx";
+import { prepareProject } from "../project/prepare.ts";
+import { StudioScreen } from "../StudioScreen.tsx";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -21,14 +21,9 @@ export const Route = createFileRoute("/")({
           await extensionsReady();
           openStudioProject();
           openFromLink();
+          await prepareProject();
         },
       ],
     ]),
-  component: StudioRoute,
+  component: StudioScreen,
 });
-
-function StudioRoute() {
-  // Each project gets a fresh editor, so no tab or panel carries over from the last one.
-  const workspace = useStudio((s) => s.workspace);
-  return <Studio key={workspace} />;
-}

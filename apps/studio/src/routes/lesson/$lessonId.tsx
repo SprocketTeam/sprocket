@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { loadLink } from "../../extensions/linkRoute.ts";
 import { ACADEMY_ID } from "../../extensions/owned.ts";
-import { useStudio } from "../../project/store.ts";
-import { Studio } from "../../studio.tsx";
+import { StudioScreen } from "../../StudioScreen.tsx";
 
 export const Route = createFileRoute("/lesson/$lessonId")({
   ssr: false,
@@ -11,10 +10,5 @@ export const Route = createFileRoute("/lesson/$lessonId")({
   head: ({ loaderData }) => ({
     meta: [{ title: loaderData ? `${loaderData.title} - Sprocket` : "Sprocket" }],
   }),
-  component: LessonRoute,
+  component: StudioScreen,
 });
-
-function LessonRoute() {
-  const workspace = useStudio((s) => s.workspace);
-  return <Studio key={workspace} />;
-}

@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
+import { StillLoading } from "./StillLoading.tsx";
 
 const whenIdle = (run: () => void) =>
   typeof requestIdleCallback === "function"
@@ -15,7 +16,7 @@ export function loadLater<Props extends object>(load: () => Promise<ComponentTyp
   if (typeof window !== "undefined") whenIdle(() => void load().catch(() => {}));
   return function LoadedLater(props: Props) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<StillLoading />}>
         <Panel {...props} />
       </Suspense>
     );

@@ -1,8 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { loadLink } from "../../../extensions/linkRoute.ts";
 import { ACADEMY_ID } from "../../../extensions/owned.ts";
-import { useStudio } from "../../../project/store.ts";
-import { Studio } from "../../../studio.tsx";
+import { StudioScreen } from "../../../StudioScreen.tsx";
 
 export const Route = createFileRoute("/x/$extension/$")({
   ssr: false,
@@ -16,10 +15,5 @@ export const Route = createFileRoute("/x/$extension/$")({
   head: ({ loaderData }) => ({
     meta: [{ title: loaderData ? `${loaderData.title} - Sprocket` : "Sprocket" }],
   }),
-  component: ExtensionRoute,
+  component: StudioScreen,
 });
-
-function ExtensionRoute() {
-  const workspace = useStudio((s) => s.workspace);
-  return <Studio key={workspace} />;
-}
