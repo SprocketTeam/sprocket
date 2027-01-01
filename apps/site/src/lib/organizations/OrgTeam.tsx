@@ -8,7 +8,7 @@ import { useState } from "react";
 import { errorOf } from "#lib/account/client.ts";
 import { Section } from "#lib/account/Section.tsx";
 import { tidyUsername, usernameProblem } from "#lib/account/username.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { UsernameField } from "#lib/people/UsernameField.tsx";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
 import type { OrgTeamPage } from "#lib/server/orgTeams.ts";
@@ -35,16 +35,16 @@ export function OrgTeamPeople({ team }: { team: OrgTeamPage }) {
             >
               <ProfilePicture username={name} color={person.color} className="size-8 text-sm" />
               <div className="grid min-w-0 flex-1">
-                <span className="flex min-w-0 items-center gap-1">
-                  <span className="truncate font-medium">
-                    {name}
-                    {person.me && <span className="font-normal text-muted-fg"> (you)</span>}
-                    {person.invited && (
-                      <span className="font-normal text-muted-fg"> (invited)</span>
-                    )}
-                  </span>
-                  <PersonBadge badge={person.badge} />
-                </span>
+                <PersonLabel
+                  badge={person.badge}
+                  after={
+                    (person.me || person.invited) && (
+                      <span className="text-muted-fg">{person.me ? "(you)" : "(invited)"}</span>
+                    )
+                  }
+                >
+                  <span className="font-medium">{name}</span>
+                </PersonLabel>
                 {person.email && <span className="truncate text-muted-fg">{person.email}</span>}
               </div>
               {person.teaches && <Badge variant="outline">Instructor</Badge>}

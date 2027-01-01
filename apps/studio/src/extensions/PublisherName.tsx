@@ -1,11 +1,11 @@
 import { siteUrl } from "@sprocket/course";
 import type { Extension } from "@sprocket/lang";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { cn } from "@sprocket/ui/lib/utils";
 import type { Source } from "./installed.ts";
 import { usePublisher } from "./publishers.ts";
 
-/** The publisher's name or username with their badge, or the name that the extension's file says. */
+/** The publisher's @username linked to their profile, or only their name without the link. Without an account, what the extension's file says. */
 export function PublisherName({
   extension,
   source,
@@ -21,26 +21,20 @@ export function PublisherName({
   const account = usePublisher(extension, source);
   if (!account) return <span className={cn("truncate", className)}>{extension.publisher}</span>;
   const handle = `@${account.username}`;
-  const name = account.name ?? handle;
   return (
-    <span className={cn("inline-flex min-w-0 items-center gap-1", className)}>
+    <PersonLabel badge={account.badge} hint={link} className={className}>
       {link ? (
         <a
           href={`${siteUrl()}/${handle}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="link truncate"
+          className="link"
         >
-          {handle || name}
+          {handle}
         </a>
       ) : (
-        <span className="truncate">{name}</span>
+        (account.name ?? handle)
       )}
-      <PersonBadge
-        badge={account.badge}
-        hint={link}
-        className={link ? "size-3.5" : "size-3 opacity-80"}
-      />
-    </span>
+    </PersonLabel>
   );
 }

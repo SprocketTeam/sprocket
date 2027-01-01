@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { monthOf } from "#lib/profile/monthOf.ts";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
 import { personCard, type Person } from "./card.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { personCards } from "./PersonLink.tsx";
 
 /** Shows someone's card over their name, wherever a `PersonLink` is. Once on each page. */
@@ -74,10 +74,7 @@ function Card({ username }: { username: string }) {
         />
         <div className="grid min-w-0 gap-0.5">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium wrap-anywhere">
-            <span className="inline-flex items-center gap-1">
-              {person.name ?? person.username}
-              <PersonBadge badge={person.badge} />
-            </span>
+            <PersonLabel badge={person.badge}>{person.name ?? person.username}</PersonLabel>
             {standing && <Badge variant="secondary">{standing}</Badge>}
           </p>
           {person.name && <p className="text-xs text-muted-fg">@{person.username}</p>}

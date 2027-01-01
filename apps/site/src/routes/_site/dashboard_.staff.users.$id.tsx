@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { roleOf } from "#lib/account/org.ts";
 import { Section } from "#lib/account/Section.tsx";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { pageHead } from "#lib/head.ts";
 import { Page } from "#lib/Page.tsx";
 import { OwnerBans } from "#lib/reports/OwnerBans.tsx";
@@ -86,12 +86,7 @@ function User() {
   return (
     <Page
       narrow
-      title={
-        <span className="inline-flex items-center gap-2">
-          {username || "No username"}
-          <PersonBadge badge={person.badge} className="size-5" />
-        </span>
-      }
+      title={<PersonLabel badge={person.badge}>{username || "No username"}</PersonLabel>}
       back={
         <Link to="/dashboard/staff/users" className="text-sm text-muted-fg hover:text-fg">
           Users

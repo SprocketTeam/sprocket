@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { cn } from "@sprocket/ui/lib/utils";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
 import type { NotificationList } from "#lib/server/notificationList.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonName } from "#lib/people/PersonName.tsx";
 import { PersonLink } from "./PersonLink.tsx";
 
 const DID = {
@@ -35,16 +35,12 @@ export function NotificationRows({
             />
           </PersonLink>
           <p className={cn("min-w-0 flex-1 wrap-anywhere", item.read && "text-muted-fg")}>
-            <PersonLink
+            <PersonName
               username={item.username}
-              className="link-quiet font-medium text-fg"
+              badge={item.badge}
+              className="font-medium text-fg"
               onClick={() => onOpen(item)}
             />{" "}
-            {item.badge && (
-              <>
-                <PersonBadge badge={item.badge} className="align-text-bottom" />{" "}
-              </>
-            )}
             {DID[item.kind]}{" "}
             {item.team &&
               (item.kind === "team-invite" ? (

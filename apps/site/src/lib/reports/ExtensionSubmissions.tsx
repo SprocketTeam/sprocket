@@ -6,8 +6,7 @@ import { useState } from "react";
 import { SUBMISSION_LIMITS } from "#lib/extensions/fields.ts";
 import { answer, type StaffSubmission } from "#lib/extensions/submissions.ts";
 import { Details } from "#lib/ui/Details.tsx";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
-import { PersonLink } from "#lib/people/PersonLink.tsx";
+import { PersonName } from "#lib/people/PersonName.tsx";
 
 type Time = (at: number) => string;
 
@@ -51,10 +50,7 @@ function Submission({ submission, time }: { submission: StaffSubmission; time: T
       <code className="text-xs wrap-anywhere">{submission.repository}</code>
       <Details className="text-xs text-muted-fg">
         {submission.username && (
-          <span className="inline-flex items-center gap-1">
-            <PersonLink username={submission.username} className="link" />
-            <PersonBadge badge={submission.badge} className="size-3.5" />
-          </span>
+          <PersonName username={submission.username} badge={submission.badge} className="" />
         )}
         <span>{time(submission.at)}</span>
       </Details>

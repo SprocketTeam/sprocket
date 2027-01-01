@@ -3,7 +3,7 @@ import { Badge } from "@sprocket/ui/chrome/badge";
 import { Button } from "@sprocket/ui/chrome/button";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
 import type { Listed } from "#lib/server/follows.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonName } from "#lib/people/PersonName.tsx";
 import { PersonLink } from "./PersonLink.tsx";
 import { usePerson } from "./usePerson.ts";
 
@@ -31,9 +31,8 @@ export function PeopleList({
                 dotClassName="ring-card"
               />
             </PersonLink>
-            <span className="flex min-w-0 items-center gap-1 text-sm">
-              <PersonLink username={username} className="link-quiet min-w-0 truncate" />
-              <PersonBadge badge={badge} />
+            <span className="flex min-w-0 text-sm">
+              <PersonName username={username} badge={badge} className="" />
             </span>
             {friends && <Badge variant="secondary">Friends</Badge>}
             {action && (

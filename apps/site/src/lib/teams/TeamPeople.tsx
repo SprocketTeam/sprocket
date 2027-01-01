@@ -4,7 +4,7 @@ import { FieldError } from "@sprocket/ui/chrome/field";
 import { useState } from "react";
 import { Section } from "#lib/account/Section.tsx";
 import { tidyUsername, usernameProblem } from "#lib/account/username.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonName } from "#lib/people/PersonName.tsx";
 import { PersonLink } from "#lib/people/PersonLink.tsx";
 import { UsernameField } from "#lib/people/UsernameField.tsx";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
@@ -39,18 +39,14 @@ export function TeamPeople({ team }: { team: TeamPage }) {
               ) : (
                 <ProfilePicture username={name} color={person.color} className="size-8 text-sm" />
               )}
-              <span className="flex min-w-0 flex-1 items-center gap-1">
-                <span className="truncate">
-                  {person.username && person.profile ? (
-                    <PersonLink username={person.username} />
-                  ) : (
-                    <span className={person.username ? "font-medium" : "text-muted-fg"}>
-                      {name}
-                    </span>
-                  )}
-                  {person.me && <span className="text-muted-fg"> (you)</span>}
-                </span>
-                <PersonBadge badge={person.badge} />
+              <span className="flex min-w-0 flex-1">
+                <PersonName
+                  username={name}
+                  badge={person.badge}
+                  link={!!person.username && person.profile}
+                  after={person.me && <span className="text-muted-fg">(you)</span>}
+                  className={person.username ? "font-medium" : "text-muted-fg"}
+                />
               </span>
               {person.owner && <Badge variant="outline">Owner</Badge>}
               {person.asked && <Badge variant="secondary">Asked to take over</Badge>}

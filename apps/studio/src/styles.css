@@ -245,7 +245,7 @@
   > .dv-tab.dv-inactive-tab:hover {
   background-color: color-mix(in srgb, var(--accent) 60%, var(--dock-tabs, var(--card)));
 }
-/* Every tab has the same room on both sides, and the close button sits in it, so it never changes the width. */
+/* Every tab has the same room on both sides. The close button comes in beside the name, which moves over for it, so both stay centered and the width never changes. */
 .dockview-theme-sprocket .dv-tab {
   padding: 0;
 }
@@ -255,6 +255,14 @@
 }
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-content {
   margin: 0;
+  transition: translate var(--motion-hover) var(--motion-ease-out);
+}
+.dockview-theme-sprocket .dv-tab:hover .dv-default-tab:has(.dv-tab-end) .dv-default-tab-content,
+.dockview-theme-sprocket .dv-default-tab[data-unsaved]:has(.dv-tab-end) .dv-default-tab-content,
+.dockview-theme-sprocket
+  .dv-default-tab:has(.dv-default-tab-action:focus-visible)
+  .dv-default-tab-content {
+  translate: -8px;
 }
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-action {
   visibility: visible;
@@ -275,6 +283,12 @@
     .dv-default-tab-action {
     opacity: 1;
   }
+  .dockview-theme-sprocket
+    .dv-tab.dv-active-tab
+    .dv-default-tab:has(.dv-tab-end)
+    .dv-default-tab-content {
+    translate: -8px;
+  }
 }
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-action:hover {
   background-color: var(--accent);
@@ -287,8 +301,8 @@
 .dockview-theme-sprocket .dv-tab-end {
   position: absolute;
   inset-block: 0;
-  right: 0;
-  width: var(--tab-room);
+  right: 6px;
+  width: 14px;
   display: flex;
   align-items: center;
   justify-content: center;

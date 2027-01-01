@@ -1,7 +1,7 @@
 import { Badge } from "@sprocket/ui/chrome/badge";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { UsernameField } from "#lib/people/UsernameField.tsx";
 import { tidyUsername } from "#lib/account/username.ts";
 import { pageHead } from "#lib/head.ts";
@@ -85,16 +85,15 @@ function People({ people, time }: { people: StaffPerson[]; time: (at: number) =>
         <StaffRow key={person.id}>
           <Cell>
             <span className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1">
+              <PersonLabel badge={person.badge}>
                 <Link
                   to="/dashboard/staff/users/$id"
                   params={{ id: person.id }}
-                  className="link-quiet font-medium wrap-anywhere"
+                  className="link-quiet font-medium"
                 >
                   {person.username || "No username"}
                 </Link>
-                <PersonBadge badge={person.badge} />
-              </span>
+              </PersonLabel>
               {person.ban && (
                 <Badge variant="destructive">
                   {person.ban === "account" ? "Banned" : "Can't share"}

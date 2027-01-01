@@ -2,8 +2,7 @@ import { FieldError } from "@sprocket/ui/chrome/field";
 import { Badge } from "@sprocket/ui/chrome/badge";
 import { Button } from "@sprocket/ui/chrome/button";
 import { useState } from "react";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
-import { PersonLink } from "#lib/people/PersonLink.tsx";
+import { PersonName } from "#lib/people/PersonName.tsx";
 import { deleteComment } from "./commentActions.ts";
 import type { CommentView } from "./comments.ts";
 import { ReportComment } from "./ReportComment.tsx";
@@ -41,14 +40,7 @@ export function CommentRow({
   return (
     <li className="grid gap-1 py-3 text-sm">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="inline-flex items-center gap-1">
-          {comment.profile ? (
-            <PersonLink username={username} />
-          ) : (
-            <span className="font-medium">{username}</span>
-          )}
-          <PersonBadge badge={comment.badge} />
-        </span>
+        <PersonName username={username} badge={comment.badge} link={comment.profile} />
         <span className="text-xs text-muted-fg">
           {new Date(comment.at).toLocaleString(undefined, {
             dateStyle: "medium",

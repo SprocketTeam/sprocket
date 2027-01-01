@@ -11,7 +11,7 @@ import { useState } from "react";
 import { MAX_USERNAME, MIN_USERNAME, tidyUsername } from "#lib/account/username.ts";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
 import type { FoundUsername } from "#lib/server/usernameSearch.ts";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { searchUsernames } from "./searchUsernames.ts";
 import type { UsernameScope } from "./usernameScope.ts";
 
@@ -70,10 +70,9 @@ export function UsernameField({
           {found.items.map(({ username, color, badge }) => (
             <AutocompleteItem key={username} value={username} label={username}>
               <ProfilePicture username={username} color={color} className="size-5 text-xs" />
-              <span className="truncate">
+              <PersonLabel badge={badge}>
                 <Matched text={username} query={tidyUsername(value)} mode="startsWith" />
-              </span>
-              <PersonBadge badge={badge} />
+              </PersonLabel>
             </AutocompleteItem>
           ))}
         </AutocompleteList>

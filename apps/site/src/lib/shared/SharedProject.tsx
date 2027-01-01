@@ -4,8 +4,7 @@ import { useEffect, useRef } from "react";
 import { Comments } from "#lib/comments/Comments.tsx";
 import { opened } from "#lib/history/actions.ts";
 import { LikeButton } from "#lib/likes/LikeButton.tsx";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
-import { PersonLink } from "#lib/people/PersonLink.tsx";
+import { PersonName } from "#lib/people/PersonName.tsx";
 import { ReportProject } from "#lib/ReportProject.tsx";
 import { ButtonAnchor } from "#lib/ui/ButtonLink.tsx";
 import { Details } from "#lib/ui/Details.tsx";
@@ -72,16 +71,12 @@ export function SharedProject({ page }: { page: SharedPage }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <Details className="min-w-0 text-sm text-muted-fg">
-          {profile ? (
-            <span className="inline-flex items-center gap-1">
-              <PersonLink username={profile} className="link-quiet font-medium text-fg">
-                {shared.username}
-              </PersonLink>
-              <PersonBadge badge={page.badge} />
-            </span>
-          ) : (
-            <span className="font-medium text-fg">{shared.username}</span>
-          )}
+          <PersonName
+            username={profile ?? shared.username}
+            badge={page.badge}
+            link={!!profile}
+            className="font-medium text-fg"
+          />
           <span>Updated {when}</span>
         </Details>
         <div className="flex flex-wrap items-center gap-2">

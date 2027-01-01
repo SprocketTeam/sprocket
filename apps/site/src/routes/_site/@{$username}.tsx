@@ -3,7 +3,7 @@ import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { pageHead } from "#lib/head.ts";
 import { PersonActions } from "#lib/people/PersonActions.tsx";
-import { PersonBadge } from "@sprocket/ui/chrome/person-badge";
+import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { monthOf } from "#lib/profile/monthOf.ts";
 import { RANK } from "#lib/profile/rank.ts";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
@@ -73,10 +73,7 @@ function Profile() {
         />
         <div className="grid min-w-0 flex-1 gap-1">
           <h1 className="flex flex-wrap items-center gap-3 font-heading text-3xl font-semibold tracking-tight wrap-anywhere">
-            <span className="inline-flex items-center gap-1.5">
-              {profile.name ?? profile.username}
-              <PersonBadge badge={profile.badge} className="size-5" />
-            </span>
+            <PersonLabel badge={profile.badge}>{profile.name ?? profile.username}</PersonLabel>
             {!profile.visible && <Badge variant="secondary">Only you can see this</Badge>}
             {relation?.blocked ? (
               <Badge variant="secondary">Blocked</Badge>
