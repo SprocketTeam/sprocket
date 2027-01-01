@@ -1,23 +1,42 @@
-# Asks the private repository to deploy what is on `main`. The deploy runs there, because it needs the
-# lessons and its log could show their answers. The result shows on the commit here.
+# Asks the private repository to deploy what is on `main`, and waits for the result. The deploy runs
+# there, because it needs the lessons and its log could show their answers. Here it's only a result.
 name: Deploy
 
 on:
   push:
     branches: [main]
 
-permissions: {}
+# Only to read the commit's status, which the private repository sets.
+permissions:
+  statuses: read
 
 concurrency: deploy
 
 jobs:
-  ask:
+  production:
     # Off until the team turns it on, and never in a fork.
     if: github.repository == 'SprocketTeam/sprocket' && vars.DEPLOY_ON == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     # Someone on the team approves it first.
-    environment: production
+    environment:
+      name: production
+      url: https://sprocket.ethen.net
     steps:
-      - run: gh workflow run deploy.yml -R SprocketTeam/proprietary -f commit="$GITHUB_SHA"
+      - name: Ask for the deploy
+        run: |
+          echo "ASKED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+          gh workflow run deploy.yml -R SprocketTeam/proprietary -f commit="$GITHUB_SHA"
         env:
           GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+      - name: Wait for the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while sleep 20; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/statuses" --jq "[.[] | select(.context == \"production\" and .created_at >= \"$ASKED\")][0].state // \"\"") || continue
+            case $state in
+              success) echo "Deployed."; exit 0 ;;
+              failure | error) echo "::error::The deploy failed. Its log is in the private repository."; exit 1 ;;
+            esac
+          done
