@@ -129,7 +129,7 @@ async function placeFor(site: Site, userId: string, shareId: string) {
 }
 
 /** Counts one more in a day unless that would pass the limit. The daily job deletes old days. */
-async function countToday(db: Database, key: string, limit: number, now: number) {
+export async function countToday(db: Database, key: string, limit: number, now: number) {
   const rows = await db
     .insert(aiDay)
     .values({ day: `${new Date(now).toISOString().slice(0, 10)}:${key}`, used: 1 })
@@ -393,7 +393,14 @@ async function hideIfNeeded(db: Database, id: string, now: number) {
 
 const SEVERE = 4;
 /** So that many small reports can't use up the day's emails before a severe one comes. */
-const SMALL_ALERTS_PER_DAY = 10;
+export const SMALL_ALERTS_PER_DAY = 10;
+
+/** Whether staff hear about the newest of these open reports: the first one, and the first severe one. */
+export function alertLevel(open: string[], reason: ReportReason): "severe" | "new" | null {
+  const severe = open.filter((id) => (POINTS[id as ReportReason] ?? 0) >= SEVERE).length;
+  if (POINTS[reason] >= SEVERE && severe === 1) return "severe";
+  return open.length === 1 ? "new" : null;
+}
 
 /** Emails staff about a comment's first report, its first severe one, and when reports hide it. */
 async function alertStaff(site: Site, id: string, reason: ReportReason, hid: boolean) {
@@ -403,14 +410,12 @@ async function alertStaff(site: Site, id: string, reason: ReportReason, hid: boo
     .select({ reason: commentReport.reason })
     .from(commentReport)
     .where(and(eq(commentReport.commentId, id), isNull(commentReport.resolvedAt)));
-  const severe = open.filter((r) => (POINTS[r.reason as ReportReason] ?? 0) >= SEVERE).length;
   const level = hid
     ? "hidden"
-    : POINTS[reason] >= SEVERE && severe === 1
-      ? "severe"
-      : open.length === 1
-        ? "new"
-        : null;
+    : alertLevel(
+        open.map((r) => r.reason),
+        reason,
+      );
   if (!level) return;
   if (level === "new" && !(await countToday(db, "comment-alerts", SMALL_ALERTS_PER_DAY, now)))
     return;

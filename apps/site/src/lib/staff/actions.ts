@@ -9,6 +9,7 @@ const NEEDS: Record<string, StaffNeed> = {
   "open-sign-ups": "elevated",
   "remove-comment": "reports",
   "keep-comment": "reports",
+  "dismiss-profile": "reports",
   username: "reports",
   remove: "reports",
   dismiss: "reports",

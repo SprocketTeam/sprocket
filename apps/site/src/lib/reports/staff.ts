@@ -9,6 +9,7 @@ import { PARENT_EMAIL_REASON } from "#lib/server/bans.ts";
 import { orProblem } from "#lib/server/bansSession.ts";
 import { keepComment, removeComment, reportedComments } from "#lib/server/comments.ts";
 import { sendEmail } from "#lib/server/email.ts";
+import { dismissProfile, reportedProfiles } from "#lib/server/profileReports.ts";
 import { getRequest, originOf } from "#lib/server/page.ts";
 import { childByUsername, suspendedMail } from "#lib/server/parentEmail.ts";
 import { closeSignUps, openSignUps, signUpsClosed } from "#lib/server/signUpSwitch.ts";
@@ -30,9 +31,10 @@ const MOST_REPORTERS = 90;
 export const loadReports = createServerFn().handler(async () => {
   const request = getRequest();
   const { may } = await staffOnly("reports");
-  const [found, comments] = await Promise.all([
+  const [found, comments, profiles] = await Promise.all([
     fromStudio<{ projects: Reported[] }>(request, "/api/reports"),
     reportedComments(db),
+    reportedProfiles(db),
   ]);
   const origin = originOf(request);
   const reporterIds = [
@@ -58,6 +60,7 @@ export const loadReports = createServerFn().handler(async () => {
           ...(found?.projects.flatMap((p) => p.userId ?? []) ?? []),
           ...reporterIds,
           ...comments.map((c) => c.userId),
+          ...profiles.map((p) => p.userId),
         ]),
       ],
     },
@@ -91,6 +94,10 @@ export const loadReports = createServerFn().handler(async () => {
       ...comment,
       url: shareUrl(shareId, origin),
       owner: owners.find((owner) => owner.userId === userId) ?? null,
+    })),
+    profiles: profiles.map((profile) => ({
+      ...profile,
+      owner: owners.find((owner) => owner.userId === profile.userId) ?? null,
     })),
     reviews: await loadTextReviews(),
   };
@@ -225,6 +232,10 @@ export const act = createServerFn({ method: "POST" })
     if (action === "remove-comment" || action === "keep-comment") {
       const answer = action === "keep-comment" ? keepComment : removeComment;
       return { problem: (await answer(db, text("id") ?? "")) ?? undefined };
+    }
+    if (action === "dismiss-profile") {
+      await dismissProfile(db, text("id") ?? "");
+      return {};
     }
     let rename: { id: string; username: string; newUsername: string } | undefined;
     if (action === "username") {

@@ -127,6 +127,7 @@ const setting = (label: string, hash: string, keywords: string[] = []): Place =>
 export const settingsFor = (account: PlacesFor): Place[] => [
   setting("Profile", "profile", ["username", "name", "bio", "color", "picture"]),
   setting("Start page", "home", ["home"]),
+  setting("Email", "security", ["change", "verify", "sign-in"]),
   setting("Password", "security", ["sign-in"]),
   setting("Sign in with my username", "security"),
   setting("Passkeys", "security", ["fingerprint", "face", "sign-in"]),

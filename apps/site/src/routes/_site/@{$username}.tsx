@@ -1,14 +1,18 @@
 import { Badge } from "@sprocket/ui/chrome/badge";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import { db } from "void/db";
 import { pageHead } from "#lib/head.ts";
 import { PersonActions } from "#lib/people/PersonActions.tsx";
 import { PersonLabel } from "@sprocket/ui/chrome/person-label";
 import { monthOf } from "#lib/profile/monthOf.ts";
 import { RANK } from "#lib/profile/rank.ts";
 import { ProfilePicture } from "#lib/profile/ProfilePicture.tsx";
+import { ProfileProjects } from "#lib/profile/ProfileProjects.tsx";
 import { getRequest, goTo, keepPrivate } from "#lib/server/page.ts";
+import { hasReported } from "#lib/server/profileReports.ts";
 import { sessionOf } from "#lib/server/session.ts";
+import { listedWithPins } from "#lib/server/pins.ts";
 import { listedProjects } from "#lib/server/studio.ts";
 import { viewProfile } from "#lib/server/viewProfile.ts";
 import { ButtonLink } from "#lib/ui/ButtonLink.tsx";
@@ -26,12 +30,14 @@ const load = createServerFn()
     if (username !== typed) goTo(`/@${encodeURIComponent(username)}`, 302);
     keepPrivate();
     const { name, color, badge, bio, visible, joined } = found;
-    const projects = found.hidden || !found.projects ? [] : await listedProjects(found.userId);
+    const projects =
+      found.hidden || !found.projects ? [] : await listedWithPins(db, listedProjects, found.userId);
     return {
       mine,
       signedIn: !!session,
       counts,
       relation,
+      reported: !!session && !!relation && (await hasReported(db, session.user.id, found.userId)),
       projects,
       profile: {
         username,
@@ -61,7 +67,7 @@ export const Route = createFileRoute("/_site/@{$username}")({
 });
 
 function Profile() {
-  const { mine, signedIn, counts, relation, projects, profile } = Route.useLoaderData();
+  const { mine, signedIn, counts, relation, reported, projects, profile } = Route.useLoaderData();
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 px-6 pt-10 pb-24">
       <div className="flex flex-wrap items-center gap-5">
@@ -114,52 +120,16 @@ function Profile() {
             Edit Profile
           </ButtonLink>
         ) : (
-          <PersonActions username={profile.username} relation={relation} signedIn={signedIn} />
+          <PersonActions
+            username={profile.username}
+            relation={relation}
+            reported={reported}
+            signedIn={signedIn}
+          />
         )}
       </div>
       {profile.bio && <p className="mt-6 max-w-[65ch] wrap-anywhere">{profile.bio}</p>}
-      {(mine || projects === null || projects.length > 0) && (
-        <section className="mt-10" aria-labelledby="projects">
-          <h2 id="projects" className="font-heading text-xl font-semibold tracking-tight">
-            Projects
-          </h2>
-          {projects === null ? (
-            <p className="mt-3 text-sm text-muted-fg">
-              Couldn't load projects. Try again in a while.
-            </p>
-          ) : projects.length ? (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {projects.map((project) => (
-                <li key={project.id}>
-                  <Link
-                    to="/projects/$number"
-                    params={{ number: String(project.number) }}
-                    className="grid h-full content-between gap-3 rounded-xl bg-card p-4 outline-offset-2 hover:bg-accent focus-visible:outline-2"
-                  >
-                    <span className="font-heading font-medium wrap-anywhere">{project.name}</span>
-                    <span className="text-sm text-muted-fg">
-                      Updated {monthOf(project.updatedAt)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-3 text-sm text-muted-fg">
-              {profile.showsProjects ? (
-                "To add a project, make it public in its Share dialog in Sprocket Studio."
-              ) : (
-                <>
-                  Your profile doesn't show projects.{" "}
-                  <Link to="/dashboard/account" hash="profile" className="link">
-                    Change it in Account
-                  </Link>
-                </>
-              )}
-            </p>
-          )}
-        </section>
-      )}
+      <ProfileProjects projects={projects} mine={mine} shows={profile.showsProjects} />
     </main>
   );
 }

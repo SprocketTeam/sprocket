@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "#lib/head.ts";
 import { Page } from "#lib/Page.tsx";
 import { CommentReports } from "#lib/reports/CommentReports.tsx";
+import { ProfileReports } from "#lib/reports/ProfileReports.tsx";
 import { ProjectReports } from "#lib/reports/ProjectReports.tsx";
 import { loadReports } from "#lib/reports/staff.ts";
 import { StaffResult } from "#lib/reports/StaffResult.tsx";
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/_site/dashboard_/staff/reports")({
 });
 
 function Reports() {
-  const { projects, comments, reviews, mayBan } = Route.useLoaderData();
+  const { projects, comments, profiles, reviews, mayBan } = Route.useLoaderData();
   const { result, time, run, onSubmit } = useStaffAction();
   return (
     <Page title="Reports" narrow>
@@ -44,7 +45,17 @@ function Reports() {
           onSubmit={onSubmit}
         />
       ))}
-      {projects?.length === 0 && !comments.length && (
+      {profiles.map((profile) => (
+        <ProfileReports
+          key={profile.userId}
+          profile={profile}
+          mayBan={mayBan}
+          time={time}
+          run={run}
+          onSubmit={onSubmit}
+        />
+      ))}
+      {projects?.length === 0 && !comments.length && !profiles.length && (
         <p className="text-sm text-muted-fg">No reports</p>
       )}
       <TextReviews reviews={reviews} time={time} />

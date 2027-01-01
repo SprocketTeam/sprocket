@@ -2,19 +2,26 @@ import { FieldError } from "@sprocket/ui/chrome/field";
 import { Button } from "@sprocket/ui/chrome/button";
 import type { Relation } from "#lib/server/follows.ts";
 import { ButtonLink } from "#lib/ui/ButtonLink.tsx";
+import { ReportDialog } from "#lib/reports/ReportDialog.tsx";
+import { reportPerson } from "./reportPerson.ts";
 import { usePerson } from "./usePerson.ts";
+import { useRouter } from "@tanstack/react-router";
 
 /** The buttons on someone else's profile. */
 export function PersonActions({
   username,
   relation,
+  reported,
   signedIn,
 }: {
   username: string;
   /** Null when the viewer's account can't follow people. */
   relation: Relation | null;
+  /** The viewer has a report of it that staff haven't answered. */
+  reported: boolean;
   signedIn: boolean;
 }) {
+  const router = useRouter();
   const { change, busy, problem } = usePerson();
   if (!signedIn)
     return (
@@ -72,6 +79,14 @@ export function PersonActions({
             </Button>
           </>
         )}
+        <ReportDialog
+          title="Report Profile"
+          description={`${username} won't know who reported it.`}
+          size="lg"
+          reported={reported}
+          report={(reason) => reportPerson({ data: { username, reason } })}
+          onReported={() => void router.invalidate()}
+        />
       </div>
       <FieldError className="text-sm">{problem}</FieldError>
     </div>

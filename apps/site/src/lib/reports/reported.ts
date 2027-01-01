@@ -55,6 +55,19 @@ export interface ReportedProject extends Omit<Reported, "pass" | "reports"> {
   owner: ReportedOwner | null;
 }
 
+interface ProfileSays {
+  username: string;
+  name: string;
+  bio: string;
+}
+
+export interface ReportedProfile extends ProfileSays {
+  userId: string;
+  /** `said` is what the profile said, when that isn't what it says now. */
+  reports: { reason: string; at: number; said: ProfileSays | null }[];
+  owner: ReportedOwner | null;
+}
+
 export interface ReportedComment {
   id: string;
   username: string;

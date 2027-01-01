@@ -19,6 +19,7 @@ import { Route as ConsentRouteImport } from './routes/consent'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as LikesRouteImport } from './routes/likes'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NewEmailRouteImport } from './routes/new-email'
 import { Route as ParentsRouteImport } from './routes/parents'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetRouteImport } from './routes/reset'
@@ -148,6 +149,11 @@ const LikesRoute = LikesRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewEmailRoute = NewEmailRouteImport.update({
+  id: '/new-email',
+  path: '/new-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParentsRoute = ParentsRouteImport.update({
@@ -585,6 +591,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/likes': typeof LikesRoute
   '/login': typeof LoginRoute
+  '/new-email': typeof NewEmailRoute
   '/parents': typeof ParentsRoute
   '/reports': typeof ReportsRoute
   '/reset': typeof ResetRoute
@@ -676,6 +683,7 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/likes': typeof LikesRoute
   '/login': typeof LoginRoute
+  '/new-email': typeof NewEmailRoute
   '/parents': typeof ParentsRoute
   '/reports': typeof ReportsRoute
   '/reset': typeof ResetRoute
@@ -767,6 +775,7 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/likes': typeof LikesRoute
   '/login': typeof LoginRoute
+  '/new-email': typeof NewEmailRoute
   '/parents': typeof ParentsRoute
   '/reports': typeof ReportsRoute
   '/reset': typeof ResetRoute
@@ -862,6 +871,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/likes'
     | '/login'
+    | '/new-email'
     | '/parents'
     | '/reports'
     | '/reset'
@@ -953,6 +963,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/likes'
     | '/login'
+    | '/new-email'
     | '/parents'
     | '/reports'
     | '/reset'
@@ -1043,6 +1054,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/likes'
     | '/login'
+    | '/new-email'
     | '/parents'
     | '/reports'
     | '/reset'
@@ -1137,6 +1149,7 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   LikesRoute: typeof LikesRoute
   LoginRoute: typeof LoginRoute
+  NewEmailRoute: typeof NewEmailRoute
   ParentsRoute: typeof ParentsRoute
   ReportsRoute: typeof ReportsRoute
   ResetRoute: typeof ResetRoute
@@ -1235,6 +1248,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-email': {
+      id: '/new-email'
+      path: '/new-email'
+      fullPath: '/new-email'
+      preLoaderRoute: typeof NewEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/parents': {
@@ -1976,6 +1996,7 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   LikesRoute: LikesRoute,
   LoginRoute: LoginRoute,
+  NewEmailRoute: NewEmailRoute,
   ParentsRoute: ParentsRoute,
   ReportsRoute: ReportsRoute,
   ResetRoute: ResetRoute,

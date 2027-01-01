@@ -22,6 +22,7 @@ interface Options {
   room: RoomOptions;
   bans: BanOptions;
   leaving: EmailLinkOptions["leaving"];
+  changing: EmailLinkOptions["changing"];
   switching: SwitchingOptions;
 }
 
@@ -35,6 +36,7 @@ export const accountPlugins = ({
   room,
   bans: banning,
   leaving,
+  changing,
   switching,
 }: Options) =>
   [
@@ -48,7 +50,7 @@ export const accountPlugins = ({
     // First, so a banned person hears that instead of a full waitlist.
     bans(banning),
     signUpRoom(room),
-    emailLinks({ site, send: children.send, leaving }),
+    emailLinks({ site, send: children.send, leaving, changing }),
     childAccounts({ site, ...children }),
     appProvider(),
     apps(app),

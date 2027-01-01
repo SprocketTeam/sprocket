@@ -16,6 +16,7 @@ import { canEmail, sendEmail } from "./email.ts";
 import { readAgeCookie } from "./age.ts";
 import { withAgeGroup } from "./teenAccounts.ts";
 import { desktopSignIn } from "./desktopSignIn.ts";
+import { githubSignIn } from "./githubSignIn.ts";
 import { DESKTOP_ORIGINS } from "./desktopOrigins.ts";
 import { activeBan, emailBanned } from "./bans.ts";
 import { tellStudio } from "./bansStudio.ts";
@@ -28,6 +29,7 @@ import { ac, roles } from "../account/roles.ts";
 import { organizationsOpen } from "./organizations.ts";
 import {
   childLeaving,
+  emailManagedBy,
   leavingByEmail,
   makeChilds,
   managedOf,
@@ -129,7 +131,7 @@ function refuseSlug(slug: unknown) {
 }
 
 /** Whether nobody may use this address for an account now: after a ban, or because it's staff's. */
-export const emailRefused = async (email: string) =>
+export const emailRefused = async (email: string): Promise<boolean> =>
   allowed(email) ||
   (await emailBanned((await auth().$context).adapter as never, authSecret(), email));
 
@@ -263,6 +265,7 @@ function createAuth() {
       usernames(),
       bearer(),
       desktopSignIn(),
+      githubSignIn(() => socialProviders().github),
       ...accountPlugins({
         site: baseURL ?? "http://localhost:3000",
         cookieDomain: domain,
@@ -281,6 +284,7 @@ function createAuth() {
           },
         },
         leaving: (email) => leavingByEmail(db, email),
+        changing: { refused: emailRefused, managedBy: (userId) => emailManagedBy(db, userId) },
         switching: { may: (user) => maySwitch(db, user, staffEmails()) },
         room: {
           limit: accountLimit,

@@ -16,6 +16,7 @@ const TABLES = [
   "comment_report",
   "notification",
   "pick",
+  "profile_pin",
   "project_like",
   "project_view",
   "text_review",
@@ -33,6 +34,7 @@ function fill(id: string) {
     insert into comment_report values ('c-${id}', 'ben', 'adult', 1, null);
     insert into notification (id, user_id, kind, actor_id, share_id, created_at) values ('n-${id}', 'ana', 'like', 'ben', '${id}', 1);
     insert into pick values ('${id}', 'game', '', 0, 1);
+    insert into profile_pin values ('ana', '${id}', 1);
     insert into project_like values ('${id}', 'ben', 1);
     insert into project_view values ('ben', '${id}', 1);
     insert into text_review values ('t-${id}', 'comment', 'ana', 'c-${id}', 'Hi', 'S1', 1);
@@ -57,7 +59,7 @@ test("everything about an ended share goes, and nothing else", async () => {
   );
   await dropShares(db, [gone]);
   await dropShares(db, [gone]);
-  expect(counts()).toEqual([1, 1, 2, 1, 1, 1, 4]);
+  expect(counts()).toEqual([1, 1, 2, 1, 1, 1, 1, 4]);
   for (const table of TABLES)
     expect(JSON.stringify(sqlite.prepare(`select * from ${table}`).all())).not.toContain(gone);
 });
@@ -76,7 +78,7 @@ test("the daily job finds what stayed, wherever it starts", async () => {
   const shared = new Set(ids.filter((_, i) => i % 2));
   const ended = vi.fn(async (asked: string[]) => asked.filter((id) => !shared.has(id)));
   expect(await dropLeftovers(db, ended, shareId(60))).toBe(61);
-  expect(counts()).toEqual([0, 0, 0, 0, 60, 0, 0]);
+  expect(counts()).toEqual([0, 0, 0, 0, 0, 60, 0, 0]);
   for (const [asked] of ended.mock.calls) expect(asked.length).toBeLessThanOrEqual(MOST_SHARES);
 });
 

@@ -95,6 +95,12 @@ const SECTIONS: LegalSection[] = [
             invite you.
           </li>
           <li>
+            <strong>Changing your email.</strong> You can do this on your Account page, unless an
+            organization made your account. We send a link to the new address, and nothing changes
+            until you open it. Then we send a notice to the old address. If you don't open the link,
+            we delete the new address within about two days.
+          </li>
+          <li>
             <strong>Name, if you're 18 or older.</strong> It can be a nickname. If you're under 18,
             we don't ask for one, and your account shows your username instead.
           </li>
@@ -228,8 +234,15 @@ const SECTIONS: LegalSection[] = [
             <strong>Shared projects</strong> run apart from the rest of Sprocket, so they can't
             reach your account, cookies or projects. A project can connect to other sites that its
             maker chose, and those sites have their own policies. Sprocket's blocks for doing that
-            are off for accounts that are under 13 or have no known age. We count how many times a
-            project is played and copied, but not by whom.
+            are off for accounts that are under 13 or have no known age.
+          </li>
+          <li>
+            <strong>Views and copies.</strong> We count how many times a shared project is played
+            and copied, but not by whom. We keep a total for each project, and the number of views
+            on each day for about a year. To count each visitor once a day, we keep a scrambled form
+            (a hash) of the IP address and the project. It changes every day, we delete it within
+            about a day, and it isn't linked to an account. On busy days, we count only some
+            visitors and estimate the rest.
           </li>
           <li>
             <strong>Multiplayer games.</strong> The other players see the name you type and what the
@@ -238,11 +251,13 @@ const SECTIONS: LegalSection[] = [
             know when a game asks for a code.
           </li>
           <li>
-            <strong>Reports.</strong> If you report a project, we keep the reason, anything you
-            write, and a copy of the version you saw. If you're signed in, we also keep which
-            account sent it, so we can act on false reports. Only our team sees that. The person who
-            made the project isn't told who reported it. Enough reports hide a project by
-            themselves. We then keep its file until our staff have looked at it.
+            <strong>Reports.</strong> If you report a project, a comment, or a profile, we keep the
+            reason, anything you write, and a copy of the project's version or what the profile
+            said. If you're signed in, we also keep which account sent it, so we can act on false
+            reports. Only our team sees that. The person you report isn't told who did it. Enough
+            reports hide a project or a comment by themselves, but never a profile. We then keep a
+            project's file until our staff have looked at it. We delete the reports of a profile
+            when our staff dismiss them, or when either account is deleted.
           </li>
           <li>
             <strong>Limits.</strong> To stop abuse, we count requests with a scrambled form of your

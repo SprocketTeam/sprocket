@@ -10,9 +10,10 @@ export const Route = createFileRoute("/_site/dashboard_/staff/")({
 });
 
 function Overview() {
-  const { comments, texts, extensions, organizations, users } = Route.useLoaderData();
+  const { comments, profiles, texts, extensions, organizations, users } = Route.useLoaderData();
   const all: { label: string; count: number | null; link: LinkProps }[] = [
     { label: "Reported comments", count: comments, link: { to: "/dashboard/staff/reports" } },
+    { label: "Reported profiles", count: profiles, link: { to: "/dashboard/staff/reports" } },
     { label: "Text to review", count: texts, link: { to: "/dashboard/staff/reports" } },
     { label: "Extensions waiting", count: extensions, link: { to: "/dashboard/staff/extensions" } },
     {

@@ -88,6 +88,12 @@ export async function managedOf(
   };
 }
 
+/** The organization that made the account, while the account's email is on its domain and not the person's. */
+export async function emailManagedBy(db: Pick<OrgDatabase, "select">, userId: string) {
+  const row = await managedOf(db, userId);
+  return row?.origin === "organization" && !row.personalAt ? row.organizationName : null;
+}
+
 const waits = (row: Pick<Row, "request">) => (row.request === "asked" ? UNANSWERED_DAYS * DAY : 0);
 
 /** Someone's age as far as Sprocket knows it. Null is treated as under 13. */

@@ -184,8 +184,8 @@ const SECTIONS: LegalSection[] = [
           important, email <Mail to="support" /> at any time.
         </p>
         <p>
-          Press <strong>Report</strong> on a project or a comment that breaks these rules. Whoever
-          made it won't know who reported it. Our team can then:
+          Press <strong>Report</strong> on a project, a comment, or a profile that breaks these
+          rules. Nobody finds out that it was you. Our team can then:
         </p>
         <ul>
           <li>hide it or take it down</li>

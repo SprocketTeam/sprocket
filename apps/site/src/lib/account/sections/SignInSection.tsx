@@ -13,6 +13,7 @@ import { UsernameSwitch } from "../security/UsernameSwitch.tsx";
 export function SignInSection({
   email,
   emailVerified,
+  emailManagedBy,
   child,
   usernameSignIn,
   usernameOffBy,
@@ -23,6 +24,8 @@ export function SignInSection({
 }: {
   email: string;
   emailVerified: boolean;
+  /** The organization that the email belongs to. */
+  emailManagedBy: string | null;
   child: boolean;
   usernameSignIn: boolean;
   usernameOffBy: string | null;
@@ -46,7 +49,7 @@ export function SignInSection({
     <Section id="security" title="Sign-in">
       {security ? (
         <div className="divide-y divide-border rounded-xl bg-card">
-          {!child && <Email email={email} verified={emailVerified} />}
+          {!child && <Email email={email} verified={emailVerified} managedBy={emailManagedBy} />}
           <Password
             email={email}
             accountId={security.passwordId}

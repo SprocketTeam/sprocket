@@ -3,6 +3,7 @@ import { ban, organization, user } from "../../../db/schema.ts";
 import { may, type StaffAccess } from "../staff/permissions.ts";
 import { reportedComments } from "./comments.ts";
 import { waitingCount } from "./extensionSubmissions.ts";
+import { reportedProfiles } from "./profileReports.ts";
 import type { Database } from "./notify.ts";
 import { waitingTexts } from "./textReview.ts";
 
@@ -32,12 +33,13 @@ export async function staffOverview(db: Database, access: StaffAccess, now = Dat
     return row?.n ?? 0;
   };
   const only = <T>(allowed: boolean, get: () => Promise<T>) => (allowed ? get() : null);
-  const [comments, texts, extensions, pending, people] = await Promise.all([
+  const [comments, profiles, texts, extensions, pending, people] = await Promise.all([
     only(may(access, "reports"), async () => (await reportedComments(db)).length),
+    only(may(access, "reports"), async () => (await reportedProfiles(db)).length),
     only(may(access, "reports"), async () => (await waitingTexts(db)).length),
     only(may(access, "extensions"), () => waitingCount(db)),
     only(may(access, "elevated"), organizations),
     only(may(access, "users"), users),
   ]);
-  return { comments, texts, extensions, organizations: pending, users: people };
+  return { comments, profiles, texts, extensions, organizations: pending, users: people };
 }

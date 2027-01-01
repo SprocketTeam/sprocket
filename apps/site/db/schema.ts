@@ -383,6 +383,20 @@ export const projectView = sqliteTable(
   ],
 );
 
+/** The projects at the top of someone's profile. One shows only while the profile lists the project. */
+export const profilePin = sqliteTable(
+  "profile_pin",
+  {
+    userId: person("user_id"),
+    shareId: text("share_id").notNull(),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.shareId] }),
+    index("profile_pin_share_idx").on(t.shareId),
+  ],
+);
+
 /** A project on Explore (ADR 0089). */
 export const pick = sqliteTable("pick", {
   shareId: text("share_id").primaryKey(),
@@ -425,6 +439,27 @@ export const commentReport = sqliteTable(
     resolvedAt: at("resolved_at"),
   },
   (t) => [primaryKey({ columns: [t.commentId, t.userId] })],
+);
+
+/** One open report from each person. It's deleted when staff dismiss it, and it never hides the profile. */
+export const profileReport = sqliteTable(
+  "profile_report",
+  {
+    /** Whose profile it is. */
+    userId: person("user_id"),
+    reporterId: person("reporter_id"),
+    /** `ReportReason` in @sprocket/course. */
+    reason: text("reason").notNull(),
+    /** What the profile said then, because its owner can change it. */
+    username: text("username").notNull(),
+    name: text("name").notNull().default(""),
+    bio: text("bio").notNull().default(""),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.reporterId] }),
+    index("profile_report_reporter_idx").on(t.reporterId),
+  ],
 );
 
 /** News, written by staff on the site (ADR 0104). */

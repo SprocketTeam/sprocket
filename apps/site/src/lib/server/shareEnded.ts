@@ -6,6 +6,7 @@ import {
   commentReport,
   notification,
   pick,
+  profilePin,
   projectLike,
   projectView,
   textReview,
@@ -44,6 +45,7 @@ export async function dropShares(db: Database, ids: string[]) {
   await db.delete(comment).where(inArray(comment.shareId, ids));
   await db.delete(projectLike).where(inArray(projectLike.shareId, ids));
   await db.delete(projectView).where(inArray(projectView.shareId, ids));
+  await db.delete(profilePin).where(inArray(profilePin.shareId, ids));
   await db.delete(pick).where(inArray(pick.shareId, ids));
   await db.delete(notification).where(inArray(notification.shareId, ids));
 }
@@ -62,6 +64,7 @@ async function sharesAfter(db: Database, after: string): Promise<string[]> {
     from(comment, comment.shareId),
     from(projectLike, projectLike.shareId),
     from(projectView, projectView.shareId),
+    from(profilePin, profilePin.shareId),
     from(pick, pick.shareId),
     from(notification, notification.shareId),
     from(textReview, textReview.targetId, inArray(textReview.kind, OF_SHARES)),

@@ -292,7 +292,15 @@ const EVERYTHING: [name: string, run: () => Promise<unknown>, need: StaffNeed][]
   ...["week", "ban", "lift", "parent-email"].map(
     (action) => [action, act(action), "bans"] as [string, () => Promise<unknown>, StaffNeed],
   ),
-  ...["remove-comment", "keep-comment", "username", "remove", "dismiss", "restore"].map(
+  ...[
+    "remove-comment",
+    "keep-comment",
+    "dismiss-profile",
+    "username",
+    "remove",
+    "dismiss",
+    "restore",
+  ].map(
     (action) => [action, act(action), "reports"] as [string, () => Promise<unknown>, StaffNeed],
   ),
   ...["close-sign-ups", "open-sign-ups", "something else"].map(

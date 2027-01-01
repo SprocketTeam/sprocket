@@ -39,6 +39,7 @@ import {
 import { isChild, teenFrom } from "#lib/server/childAccounts.ts";
 import { blockedBy, mayMeet } from "#lib/server/follows.ts";
 import { ManagedAccount } from "#lib/organizations/ManagedAccount.tsx";
+import { emailManagedBy } from "#lib/server/managed.ts";
 import { managedView } from "#lib/server/managedView.ts";
 import { homeOf } from "#lib/server/home.ts";
 import { organizationsOpen } from "#lib/server/organizations.ts";
@@ -136,6 +137,7 @@ const load = createServerFn()
       renames,
       usernameOffBy,
       parent,
+      emailOrganization,
     ] = await Promise.all([
       section("plan", planFor(user.id)),
       // Better Auth only lists sessions for one under a day old; an older one sees just itself.
@@ -157,6 +159,7 @@ const load = createServerFn()
       auth().$context.then(({ adapter }) => renamesLeft(adapter, user.id)),
       usernameSignInOffBy(db, user.id),
       user.ageGroup === "teen" ? parentOf(db, user.id) : null,
+      emailManagedBy(db, user.id),
     ]);
     return {
       user: {
@@ -176,6 +179,7 @@ const load = createServerFn()
       parent,
       canBeTeen: child && !!from && canSwitch(teenFrom(from), new Date()),
       usernameOffBy,
+      emailManagedBy: emailOrganization,
       home,
       renames: { left: renames.left, next: renames.next?.toISOString() ?? null },
       providers: child ? [] : (Object.keys(socialProviders()) as Provider[]),
@@ -276,6 +280,7 @@ function Account() {
         <SignInSection
           email={user.email}
           emailVerified={user.emailVerified}
+          emailManagedBy={data.emailManagedBy}
           child={child}
           usernameSignIn={user.usernameSignIn}
           usernameOffBy={data.usernameOffBy}

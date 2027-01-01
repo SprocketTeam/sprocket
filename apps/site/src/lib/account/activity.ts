@@ -6,6 +6,8 @@ import { sessionAndBan } from "#lib/server/bansSession.ts";
 import { commentDataOf } from "#lib/server/comments.ts";
 import { peopleData } from "#lib/server/follows.ts";
 import { submissionsOf } from "#lib/server/extensionSubmissions.ts";
+import { sentReports } from "#lib/server/profileReports.ts";
+import { pinnedIds } from "#lib/server/pins.ts";
 import { likedIds } from "#lib/server/likes.ts";
 import { notificationData } from "#lib/server/notifications.ts";
 import { getRequest, keepPrivate } from "#lib/server/page.ts";
@@ -41,6 +43,8 @@ export const loadActivity = createServerFn().handler(async () => {
     courseNotice,
     views,
     parentLinks,
+    pinnedProjects,
+    profileReports,
   ] = await Promise.all([
     peopleData(db, id),
     notificationData(db, id),
@@ -57,6 +61,8 @@ export const loadActivity = createServerFn().handler(async () => {
     wantsNotice(db, id),
     viewData(db, id),
     parentLinkData(db, id),
+    pinnedIds(db, id),
+    sentReports(db, id),
   ]);
   if (!shared) throw new PageError(503, "Couldn't reach Sprocket Studio. Try again.");
   return {
@@ -69,6 +75,8 @@ export const loadActivity = createServerFn().handler(async () => {
     notifications,
     onlineStatus,
     likes,
+    pinnedProjects,
+    profileReports,
     ...views,
     likesOfYourProjects: shared.projects.map(({ id, name, allLikes }) => ({
       id,

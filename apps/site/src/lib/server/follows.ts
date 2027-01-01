@@ -150,7 +150,7 @@ export async function mayMeet(db: Database, userId: string, now = Date.now()) {
 }
 
 /** Someone the viewer may follow or block, or nothing, which never says why. */
-async function find(db: Database, viewer: string, username: string, now: number) {
+export async function find(db: Database, viewer: string, username: string, now: number) {
   const [row] = await db
     .select({ id: user.id })
     .from(user)

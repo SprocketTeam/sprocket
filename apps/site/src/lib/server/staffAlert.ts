@@ -87,3 +87,18 @@ Latest reason: ${reasonNamed(reason)}
 
 ${origin}/dashboard/staff/reports`,
 });
+
+export interface ProfileAlert {
+  level: "new" | "severe";
+  reason: ReportReason;
+}
+
+/** It leaves out whose profile it is, as with a comment. */
+export const profileMail = ({ level, reason }: ProfileAlert, origin: string) => ({
+  subject: level === "severe" ? "A profile needs a look now" : "A profile was reported",
+  text: `Someone reported this profile. People can still see it.
+
+Latest reason: ${reasonNamed(reason)}
+
+${origin}/dashboard/staff/reports`,
+});

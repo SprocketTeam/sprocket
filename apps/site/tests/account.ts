@@ -10,11 +10,13 @@ import * as schema from "../db/schema.ts";
 import { createDb, type db as realDb } from "void/db";
 import {
   childLeaving,
+  emailManagedBy,
   leavingByEmail,
   makeChilds,
   parentProblem,
 } from "../src/lib/server/managed.ts";
 import { d1Of } from "./database.ts";
+import { emailBanned } from "../src/lib/server/bans.ts";
 import { accountPlugins, pathsOff } from "../src/lib/server/accountPlugins.ts";
 import type { Mail } from "../src/lib/server/email.ts";
 import { CHILD_ANSWER } from "../src/lib/server/childAccounts.ts";
@@ -38,6 +40,7 @@ import { createAuthMiddleware } from "better-auth/api";
 export const ORIGIN = "http://localhost:3000";
 export const APPS_SECRET = "apps-secret-only-for-tests";
 export const PASSWORD = "for-this-test-only";
+const BANS_SECRET = "a-secret-only-for-tests";
 
 type Rows = { rows: unknown[] };
 // Void brings drizzle-orm; the site doesn't depend on it.
@@ -162,6 +165,12 @@ export class Site {
             },
           },
           leaving: (email) => leavingByEmail(this.db, email),
+          changing: {
+            refused: async (email): Promise<boolean> =>
+              email.startsWith("staff") ||
+              (await emailBanned((await this.auth.$context).adapter as never, BANS_SECRET, email)),
+            managedBy: (userId) => emailManagedBy(this.db, userId),
+          },
           switching: { may: (person) => maySwitch(this.db, person, []) },
           room: {
             limit: () => this.accountLimit,
@@ -170,7 +179,7 @@ export class Site {
             age: async () => this.age,
           },
           bans: {
-            secret: "a-secret-only-for-tests",
+            secret: BANS_SECRET,
             isStaff: ({ email }) => email.startsWith("staff"),
             mayStaff: (person, what) => this.mayStaff(person, what),
             send: async (mail) => {
