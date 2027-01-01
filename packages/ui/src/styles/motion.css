@@ -21,7 +21,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   transition:
-    opacity var(--sidebar-motion) var(--motion-ease-out),
+    opacity var(--motion-hover) var(--motion-ease),
     text-overflow 0s var(--sidebar-motion) allow-discrete;
 
   [data-collapsible="icon"] & {

@@ -11,9 +11,12 @@ const LOOKS = {
 /** Goes right after someone's username. */
 export function PersonBadge({
   badge,
+  hint = true,
   className,
 }: {
   badge: Badge | null | undefined;
+  /** Off where the row around it has a hint of its own. */
+  hint?: boolean;
   /** Its size, when it isn't beside small text. */
   className?: string;
 }) {
@@ -21,7 +24,7 @@ export function PersonBadge({
   const { Icon, color } = LOOKS[badge];
   const { name } = BADGES.find(({ id }) => id === badge)!;
   return (
-    <Hint label={name}>
+    <Hint label={hint && name}>
       <span
         role="img"
         aria-label={name}

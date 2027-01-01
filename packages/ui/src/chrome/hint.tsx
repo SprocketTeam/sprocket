@@ -30,22 +30,21 @@ export function Hint({
   );
 }
 
-/** Where the pointer rested, or the element itself when focus opened the hint. */
+/** Where the pointer is, or the element itself when focus opened the hint. */
 function createRest() {
   let el: Element | undefined;
   let at: { x: number; y: number } | undefined;
-  let shown = false;
   return {
-    enter(event: PointerEvent) {
-      el = event.currentTarget;
-      this.move(event);
-    },
+    /** Stays at the last place after the pointer leaves, so the hint closes where it was. */
     move(event: PointerEvent) {
-      if (!shown) at = { x: event.clientX, y: event.clientY };
+      el = event.currentTarget;
+      at = { x: event.clientX, y: event.clientY };
     },
-    leave: () => void (at = undefined),
-    focus: (target: Element) => void (el = target),
-    show: (open: boolean) => void (shown = open),
+    focus(target: Element) {
+      el = target;
+      // A click focuses too, and the hint belongs at the pointer then.
+      if (target.matches(":focus-visible")) at = undefined;
+    },
     cut: () => !!el && el.scrollWidth > el.clientWidth,
     anchor: {
       getBoundingClientRect: () =>
@@ -55,7 +54,7 @@ function createRest() {
 }
 
 /**
- * A hint at the bottom right of the pointer, for a wide row or a name that's cut off, where a
+ * A hint at the bottom right of the pointer that follows it, for a wide row or a name that's cut off, where a
  * tooltip would be far from the pointer. A button with only an icon takes `Hint`.
  */
 export function PointerHint({
@@ -77,14 +76,12 @@ export function PointerHint({
       delay={500}
       closeDelay={0}
       onOpenChange={(open, details) => {
-        if (open && whenCut && !rest.cut()) return details.cancel();
-        rest.show(open);
+        if (open && whenCut && !rest.cut()) details.cancel();
       }}
     >
       <TooltipTrigger
-        onPointerEnter={(event) => rest.enter(event)}
+        onPointerEnter={(event) => rest.move(event)}
         onPointerMove={(event) => rest.move(event)}
-        onPointerLeave={() => rest.leave()}
         onFocus={(event) => rest.focus(event.currentTarget)}
         render={children}
       />

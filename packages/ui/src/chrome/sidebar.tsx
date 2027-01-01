@@ -374,7 +374,7 @@ function SidebarGroupLabel({
       {
         className: cn(
           // Its row stays when the sidebar collapses, so no icon under it moves, and a line takes its place.
-          "relative flex h-8 shrink-0 items-center overflow-hidden rounded-md px-2 text-xs whitespace-nowrap text-muted-fg ring-ring outline-hidden transition-colors delay-100 duration-160 ease-(--motion-ease) group-data-[collapsible=icon]:text-transparent group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-100 after:absolute after:inset-x-1.5 after:top-1/2 after:h-px after:bg-border after:opacity-0 after:transition-opacity after:duration-100 group-data-[collapsible=icon]:after:opacity-100 group-data-[collapsible=icon]:after:delay-100 focus-visible:ring-2 motion-reduce:transition-none motion-reduce:after:transition-none [&>svg]:size-4 [&>svg]:shrink-0",
+          "relative flex h-8 shrink-0 items-center overflow-hidden rounded-md px-2 text-xs whitespace-nowrap text-muted-fg ring-ring outline-hidden transition-colors delay-40 duration-80 ease-(--motion-ease) group-data-[collapsible=icon]:text-transparent group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-60 after:absolute after:inset-x-1.5 after:top-1/2 after:h-px after:bg-border after:opacity-0 after:transition-opacity after:duration-60 group-data-[collapsible=icon]:after:opacity-100 group-data-[collapsible=icon]:after:delay-40 group-data-[collapsible=icon]:after:duration-80 focus-visible:ring-2 motion-reduce:transition-none motion-reduce:after:transition-none [&>svg]:size-4 [&>svg]:shrink-0",
           className,
         ),
       },

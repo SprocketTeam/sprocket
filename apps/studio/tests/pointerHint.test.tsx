@@ -93,3 +93,37 @@ test("the view toolbar is one tab stop, and the arrows move in it", async () => 
   expect(document.activeElement?.getAttribute("aria-label")).toBe("Zoom");
   await close();
 });
+
+test("follows the pointer, and stays where it was when the pointer leaves", async () => {
+  const { box, close } = await show(
+    <PointerHint label="Details">
+      <button type="button">Row</button>
+    </PointerHint>,
+  );
+  const row = box.querySelector("button")!;
+  await rest(row);
+  const frame = () => act(() => new Promise((done) => setTimeout(done, 40)));
+  const left = () => (tip() as HTMLElement).style.left;
+  const before = left();
+  await act(async () =>
+    row.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: 90,
+        clientY: 30,
+        pointerType: "mouse",
+      }),
+    ),
+  );
+  await frame();
+  const moved = left();
+  expect(moved).not.toBe(before);
+  const hint = tip() as HTMLElement;
+  await act(async () => {
+    row.dispatchEvent(new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse" }));
+    row.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+  });
+  await frame();
+  expect(hint.style.left).toBe(moved);
+  await close();
+});
