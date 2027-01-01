@@ -257,7 +257,10 @@
   margin: 0;
   transition: translate var(--motion-hover) var(--motion-ease-out);
 }
-.dockview-theme-sprocket .dv-tab:hover .dv-default-tab:has(.dv-tab-end) .dv-default-tab-content,
+.dockview-theme-sprocket
+  .dv-tab:is(:hover, :focus-visible)
+  .dv-default-tab:has(.dv-tab-end)
+  .dv-default-tab-content,
 .dockview-theme-sprocket .dv-default-tab[data-unsaved]:has(.dv-tab-end) .dv-default-tab-content,
 .dockview-theme-sprocket
   .dv-default-tab:has(.dv-default-tab-action:focus-visible)
@@ -271,7 +274,7 @@
   border-radius: 3px;
   transition: background-color var(--motion-hover) var(--motion-ease);
 }
-.dockview-theme-sprocket .dv-tab:hover .dv-default-tab .dv-default-tab-action,
+.dockview-theme-sprocket .dv-tab:is(:hover, :focus-visible) .dv-default-tab .dv-default-tab-action,
 .dockview-theme-sprocket .dv-default-tab .dv-default-tab-action:focus-visible {
   opacity: 1;
 }
@@ -315,7 +318,10 @@
   opacity: 0.7;
   pointer-events: none;
 }
-.dockview-theme-sprocket .dv-tab:hover .dv-default-tab[data-unsaved] .dv-tab-dot,
+.dockview-theme-sprocket
+  .dv-tab:is(:hover, :focus-visible)
+  .dv-default-tab[data-unsaved]
+  .dv-tab-dot,
 .dockview-theme-sprocket
   .dv-default-tab[data-unsaved]:has(.dv-default-tab-action:focus-visible)
   .dv-tab-dot {
