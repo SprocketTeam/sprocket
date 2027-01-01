@@ -1,9 +1,11 @@
 import { RiDeleteBinLine, RiFileCopyLine } from "@remixicon/react";
 import { wipeLocal } from "@sprocket/devtools/wipe";
 import { Button } from "@sprocket/ui/chrome/button";
+import { CodeBlock, CodeBlockContent } from "@sprocket/ui/chrome/code-block";
 import { Input } from "@sprocket/ui/chrome/input";
 import { useEffect, useState } from "react";
 import { useStudio } from "../../project/store.ts";
+import { HighlightedCode } from "../../ui/HighlightedCode.tsx";
 import { freshStart } from "../clearStorage.ts";
 import { Code, Note, Row, Rows, Section } from "../ui.tsx";
 import { kb } from "../format.ts";
@@ -112,16 +114,25 @@ export function StorageTab() {
 function Value({ raw }: { raw: string | null }) {
   if (raw === null) return <Note>Deleted.</Note>;
   let text = raw;
+  let json = false;
   try {
     text = JSON.stringify(JSON.parse(raw), null, 2);
+    json = true;
   } catch {
     // Not JSON: show it as it is.
   }
   const long = text.length > 20000;
+  const shown = long ? `${text.slice(0, 20000)}\n… ${kb(text.length * 2)} in all` : text;
   return (
-    <pre className="max-h-[60vh] overflow-auto rounded-md border bg-card p-3 font-mono text-[11px] leading-relaxed whitespace-pre-wrap">
-      {long ? `${text.slice(0, 20000)}\n… ${kb(text.length * 2)} in all` : text}
-    </pre>
+    <CodeBlock size="sm">
+      {json ? (
+        <HighlightedCode code={shown} language="json" wrap className="max-h-[60vh]" />
+      ) : (
+        <CodeBlockContent wrap className="max-h-[60vh]">
+          {shown}
+        </CodeBlockContent>
+      )}
+    </CodeBlock>
   );
 }
 

@@ -12,6 +12,7 @@ import {
 import type { PanelNode, ResultItem } from "@sprocket/lang";
 import { Alert, AlertDescription, AlertTitle } from "@sprocket/ui/chrome/alert";
 import { Button } from "@sprocket/ui/chrome/button";
+import { CodeBlock, CodeBlockContent } from "@sprocket/ui/chrome/code-block";
 import { Progress } from "@sprocket/ui/chrome/progress";
 import {
   Select,
@@ -569,9 +570,9 @@ function Output({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-0.5">
       <span className="text-[11px] text-muted-fg">{label}</span>
-      <pre className="overflow-auto rounded-md bg-muted px-2 py-1 font-mono text-xs whitespace-pre-wrap text-fg">
-        {value}
-      </pre>
+      <CodeBlock size="sm">
+        <CodeBlockContent wrap>{value}</CodeBlockContent>
+      </CodeBlock>
     </div>
   );
 }

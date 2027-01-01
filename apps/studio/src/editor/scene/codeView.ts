@@ -1517,27 +1517,48 @@ const diffTheme = (fill: boolean) =>
     ".cm-button:hover": { backgroundColor: "var(--accent)", color: "var(--accent-fg)" },
   });
 
-/** A diff to read: a read-only code view whose added and removed lines have a color. */
-export const createDiffView = (parent: HTMLElement, label: string, fill: boolean) =>
+/** A read-only view of code that isn't a script's tab. */
+const createReadingView = (
+  parent: HTMLElement,
+  label: string,
+  fill: boolean,
+  extensions: Extension,
+) =>
   new EditorView({
     parent,
     state: EditorState.create({
       extensions: [
-        diffFind,
         readOnly,
         caretAndSelection,
         EditorView.contentAttributes.of({ "aria-label": label }),
-        diffRows,
-        diffGutter("old", "999", (line) => String(line.old ?? "")),
-        diffGutter("new", "999", (line) => String(line.new ?? "")),
-        diffGutter("sign", "+", ({ kind }) =>
-          kind === "added" ? "+" : kind === "removed" ? "-" : "",
-        ),
+        extensions,
         theme,
         diffTheme(fill),
       ],
     }),
   });
+
+/** One with its own Find. */
+export const createPlainView = (parent: HTMLElement, label: string, extensions: Extension) =>
+  createReadingView(parent, label, true, [diffFind, extensions]);
+
+const signGutter = diffGutter("sign", "+", ({ kind }) =>
+  kind === "added" ? "+" : kind === "removed" ? "-" : "",
+);
+
+/** A diff to read: a read-only code view whose added and removed lines have a color. */
+export const createDiffView = (parent: HTMLElement, label: string, fill: boolean) =>
+  createReadingView(parent, label, fill, [
+    diffFind,
+    diffRows,
+    diffGutter("old", "999", (line) => String(line.old ?? "")),
+    diffGutter("new", "999", (line) => String(line.new ?? "")),
+    signGutter,
+  ]);
+
+/** The change peek's old lines. It's inside a code view, whose own Find covers it. */
+export const createRemovedView = (parent: HTMLElement, label: string) =>
+  createReadingView(parent, label, false, [diffRows, signGutter]);
 
 export function showDiff(view: EditorView, lines: DiffLine[]) {
   const text = lines.map((line) => line.text.replaceAll("\r", "")).join("\n");

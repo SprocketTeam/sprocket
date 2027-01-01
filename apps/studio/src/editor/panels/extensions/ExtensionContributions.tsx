@@ -6,6 +6,7 @@ import {
   type Permission,
 } from "@sprocket/lang";
 import { Button } from "@sprocket/ui/chrome/button";
+import { CodeBlock } from "@sprocket/ui/chrome/code-block";
 import { Kbd } from "@sprocket/ui/chrome/kbd";
 import { Empty, EmptyDescription } from "@sprocket/ui/chrome/empty";
 import { contributionSummary } from "../../../extensions/contributionSummary.ts";
@@ -23,6 +24,7 @@ import { resolveKeybinding } from "@sprocket/lang";
 import { shortcut } from "../../shell/commands.ts";
 import { openContributedPanel } from "../../shell/dock/dock.ts";
 import { useWorkspaceActions } from "../../shell/workspaceMenu.ts";
+import { HighlightedCode } from "../../../ui/HighlightedCode.tsx";
 
 export function ExtensionContributions({ entry }: { entry: CatalogEntry }) {
   const { extension } = entry;
@@ -325,7 +327,9 @@ function BlockRow({ extension, block }: { extension: Extension; block: BlockDefi
         <span className="text-xs text-muted-fg">{block.kind}</span>
       </div>
       <p className="text-sm text-muted-fg">{block.doc}</p>
-      <pre className="overflow-auto rounded-md bg-muted p-2 font-mono text-xs">{code}</pre>
+      <CodeBlock size="sm">
+        <HighlightedCode code={code} language="typescript" />
+      </CodeBlock>
     </li>
   );
 }

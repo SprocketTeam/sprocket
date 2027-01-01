@@ -5,10 +5,11 @@ import {
   RiCloseLine,
   RiGitCommitLine,
 } from "@remixicon/react";
+import { useLayoutEffect, useRef } from "react";
 import { Button } from "@sprocket/ui/chrome/button";
 import { Hint } from "../../ui/Hint.tsx";
 import { shortcut } from "../shell/commands.ts";
-import type { ChangePeek as Peek } from "./codeView.ts";
+import { createRemovedView, showDiff, type ChangePeek as Peek } from "./codeView.ts";
 
 const KIND = { added: "Added", modified: "Changed", deleted: "Deleted" } as const;
 
@@ -63,17 +64,33 @@ export function ChangePeek({ peek, openChanges }: { peek: Peek; openChanges?: ()
         </Hint>
       </div>
       {change.removed.length > 0 ? (
-        <pre className="max-h-48 overflow-auto py-1 font-mono text-[12px] leading-5">
-          {change.removed.map((line, i) => (
-            <div key={i} className="bg-destructive/10 px-3 text-fg">
-              <span className="mr-2 select-none text-destructive">-</span>
-              {line || " "}
-            </div>
-          ))}
-        </pre>
+        <RemovedLines lines={change.removed} onClose={peek.close} />
       ) : (
         <p className="px-3 py-1.5 text-muted-fg">These lines are new.</p>
       )}
     </div>
+  );
+}
+
+function RemovedLines({ lines, onClose }: { lines: string[]; onClose: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const view = createRemovedView(host.current!, "Removed lines (read-only)");
+    showDiff(
+      view,
+      lines.map((text) => ({ kind: "removed", text })),
+    );
+    return () => view.destroy();
+  }, [lines]);
+  return (
+    <div
+      ref={host}
+      className="[&_.cm-editor]:max-h-48"
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        e.stopPropagation();
+        onClose();
+      }}
+    />
   );
 }

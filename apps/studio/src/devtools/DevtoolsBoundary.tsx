@@ -1,5 +1,6 @@
 import type { TanStackDevtoolsReactPlugin } from "@tanstack/react-devtools";
 import { Button } from "@sprocket/ui/chrome/button";
+import { CodeBlock, CodeBlockContent } from "@sprocket/ui/chrome/code-block";
 import { Component, Fragment, type ReactNode } from "react";
 
 interface Props {
@@ -31,7 +32,9 @@ export class DevtoolsBoundary extends Component<Props, { error: unknown; attempt
     return (
       <div className="flex flex-col items-start gap-2 p-4 font-sans text-xs text-fg">
         <p className="font-medium">{this.props.name || "(unknown)"} DevTools crashed :(</p>
-        <pre className="max-w-full overflow-auto whitespace-pre-wrap text-muted-fg">{message}</pre>
+        <CodeBlock size="sm" variant="destructive">
+          <CodeBlockContent wrap>{message}</CodeBlockContent>
+        </CodeBlock>
         <Button
           size="sm"
           variant="outline"
