@@ -71,8 +71,12 @@ export default defineConfig(({ mode }) => {
     __APP_COMMIT__: JSON.stringify(commit()),
   };
   return {
+    build: {
+      ...(desktop && { outDir: "dist/desktop" }),
+      // Some of these imports only break a cycle, and others split the browser's build but not the Worker's.
+      rolldownOptions: { checks: { ineffectiveDynamicImport: false } },
+    },
     ...(desktop && {
-      build: { outDir: "dist/desktop" },
       // Prerender the shell the way Void's Worker would load it, without Node-only builds.
       ssr: {
         noExternal: true,
@@ -81,13 +85,15 @@ export default defineConfig(({ mode }) => {
     }),
     environments: {
       // The editor loads as a whole behind its loading screen; Blockly alone is over 1 MB.
-      client: { build: { chunkSizeWarningLimit: 3000 } },
+      client: { build: { chunkSizeWarningLimit: 3500 } },
     },
     // The cache can't see the lessons, which are outside this repository, so tests always run.
     run: { tasks: { test: { command: "vp test", cache: false } } },
     test: {
       // Every package is tested at once before a deploy, and slow tests take longer then.
       testTimeout: 30_000,
+      // Tests make things fail on purpose, so only a failed test shows what it printed.
+      silent: "passed-only",
       setupFiles: ["./tests/setup.ts"],
       // The lessons' own tests are in their private repository, because they have the answers.
       include: [

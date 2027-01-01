@@ -2,6 +2,10 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
+/* Tailwind warns about `::highlight()`, which is valid, so search-highlight.css has this rule. */
+@source not inline("[&_::highlight(fd-search)]:text-fd-primary");
+@source not inline("[&_::highlight(fd-search)]:underline");
+
 /* Fumadocs' colors are the design tokens (/development/design-tokens), so the docs match the site. */
 :root,
 .dark {

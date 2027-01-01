@@ -84,8 +84,14 @@ const sprocketUi = [
 
 export default defineConfig({
   server: { port: 3000, strictPort: true },
+  // Tests make things fail on purpose, so only a failed test shows what it printed.
+  test: { silent: "passed-only" },
+  // A cycle inside TanStack Start, which nothing here can break.
+  build: { rolldownOptions: { checks: { ineffectiveChunkOptimization: false } } },
   optimizeDeps: { include: [...sprocketUi, "@tanstack/markdown/react"] },
   environments: {
+    // The part that every page loads is over the usual 500 kB.
+    client: { build: { chunkSizeWarningLimit: 800 } },
     ssr: {
       optimizeDeps: {
         // Found up front, so the first request doesn't hit a reload mid-render.

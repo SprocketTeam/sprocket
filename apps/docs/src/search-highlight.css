@@ -1,0 +1,5 @@
+/* What was typed, in the search's results. */
+::highlight(fd-search) {
+  color: var(--color-fd-primary);
+  text-decoration-line: underline;
+}

@@ -40,6 +40,8 @@ export default defineConfig({
   // mid-request). The ui-sdk ones come through @sprocket/ui.
   optimizeDeps: { include: [...sprocketUi, ...highlight] },
   environments: {
+    // The part that every page loads is over the usual 500 kB.
+    client: { build: { chunkSizeWarningLimit: 800 } },
     ssr: {
       optimizeDeps: {
         include: [
