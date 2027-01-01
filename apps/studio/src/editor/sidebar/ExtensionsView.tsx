@@ -51,6 +51,7 @@ import {
 } from "../../extensions/manage.ts";
 import { PublisherName } from "../../extensions/PublisherName.tsx";
 import { addRequest, importRequest } from "../../extensions/requests.ts";
+import { isFromStore, setInstalled, useInstalled } from "../../extensions/store.ts";
 import { blocksFrom } from "../../extensions/uses.ts";
 import { useStudio } from "../../project/store.ts";
 import { activePanel, openExtension } from "../shell/dock/dock.ts";
@@ -67,11 +68,13 @@ export function ExtensionsView() {
   const all = useCatalog().filter(isListed);
   const added = useStudio((s) => s.project.extensions) ?? [];
   const sources = useStudio((s) => s.project.extensionSources);
+  const isHere = useInstalled();
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const shown = all.filter(({ extension: e }) =>
     [e.name, e.publisher, e.description].some((text) => text.toLowerCase().includes(q)),
   );
+  const store = shown.filter((e) => !added.includes(e.extension.id) && !isHere(e.extension.id));
   const missing = added.filter(
     (id) => !findExtension(id) && !catalogEntry(id) && id.toLowerCase().includes(q),
   );
@@ -129,10 +132,13 @@ export function ExtensionsView() {
             id: "available",
             title: "Installed",
             children: list(
-              shown.filter((e) => !added.includes(e.extension.id)),
+              shown.filter((e) => !added.includes(e.extension.id) && isHere(e.extension.id)),
               q ? "No matches" : "No extensions",
             ),
           },
+          ...(q && store.length
+            ? [{ id: "store", title: "Not installed", children: list(store, "") }]
+            : []),
         ]}
       />
     </SideViewFrame>
@@ -245,7 +251,8 @@ function ExtensionItem({ entry, added }: { entry: CatalogEntry; added: boolean }
   const { extension } = entry;
   const open = activePanel.useValue() === `extension:${extension.id}`;
   const { disabled: off } = useGrants(extension.id);
-  const addable = !added && !off && entry.running && extension.blocks.length > 0;
+  const here = useInstalled()(extension.id) || added;
+  const addable = here && !added && !off && entry.running && extension.blocks.length > 0;
   const status = entry.problem ? "Stopped" : off ? "Off" : undefined;
   const [asking, setAsking] = useState<"remove" | "uninstall">();
   // What was asked stays while the dialog closes.
@@ -283,7 +290,7 @@ function ExtensionItem({ entry, added }: { entry: CatalogEntry; added: boolean }
         >
           <SidebarMenuButton
             isActive={open}
-            className={`h-auto items-start gap-2.5 py-1.5 text-xs ${addable ? "pr-12" : ""} ${status ? "opacity-70" : ""}`}
+            className={`h-auto items-start gap-2.5 py-1.5 text-xs ${here ? (addable ? "pr-12" : "") : "pr-16"} ${status ? "opacity-70" : ""}`}
             onClick={() => openExtension(extension.id, extension.name)}
           >
             <ExtensionIcon extension={extension} />
@@ -307,6 +314,16 @@ function ExtensionItem({ entry, added }: { entry: CatalogEntry; added: boolean }
             </span>
           </SidebarMenuButton>
         </PointerHint>
+        {!here && (
+          <Button
+            size="xs"
+            variant="secondary"
+            className="absolute top-1.5 right-1"
+            onClick={() => setInstalled(extension.id, true)}
+          >
+            Install
+          </Button>
+        )}
         {addable && (
           <Button
             size="xs"
@@ -322,7 +339,12 @@ function ExtensionItem({ entry, added }: { entry: CatalogEntry; added: boolean }
         <ContextMenuItem onClick={() => openExtension(extension.id, extension.name)}>
           Open Details
         </ContextMenuItem>
-        {hasBlocks && !added && (
+        {!here && (
+          <ContextMenuItem onClick={() => setInstalled(extension.id, true)}>
+            Install
+          </ContextMenuItem>
+        )}
+        {here && hasBlocks && !added && (
           <ContextMenuItem
             disabledWhy={
               addable ? undefined : off ? "Turn the extension on first." : "It isn't running."
@@ -369,6 +391,11 @@ function ExtensionItem({ entry, added }: { entry: CatalogEntry; added: boolean }
             onClick={() => (removing ? setAsking("remove") : removeFromProject(extension.id))}
           >
             Remove from Project
+          </ContextMenuItem>
+        )}
+        {here && !added && isFromStore(extension.id) && (
+          <ContextMenuItem onClick={() => setInstalled(extension.id, false)}>
+            Uninstall
           </ContextMenuItem>
         )}
         {!extension.builtIn && (

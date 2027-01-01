@@ -50,6 +50,7 @@ import {
 import { setWatching, useWatching } from "../../../extensions/devLoop.ts";
 import { PublisherName } from "../../../extensions/PublisherName.tsx";
 import { addRequest } from "../../../extensions/requests.ts";
+import { isFromStore, setInstalled, useInstalled } from "../../../extensions/store.ts";
 import { blocksFrom } from "../../../extensions/uses.ts";
 import { OutsideLink } from "../../../links/OutsideLink.tsx";
 import { TeamLinks } from "../../../links/rule.ts";
@@ -189,6 +190,7 @@ function Header({ entry, added, off }: { entry: CatalogEntry; added: boolean; of
   const watching = useWatching(extension.id);
   const uses = useStudio((s) => blocksFrom(s.project, extension.id));
   const others = neededFor(extension.id, useCatalog());
+  const here = useInstalled()(extension.id) || added;
   const update = async () => {
     setUpdating(true);
     try {
@@ -215,7 +217,12 @@ function Header({ entry, added, off }: { entry: CatalogEntry; added: boolean; of
         </div>
         <p className="text-sm">{extension.description}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          {hasBlocks && !added && (
+          {!here && (
+            <Button size="sm" onClick={() => setInstalled(extension.id, true)}>
+              Install
+            </Button>
+          )}
+          {here && hasBlocks && !added && (
             <Button
               size="sm"
               disabledWhy={
@@ -262,6 +269,15 @@ function Header({ entry, added, off }: { entry: CatalogEntry; added: boolean; of
               onClick={() => removeFromProject(extension.id)}
             >
               Remove
+            </Button>
+          )}
+          {here && !added && isFromStore(extension.id) && (
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => setInstalled(extension.id, false)}
+            >
+              Uninstall
             </Button>
           )}
           {!extension.builtIn && (

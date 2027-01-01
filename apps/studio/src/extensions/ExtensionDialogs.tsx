@@ -44,6 +44,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { openExtension } from "../editor/shell/dock/dock.ts";
 import { useSetting } from "../settings.ts";
 import { PermissionList } from "./PermissionList.tsx";
+import { setInstalled } from "./store.ts";
 import { PublisherName } from "./PublisherName.tsx";
 import { ExtensionIcon, TrustBadge } from "../editor/sidebar/ExtensionsView.tsx";
 import { store } from "../project/store.ts";
@@ -439,6 +440,7 @@ async function addToProject({ id, onAdded }: AddRequest) {
   store.addExtension(id);
   // Let the studio take in the extension before anything uses its blocks.
   await new Promise(requestAnimationFrame);
+  setInstalled(id, true);
   addRequest.set(null);
   onAdded?.();
 }

@@ -10,6 +10,7 @@ import { Button } from "@sprocket/ui/chrome/button";
 import { FieldLegend, FieldSet } from "@sprocket/ui/chrome/field";
 import { useAppForm } from "@sprocket/ui/form";
 import { isListed, useCatalog } from "../../extensions/installed.ts";
+import { useInstalled } from "../../extensions/store.ts";
 import { store } from "../../project/store.ts";
 import { savedSidebar } from "../sidebar/sidebar.ts";
 import { followWorkspaceEdit, resetLayout } from "./dock/dock.ts";
@@ -70,8 +71,9 @@ export function WorkspaceForm({
   const current = useCurrentWorkspace();
   const reason = leaveReason(current);
   const isOpen = !!workspace && current.kind === "saved" && current.name === workspace.name;
+  const here = useInstalled();
   const installed = useCatalog()
-    .filter((entry) => entry.running && isListed(entry))
+    .filter((entry) => entry.running && isListed(entry) && here(entry.extension.id))
     .map((entry) => entry.extension);
   const listed = editorExtensions(installed);
   const panels: PanelChoice[] = [
