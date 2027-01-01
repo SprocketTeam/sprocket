@@ -25,6 +25,10 @@ if (typeof HTMLElement !== "undefined") {
   };
   missing(HTMLElement.prototype, { showPopover: () => {}, hidePopover: () => {} });
   missing(Element.prototype, { getAnimations: () => [], scrollIntoView: () => {} });
+  // jsdom draws nothing and styles no pseudo-elements, and prints a line each time it's asked.
+  HTMLCanvasElement.prototype.getContext = () => null;
+  const computed = window.getComputedStyle.bind(window);
+  window.getComputedStyle = (element) => computed(element);
   document.head.append(
     Object.assign(document.createElement("style"), {
       textContent: "[popover] { display: block !important }",

@@ -11,6 +11,7 @@ import { configDefaults, defineConfig, lazyPlugins, type Plugin } from "vite-plu
 import { hasLessons, lessonsDir } from "../../scripts/lessons/find.ts";
 import { plugin as player } from "./player.ts";
 import { updates } from "@sprocket/devtools/vite";
+import { bundleAnalyzerPlugin } from "vite/rolldown/experimental";
 import { ownSafety } from "@sprocket/safety/vite";
 import { fittedCn } from "@sprocket/ui/vite";
 import pkg from "./package.json" with { type: "json" };
@@ -125,6 +126,11 @@ export default defineConfig(({ mode }) => {
             !desktop && workerSkipsAssets,
             desktop && desktopSkipsHeaders,
             noAgentBridge,
+            // `ANALYZE=1 vp build` writes what each chunk holds to bundle.md, for the client only.
+            !!process.env.ANALYZE &&
+              Object.assign(bundleAnalyzerPlugin({ fileName: "bundle.md", format: "md" }), {
+                applyToEnvironment: ({ name }: { name: string }) => name === "client",
+              }),
             tailwindcss(),
             fittedCn("studio"),
             tanstackStart(

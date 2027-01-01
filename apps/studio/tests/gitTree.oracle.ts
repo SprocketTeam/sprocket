@@ -1,7 +1,8 @@
 /*
 This oracle owns the promise that a project saved as repo files reads back as the same project,
 checked on what `filesToProject(projectToFiles(project, assets))` returns. It owns
-`src/project/git/tree.ts#projectToFiles` and `#filesToProject`.
+`src/project/git/tree.ts#projectToFiles` and `#filesToProject`, and `#fileTarget`, which says what
+the diff view opens for each of those files.
 
 ```ts
 filesToProject(projectToFiles(project, assets)) // → { project, assets }: the same, every number included
@@ -53,7 +54,9 @@ import { b, type Program } from "@sprocket/lang";
 import { differs, oracleProperty, pass, type Observation, type Verdict } from "@tanstack/oracles";
 import fc from "fast-check";
 import {
+  fileTarget,
   filesToProject,
+  kindOfPath,
   MANIFEST,
   projectToFiles,
   TreeError,
@@ -538,6 +541,93 @@ oracleProperty({
       law: "saving and reading don't throw",
       history: { constructed: "a folder in a folder, holding a file" },
       driver: (_plan, observe) => observe("error", new Error("filesToProject threw")),
+    },
+  ],
+});
+
+type Target = { kind: string; id: string };
+
+// What a person can open as code or as a style: each script, style, scene, and node, once.
+function targetsOf(project: Project): string[] {
+  const targets: Target[] = [];
+  const add = (kind: string, id: string) => targets.push({ kind, id });
+  const walk = (node: { id: string; children?: { id: string }[] }) => {
+    add("node", node.id);
+    node.children?.forEach(walk);
+  };
+  for (const scene of project.scenes) {
+    add("scene", scene.id);
+    if (scene.root) walk(scene.root);
+  }
+  for (const base of project.bases ?? []) base.scripts?.forEach((s) => add("script", s.id));
+  project.files?.forEach((f) => add("script", f.id));
+  project.styles?.forEach((s) => add("style", s.id));
+  return targets.map((t) => `${t.kind} ${t.id}`).sort();
+}
+
+const TARGET_LAW = "a changed file opens what it holds";
+
+oracleProperty({
+  id: TARGET_LAW,
+  owns: ["src/project/git/tree.ts#fileTarget"],
+  law: {
+    statement:
+      "For every project the editor can hold, fileTarget over the files that projectToFiles writes names each scene, node, script, and style exactly once, by its id, as text or as bytes. It names nothing for any other file, for a file with no content, or for one that isn't JSON.",
+    authority:
+      "fileTarget's comment in src/project/git/tree.ts: what a changed file is in the project, for showing its diff in words or as code. ADR 0018: each of these has one file.",
+    limits: "As for the first law.",
+  },
+  histories,
+  resolve,
+  reached,
+  model: (plan) => ({ targets: targetsOf(plan.project) }),
+  driver: (plan, observe) => {
+    try {
+      const written = projectToFiles(plan.project, plan.assets);
+      const files = plan.asBytes ? asBytes(written) : written;
+      const named: string[] = [];
+      const wrong: string[] = [];
+      for (const [path, content] of Object.entries(files)) {
+        const target = fileTarget(path, content);
+        if (target) named.push(`${target.kind} ${target.id}`);
+        if (fileTarget(path, undefined) || fileTarget(path, "{")) wrong.push(path);
+      }
+      observe("targets", named.sort());
+      observe("targets without content", wrong);
+      observe(
+        "unknown kinds",
+        Object.keys(files).filter((path) => !kindOfPath(path)),
+      );
+    } catch (error) {
+      observe("error", error instanceof Error ? error : new Error(String(error)));
+    }
+  },
+  check: (_plan, trace, expected) =>
+    errorCheck(trace, TARGET_LAW) ??
+    differs("targets", TARGET_LAW, seen(trace, "targets"), expected.targets) ??
+    differs("targets without content", TARGET_LAW, seen(trace, "targets without content"), []) ??
+    differs("unknown kinds", TARGET_LAW, seen(trace, "unknown kinds"), []) ??
+    pass,
+  calibrations: [
+    {
+      name: "a base's script isn't named",
+      law: TARGET_LAW,
+      history: { constructed: "a base with scripts named alike" },
+      corrupt: (trace) =>
+        trace.map((o) =>
+          o.checkpoint === "targets"
+            ? { ...o, value: (o.value as string[]).filter((t) => t !== "script edit9s0") }
+            : o,
+        ),
+    },
+    {
+      name: "a broken file names something",
+      law: TARGET_LAW,
+      history: { constructed: "scenes Main and main" },
+      corrupt: (trace) =>
+        trace.map((o) =>
+          o.checkpoint === "targets without content" ? { ...o, value: ["sprocket.json"] } : o,
+        ),
     },
   ],
 });
