@@ -1,0 +1,57 @@
+---
+title: Saved data
+description: Keep values between runs with saved variables and storage, kept like a website's localStorage.
+---
+
+An app forgets everything when it stops, unless you save it. Sprocket has two ways, both kept in the project's own localStorage, as if each project were its own website.
+
+## Saved variables
+
+Right-click a script variable › **Save Between Runs**. It starts at its saved value the next time the project runs, and saves each time it changes. The block shows a saved icon.
+
+Use it for one value: a personal best, a name, a setting.
+
+In TypeScript, a saved variable prints as the real Web Storage calls:
+
+```ts
+let best = 0;
+const savedBest = JSON.parse(localStorage.getItem("$saved:Game.best") ?? "null");
+if (typeof savedBest === "number") best = savedBest;
+
+// After a change:
+localStorage.setItem("$saved:Game.best", JSON.stringify(best));
+```
+
+## Storage
+
+For many values under keys, like a list of goals per person, use **storage**. In the Outline, the **Storage** group's **Create storage…** makes one, of one type (text, a number, a record, a list of records). Each value in it is kept under a text key.
+
+| Block                              | TypeScript                                  |
+| ---------------------------------- | ------------------------------------------- |
+| save (value) as (key) in (goals)   | `localStorage.setItem(goals + key, JSON.stringify(value))` |
+| get (key) from (goals) or (default)| `JSON.parse(localStorage.getItem(goals + key) ?? "null") ?? fallback` |
+| delete (key) from (goals)          | `localStorage.removeItem(goals + key)`      |
+| (goals) has (key)?                 | `localStorage.getItem(goals + key) !== null` |
+| keys of (goals)                    | The keys that start with `goals:`           |
+
+A store prints as the text its keys start with: `const goals: Storage<Goal> = "goals:";`. The type in `<…>` is what it holds.
+
+`get` needs a default, the value to use when nothing is saved under the key yet, so a first run works.
+
+## Seeing what's saved
+
+The Debugger's **Saved Data** section lists every store and the saved variables. Edit a value to try how the app handles it, or delete one to start fresh.
+
+## Sharing data between pages
+
+Each page's scripts see only their own variables. Keep shared data in an [autoload](/scenes/scripts#autoloads) and make its variables public: every page reads `Store.tasks`, and changes to it, like adding to the list, are saved as the autoload's own.
+
+## Cloud variables
+
+With the built-in Sprocket Cloud extension on and an account, a variable can be a **Cloud variable**: pick it in the Make a Variable dialog. It's kept with your account, so it follows you to other devices. Before Run, Sprocket brings down the account's values; changes go up shortly after, and wait while you're offline. Signed out or offline, the app starts with what's on the device. An exported page keeps Cloud variables on the device, unless people can sign in to it. See [Sign in with Sprocket](/apps/sign-in-with-sprocket).
+
+The Tasks app keeps your tasks and name as Cloud variables and your preferences as saved variables.
+
+<Planned title="Data on a server">
+  In 1.x, storage moves to a real server: the blocks stay the same, and the TypeScript becomes the server's API. See [Servers and accounts](/apps/servers).
+</Planned>

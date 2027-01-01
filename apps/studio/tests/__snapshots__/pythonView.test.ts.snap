@@ -1,0 +1,95 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Python view of the templates > counter 1`] = `
+"# Home.py
+from sprocket import on
+from scene import AddButton, Count
+
+
+count: float = 0
+
+
+@on(AddButton.pressed)
+def onAddButtonPressed():
+    global count
+    count = count + 1
+    Count.text = str(count)
+"
+`;
+
+exports[`Python view of the templates > crew 1`] = `
+"# Crew.py
+from dataclasses import dataclass
+from sprocket import on, onStart
+from scene import GoalForm, GoalInput, GoalList
+
+
+@dataclass
+class Goal:
+    name: str
+    streak: float
+    doneToday: bool
+
+
+goals: list[Goal] = []
+
+
+def completeGoal(goal: Goal) -> None:
+    if not goal.doneToday:
+        goal.doneToday = True
+        goal.streak = goal.streak + 1
+
+
+def describe(goal: Goal) -> str:
+    return goal.name + (": " + str(goal.streak))
+
+
+def showGoals() -> None:
+    GoalList.items = []
+    for goal in goals:
+        GoalList.items.append(describe(goal))
+
+
+@onStart
+def start():
+    goals.append(Goal(name="Run", streak=2, doneToday=False))
+    for goal in goals:
+        completeGoal(goal)
+        print(describe(goal))
+    showGoals()
+
+
+@on(GoalForm.submitted)
+def onGoalFormSubmitted():
+    goals.append(Goal(name=GoalInput.value, streak=0, doneToday=False))
+    showGoals()
+
+
+@on(GoalList.itemPressed)
+def onGoalListItemPressed(index: float):
+    completeGoal(goals[index])
+    showGoals()
+"
+`;
+
+exports[`Python view of the templates > game 1`] = `
+"# Ball.py
+from sprocket import Sprite, on
+from scene import Score
+
+
+class Ball(Sprite):
+    def __init__(self):
+        super().__init__()
+        self.hits: float = 0
+
+    def start(self):
+        self.physics.velocity.x = 240
+        self.physics.velocity.y = 180
+
+    @on(Ball.pressed)
+    def onBallPressed(self):
+        self.hits = self.hits + 1
+        Score.text = "Hits: " + str(self.hits)
+"
+`;

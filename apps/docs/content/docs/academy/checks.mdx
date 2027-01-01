@@ -1,0 +1,34 @@
+---
+title: Checks
+description: How Academy tests your project by using it, and what a failed check tells you.
+---
+
+A check is a test that uses your app the way a person would. It starts your app fresh, presses buttons, types into fields, presses keys, and then reads what the app shows. It tests what your app does, not which blocks you used, so any program that does the right thing passes. The exception is a lesson that teaches one idea, like a loop: its check may make sure you used one, in any form, and says so in the steps.
+
+Checks run on the same engine as the **Game** view, on your real project.
+
+## What a check shows
+
+Each row in the **Checks** panel has:
+
+- **A name** that says the behavior it tests, like "Three presses show 3".
+- **Its steps**: what the check does to your app, in order (press this, type that, expect this). You can read them before you check.
+- **A result**: not run yet, passed, or failed.
+
+One check in a lesson often keeps its steps hidden. It tests that your app works for other inputs too, so a fixed answer that fits the visible checks doesn't pass.
+
+## When a check fails
+
+A failed check says what went wrong, not how to fix it: what it expected and what your app showed instead. If your app stopped with an error during the check, the error shows first.
+
+Some checks have a hint. Choose **Show Hint** on a failed check to see where to look.
+
+## Where checks run
+
+Academy's checks run on Sprocket's server, not in your browser. The server keeps each lesson's checks and answers and decides when a lesson is done, so what you see in the studio is what the server sends: the check names, their visible steps, hints, and results.
+
+If the server can't be reached, **Check my work** says so instead of running. Checking too many times in a short time also asks you to wait.
+
+## Make your own
+
+Extensions use the same testing API to check apps, for example in a custom course. See [Testing](/extensions/testing).

@@ -1,0 +1,100 @@
+---
+title: Prefabs and components
+description: Make a scene once and place it in other scenes; keep copies across projects in the Backpack.
+---
+
+A **prefab** is a scene made to be placed in other scenes: a player, a coin, a HUD, a task card. Every placed copy follows it, so you change it in one place. Apps call prefabs **components**, as React does; games call them prefabs.
+
+## What makes a scene a prefab
+
+A prefab is an ordinary scene kept in the project's top-level `Prefabs` folder (`Components` in an app), or a folder inside it. The folder is the only thing that makes it one: move a scene in and it's a prefab, move it out and it's a scene again. Placed copies point at the scene itself, so moving it never breaks them.
+
+Prefabs aren't listed with the scenes that run (the scene tabs, `change scene to`) and can't be the main scene. The Prefabs folder is made the first time you need it.
+
+## Making one
+
+- Right-click a scene › **Make Component** (**Make Prefab** in a game) moves it into the folder. **Move Out of Components** moves it back.
+- Right-click a node in the Scene tree › **Save as Component** moves the node into a new component and places the component where the node was, like Godot's Save Branch as Scene.
+- Drag a node from the Scene tree onto the Components folder in Files.
+
+Prefabs and components have a box icon in Files and Assets.
+
+## Placing one
+
+- Drag a scene from Files or Assets onto the Scene tree.
+- Right-click a scene › **Place in** the scene you're editing.
+
+A placed copy shows its scene's root and children and runs its scene's scripts. A scene can't be placed inside itself, even through another scene.
+
+### Changing a placed copy
+
+- Its properties are the prefab root's, except the ones you set on the copy. Position is always its own. A changed property can be reset to follow the prefab again.
+- Public script variables set on a copy are its own, like Godot's exported variables.
+- Its insides can't be selected or changed: pressing them picks the copy. Right-click it › **Open Coin** (its prefab's name) to edit the prefab.
+
+A placed copy can't hold children of its own, change its class, or take modifiers its prefab doesn't have. If the prefab is deleted, its copies become plain nodes.
+
+### Scripts inside a placed copy
+
+A script inside a copy looks up names in that copy first. It can call the prefab's root by the name the root has in the prefab. It can't see the nodes of the scene it's placed in: talk to them through an [autoload](/scenes/scripts#autoloads) or signals.
+
+A node inside a copy signals only that copy's scripts. The copy's root also signals the scene it's placed in, under its name there: a Coin placed as `Coin3` sends "when Coin3 touched".
+
+## Prefab mode
+
+Opening a prefab (double-click it, or open a placed copy) replaces the scene tabs with a breadcrumb and **Back**, like Unity's Prefab Mode.
+
+## Spawning copies while running
+
+"spawn prefab (Coin ▾) at x: () y: ()" places a copy of a prefab at a point while the game runs, and its scripts start. `spawn` lists prefabs first, then other scenes. "() is prefab of (Coin ▾)" says whether a node is a placed copy of a prefab, like `other` in "when touched".
+
+```ts
+spawn(Coin, 120, 80);
+spawn(Coin, 120, 80, { worth: 5 });
+```
+
+The last part gives the copy its starting values, for the public variables of the script on the prefab's root. In Blocks, right-click the block and pick **Add Value**, or pick the block with that value under **Change To**. A starting value can be anything a public variable holds except an object: a number, a text, a yes or no, a color, a list, or a record. The copy gets its own list or record, so changing it doesn't change the one it came from. A record's type has to be one both scripts know, so declare it in an autoload.
+
+### Spawning a list of things
+
+"spawn prefab (Answer ▾) in (Answers ▾)" puts the copy inside a layout or a Group2D instead of at a point. Use it to show data: make one component, then spawn a copy for each item, instead of placing several nodes and changing their text.
+
+```ts
+Answers.clear();
+for (const answer of question.answers) {
+  spawn(Answer, Answers, { answer: answer, right: answer === question.right });
+}
+```
+
+`clear()` removes the copies that `spawn` put inside, and keeps what you placed in the editor.
+
+A copy with starting values or a node to go in runs its start scripts right away, before the next line, so it never shows how the prefab looks without them. A plain `spawn(Coin, 120, 80)` starts on the next frame.
+
+To run code when a spawned copy is pressed or touched, [listen to any copy of the prefab](/games/clones#listening-to-copies).
+
+## The question dialog
+
+`ask` and `confirm` show a prefab that comes with Sprocket. To change how it looks, double-click **Question** in the Scene tree while a question waits, or run **Edit Question Dialog** from the command palette. It's also in Files while **Hidden Files** is on.
+
+The first change puts a copy in your project, and every question uses it from then on, also in exported and shared projects. `ask` shows Message, Answer, Cancel, and OK. `confirm` shows Message, No, and Yes. If one of those is deleted or turned off, the built-in dialog shows instead, and Problems says which one. Scripts on the copy don't run in the dialog.
+
+To go back, right-click it › **Restore Built-in**.
+
+## The Backpack
+
+The Backpack keeps copies of nodes, scenes, and blocks in this browser, for every project. It has a briefcase icon.
+
+- Right-click a node or a scene › **Save to Backpack**.
+- In Assets, the Backpack lists what's in it. Right-click an item to put a copy into the project: **Add to Page** (**Add to Scene** in a game) puts it in the scene you're editing, and **Add to Components** (**Add to Prefabs**) makes it a component.
+
+Nothing in the Backpack is linked: a copy kept there doesn't follow the original, and adding it copies its scripts and images into the project as new files.
+
+Prefabs are for things reused inside one project, and they're linked. The Backpack is for things reused across projects, and it copies.
+
+<Callout type="warn">A node added from the Backpack loses styles the project doesn't have.</Callout>
+
+<Planned title="Editable children and pages inside pages">
+  Changing the insides of one placed copy without changing its prefab, like Godot's editable
+  children, and placing a page inside another page. Backpack items will also carry their styles, as
+  they carry their scripts.
+</Planned>

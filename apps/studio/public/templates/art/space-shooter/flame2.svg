@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="31" viewBox="0 0 14 31">
+<defs>
+<linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0 0.02105712890625 0.02264404296875 0 835 1133.5)" id="g1"><stop offset="0" stop-color="#99FFFF" stop-opacity="0"/><stop offset="1" stop-color="#6AB7EA"/></linearGradient>
+<linearGradient gradientUnits="userSpaceOnUse" x1="-819.2" x2="819.2" spreadMethod="pad" gradientTransform="matrix(0 -0.0157318115234375 -0.006988525390625 0 835 1130.2)" id="g2"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.30196078431372547"/></linearGradient>
+</defs>
+<g transform="matrix(1 0 0 1 -828 -1116.838)">
+<path fill="url(#g1)" d="M839.65 1117 Q841.65 1119 841.65 1121.9 L841.3 1124.9 836.3 1146.45 Q835 1149 833.7 1146.45 L828.7 1124.9 Q828.35 1123.4 828.35 1121.9 828.35 1119 830.35 1117 832.3 1115.05 835 1114.95 837.7 1115.05 839.65 1117"/>
+<path fill="url(#g2)" d="M835 1117.65 Q835.95 1117.65 836.6 1119.2 837.25 1120.65 837.25 1122.75 L837.25 1123.1 Q837.2 1131 836.6 1136.75 835.95 1143.1 835 1143.1 834.05 1143.1 833.4 1136.75 832.8 1131 832.75 1123.1 L832.75 1122.75 Q832.75 1120.65 833.4 1119.2 834.05 1117.65 835 1117.65"/>
+</g>
+</svg>

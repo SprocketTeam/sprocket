@@ -1,0 +1,5 @@
+/templates/*
+  Access-Control-Allow-Origin: *
+
+/examples/*
+  Access-Control-Allow-Origin: *

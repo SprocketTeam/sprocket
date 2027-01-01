@@ -1,0 +1,7 @@
+{
+  "title": "Working on Sprocket",
+  "root": true,
+  "description": "How the studio is built, and how to change it",
+  "icon": "development",
+  "pages": ["../development"]
+}

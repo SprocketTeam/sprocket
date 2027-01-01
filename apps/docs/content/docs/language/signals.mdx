@@ -1,0 +1,78 @@
+---
+title: Signals
+description: Nodes send signals, like a button's pressed, and scripts run when they do.
+---
+
+A signal is something a node sends when it happens: a Button sends `pressed`, a TextInput sends `submitted` with the text, a Timer sends `timeout`. A script runs blocks each time a signal is sent with a **when** (node) (signal) hat. Signals are connected to a specific node, so it's always clear who sent what.
+
+## Listening for a signal
+
+Pick the node and the signal from the hat's dropdowns: **when** `Start` **pressed**. Its blocks run every time `Start` sends `pressed`.
+
+```ts tab="App script"
+Start.pressed.listen(() => {
+  Status.text = "Started";
+});
+```
+
+```ts tab="Game script"
+export default class Menu extends Node {
+  @on(Start.pressed)
+  private onStartPressed() {
+    Status.text = "Started";
+  }
+}
+```
+
+Using a signal the node doesn't send is a problem that lists the ones it does, like ``A Button doesn't send `changed`. It sends `pressed`.``
+
+## Signals with values
+
+Some signals carry values, handed to the hat as variables you can drag out and use. In TypeScript they're the handler's inputs:
+
+```ts
+NameInput.submitted.listen((text: string) => {
+  Greeting.text = "Hi, " + text;
+});
+
+Volume.changed.listen((value: number) => {
+  Level.text = String(value) + "%";
+});
+```
+
+## Signals from copies of a prefab
+
+To listen to every copy of a prefab, including those made by `spawn`, use the prefab's name and take the copy as the first input:
+
+```ts
+Answer.pressed.listen((answer: Answer) => {
+  Status.text = answer.word;
+});
+```
+
+See [Listening to copies](/games/clones#listening-to-copies).
+
+## Some signals
+
+| Node                             | Signal      | Values         | Sent when                         |
+| -------------------------------- | ----------- | -------------- | --------------------------------- |
+| Button, Label, Image, Sprite…    | `pressed`   |                | It's pressed                      |
+| Control                          | `focused`, `unfocused` |     | It gets or loses keyboard focus   |
+| Control                          | `hovered`, `unhovered` |     | The mouse moves onto or off it    |
+| TextField                        | `changed`   | `text`         | On every edit                     |
+| TextInput                        | `submitted` | `text`         | Enter is pressed                  |
+| Dropdown, Combobox               | `changed`   | `text`         | Another option is picked          |
+| Combobox                         | `searched`  | `text`         | On every edit, with what's typed  |
+| Option                           | `pressed`   |                | It's picked in a list             |
+| Range                            | `changed`   | `value`        | The number changes                |
+| Timer                            | `timeout`   |                | The countdown finishes            |
+
+Node types inherit their parents' signals, so every control sends `focused` and `hovered`.
+
+<Planned title="Your own signals and broadcast">
+
+**Your own signals.** Declare a signal on a script, with typed values it carries, send it from blocks, and connect to it from other scripts like a node's built-in signals. Signals are the main way parts of a project talk to each other.
+
+**broadcast.** A beginner's global message bus, as in Scratch: **broadcast** (message) and **when I receive** (message). Any script can send any message, so it gets hard to follow as a project grows; the course has learners feel that, then refactor it to signals connected to specific nodes.
+
+</Planned>

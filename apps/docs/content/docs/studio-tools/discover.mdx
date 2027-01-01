@@ -1,0 +1,27 @@
+---
+title: Discover and block docs
+description: A library drawer with docs and examples for every block, and docs on hover.
+status: planned
+---
+
+Inserting a block and finding out what blocks exist are two jobs. The completion popup does the first (**Add Block** and **Insert Block**); **Discover** will do the second.
+
+## The Discover drawer
+
+An on-demand drawer, not a permanent palette: open it when you want to browse, close it when you're building.
+
+- Every block, grouped the way the insert popup groups them, with a short doc and the TypeScript it prints.
+- An example for each block: a small script you can run or drag into your project.
+- Search by name, by what it does, or by type ("returns `number`").
+- The same docs for blocks that extensions add.
+
+## Docs on hover in blocks
+
+The TypeScript view already shows a symbol's type and doc on hover, and signature help while you type a call's arguments. Blocks will get the same:
+
+- Hover a block, or an entry in the insert popup, to see its doc and type.
+- While filling a block's inputs, see what each one expects.
+
+## Offline
+
+The docs and the block reference will work without internet, along with lessons you've already visited.

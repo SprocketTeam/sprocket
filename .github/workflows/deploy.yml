@@ -1,0 +1,23 @@
+# Asks the private repository to deploy what is on `main`. The deploy runs there, because it needs the
+# lessons and its log could show their answers. The result shows on the commit here.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency: deploy
+
+jobs:
+  ask:
+    # Off until the team turns it on, and never in a fork.
+    if: github.repository == 'SprocketTeam/sprocket' && vars.DEPLOY_ON == 'true'
+    runs-on: ubuntu-latest
+    # Someone on the team approves it first.
+    environment: production
+    steps:
+      - run: gh workflow run deploy.yml -R SprocketTeam/proprietary -f commit="$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}

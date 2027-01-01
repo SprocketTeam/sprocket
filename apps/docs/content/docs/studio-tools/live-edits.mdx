@@ -1,0 +1,28 @@
+---
+title: Live edits
+description: What happens when you change a script while the project runs.
+---
+
+While a project plays, an edit to a script takes effect on the next frame. You don't need to stop and run again to see a change, even inside a `forever` loop.
+
+## Which scripts start again
+
+| Script                                                        | After you edit its file                                                            |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Mid-way (looping, waiting)                                    | Stops and starts again from its top with the new code, with the same event inputs. |
+| `when Run clicked` (or `when I start as a clone`) you changed | Runs again, even if it had finished.                                               |
+| `when Run clicked` you didn't change                          | Doesn't run again.                                                                 |
+| Finished event script (`when … pressed`, a key)               | Waits for its event, then uses the new code.                                       |
+
+A file that couldn't run before because it had problems runs all its start scripts once you fix them.
+
+## Variables keep their values
+
+The running project's memory carries over: a variable keeps its value if it has the same name and the same kind of value, and record and class shapes haven't changed. Changing a variable's starting value doesn't reset it; **Stop** and **Run** do.
+
+## Things to know
+
+- A script that starts again loses where it was: a `wait` starts over and a `repeat` counts from the start.
+- Editing a start script that makes things (clones, list items) makes them again. Stop and Run for a clean start.
+- While the [Debugger](/studio-tools/debugger) has the project paused, new code waits until the script carries on.
+- Design edits (the Inspector, undo, restoring from the Timeline) show at once.

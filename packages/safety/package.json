@@ -1,0 +1,21 @@
+{
+  "name": "@sprocket/safety",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Checks for what people write in public, and a cleaner for SVG files.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./text": "./src/text.ts",
+    "./svg": "./src/svg.ts",
+    "./vite": "./vite.ts"
+  },
+  "scripts": {
+    "check": "vp check",
+    "test": "vp test"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

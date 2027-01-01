@@ -1,0 +1,107 @@
+---
+title: Clones and spawning
+description: Make copies of a node while the game runs, or place a prefab anywhere in the scene.
+---
+
+There are two ways to make more of something while the game runs: clone a node that's already in the scene, or spawn a prefab.
+
+## Clones
+
+`create clone of myself` makes a copy of the node the script is on, with everything inside it. The copy has its own variables and runs its `when I start as a clone` scripts as soon as it's made. `delete this clone` removes it and stops its scripts; on the original it does nothing. Pick another node in the dropdown to clone that one instead: `create clone of (Star ▾)`, `Star.clone()`.
+
+In TypeScript, the clone hat is the `startAsClone` method:
+
+```ts
+import { Sprite, randomInt, wait } from "@sprocket/runtime";
+
+export default class Confetti extends Sprite {
+  private speed: number = 80;
+
+  private async start() {
+    for (let i = 0; i < 14; i++) {
+      this.clone();
+      await wait(0.2);
+    }
+  }
+
+  private startAsClone() {
+    this.position.x = randomInt(16, 464);
+    this.speed = randomInt(60, 140);
+    this.visible = true;
+  }
+}
+```
+
+`delete this clone` is `this.remove();`.
+
+A clone shows just above the node it came from. A node's signals in a clone go to that clone's scripts and to scripts outside it, like the scene's, but not to the original's. The scene's root can't be cloned.
+
+<Callout>
+There can be 300 clones at once, so a clone that clones itself can't freeze the game. Turn off **Settings › Stop Runaway Scripts** to lift the limit.
+</Callout>
+
+## Spawning prefabs
+
+A prefab is a scene made to be placed in other scenes, kept in the **Prefabs** folder: a star, a slime, a bullet. To make one, right-click a node in the Scene tree and pick **Save as Prefab**, or right-click a scene and pick **Make Prefab**.
+
+`spawn prefab (Star ▾) at x: (100) y: (200)` places a fresh copy of a prefab in the scene while the game runs. Its scripts run, and it has its own variables.
+
+```ts
+spawn(Star, 100, 200);
+```
+
+To give the copy its own starting values, right-click the block and pick **Add Value**. They set the public variables of the script on the prefab's root:
+
+```ts
+spawn(Star, 100, 200, { worth: 5 });
+```
+
+`spawn prefab (Star ▾) in (Sky ▾)`, `spawn(Star, Sky)`, puts the copy inside a Group2D, and `Sky.clear()` removes every copy spawned there. See [Prefabs and components](/scenes/prefabs#spawning-copies-while-running).
+
+While the game runs, the [scene tree](/studio/scene-tree#while-running) lists spawned copies under the node they're in. Select one there, or <Kbd keys="Alt" />-click it in the Game view, to see its values in the Inspector.
+
+`delete this clone` also removes a spawned copy, from a script on its root. There can be 300 spawned copies at once, so remove the ones that leave the screen.
+
+`(other) is prefab of (Star ▾)`, `isPrefabOf(other, Star)`, tells whether a node is a placed copy of a prefab. Use it in `touched` instead of comparing names.
+
+## Listening to copies
+
+A spawned copy has no name of its own in the scene, so you listen to the prefab instead. `when any (Answer ▾) (pressed ▾) with (answer)` runs when any copy of `Answer` sends `pressed`, and `answer` is the copy that sent it.
+
+In TypeScript, use the prefab's name in place of a node's, and take the copy as the first input. Its type is the prefab's name:
+
+```ts tab="Game script"
+export default class Quiz extends Panel {
+  @on(Answer.pressed)
+  private onAnswerPressed(answer: Answer) {
+    if (answer.right) {
+      Score.text = "Correct: " + answer.word;
+    }
+    Answers.clear();
+  }
+}
+```
+
+```ts tab="App script"
+Answer.pressed.listen((answer: Answer) => {
+  if (answer.right) {
+    Score.text = "Correct: " + answer.word;
+  }
+  Answers.clear();
+});
+```
+
+Here `word` and `right` are public variables of the script on the prefab's root, set by `spawn(Answer, Answers, { word: "Paris", right: true });`. You can read and set the copy's public variables and its properties, like `answer.visible = false;`. If a variable has the same name as a property, like `right`, `answer.right` is the variable.
+
+- A signal's own values come after the copy: `@on(Field.changed) private onFieldChanged(field: Field, text: string)`.
+- A prefab named `Answer Box` is `AnswerBox` in TypeScript.
+- The hat hears spawned copies and copies you placed in the editor. A script hears the copies in its own scene, and those it spawned.
+- `===` tells whether two inputs are the same copy. Once a copy is removed, reading it is an error, so read what you need first.
+- Without the copy input, `@on(Answer.pressed) private onAnswerPressed()` listens to the one node named `Answer`.
+
+A copy hears its own signals too, in a script on the prefab's root.
+
+## Which to use
+
+- **Clones** for many short-lived copies of one thing that's already in the scene: confetti, bullets from the player, snowflakes.
+- **Prefabs** for things you also lay out by hand in the editor, like coins and enemies in every level, and spawn while playing.

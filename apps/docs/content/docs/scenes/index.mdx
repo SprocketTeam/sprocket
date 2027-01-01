@@ -1,0 +1,96 @@
+---
+title: Scenes and the node tree
+description: A project is scenes, each a tree of typed nodes, and the root decides what a scene is.
+---
+
+A Sprocket project is made of **scenes**. A scene is a tree of **nodes**: a page of an app, a level of a game, a title screen, a score display placed in every level. Sprocket follows Godot here: there's no stage and sprite list, only nodes inside nodes.
+
+A node has a class (`Button`, `Sprite`, `Timer`…), a name, properties, and the nodes inside it. Scripts attach to nodes and make them do things. See [Node classes](/scenes/nodes) for every class.
+
+## The root decides what a scene is
+
+A scene has one root node, and the root's class makes it what it is:
+
+| Root                             | The scene is          | It shows                                                  |
+| -------------------------------- | --------------------- | --------------------------------------------------------- |
+| A control, usually a `Container` | A page (a "UI scene") | A responsive page of controls, rendered as real HTML      |
+| A 2D node, usually a `Group2D`   | A 2D scene            | Sprites on the game screen, at the project's screen size  |
+| A plain `Node`                   | A 2D scene with a HUD | Its 2D nodes on the game screen, with its controls on top |
+
+Changing a scene's root can change what it is, and its background default follows: white for a page, dark for a 2D scene.
+
+A project can mix both. An app can have a small game page, and a game can have an About page with a Play button.
+
+## Where nodes show
+
+2D nodes and controls nest inside each other freely. Where a node shows follows its parent:
+
+- A 2D node inside a control shows at its `x` and `y` from the control's top left, in CSS pixels.
+- A control inside a 2D node shows with its top left on the 2D node's spot, and turns and scales with it. A name tag that follows a player is a Label inside the player's Sprite.
+- A control right on the game screen (a child of a plain `Node` root) covers the screen, so it's laid out like a page over the game.
+
+## Names and what scripts see
+
+- Node names are unique within a scene. Two scenes can each have a node called `Title`.
+- A script uses nodes in its own scene by name: `Title.text = "Hi"`. It sees [the ones near it](/scenes/scripts#which-nodes-a-script-can-use) and the public ones.
+- To share values between scenes, use an [autoload](/scenes/scripts#autoloads) or [signals](/scenes/scripts).
+
+## Making scenes
+
+- **Scene › New Page** (**New Scene** in a game), or **New** (+) › **New Page** in Files or Assets.
+- A new scene is empty. The Scene tree shows **Add Root Node**, which opens Create Root Node with every class.
+- New projects keep scenes in a `Scenes` folder (`Pages` in an app). Folders are yours to change: move a scene anywhere.
+
+Right-click a scene in Files, Assets, or the scene tabs for **Open**, **Page Settings** (**Scene Settings**), **Set as Main Page**, **Rename**, **Duplicate**, **Move Up**, and **Move Down**, **Make Component** (**Make Prefab** in a game), **Save to Backpack**, and **Delete Page…**. The **Scene** menu has the same for the scene you're editing, plus **Project Settings**, and **Reveal in Assets**.
+
+Delete shows **Undo** for a few seconds. To be asked first, turn on **Settings › Editor › Confirm Before Deleting**. A project can have no scenes: the view then says "No page" (or "No scene").
+
+## Picking which scene to edit
+
+When a project has more than one scene, the view's toolbar lists them as tabs. Click one to edit it; a dot marks the one that's playing. A scene with subscenes has a dropdown of them. **Go › Go to Scene** (**Go to Page**) does the same from the menu.
+
+## One scene at a time
+
+While the project runs, one scene shows. Run starts the **main** scene (or the [main file](/scenes/scripts#script-files)). The first scene is main until you pick another with **Set as Main Page**.
+
+Going to another scene is a statement:
+
+<Tabs items={["Blocks", "TypeScript"]}>
+  <Tab value="Blocks">
+    - In an app: "change page to (About ▾)".
+    - In a game: "change scene to (Level1 ▾)", or "open page (About ▾)" when the target is a page.
+    - "change scene to () with (fade ▾) transition" picks a transition for one change.
+  </Tab>
+  <Tab value="TypeScript">
+    ```ts
+    import { loadScene, openPage } from "@sprocket/runtime";
+
+    openPage("About");
+    loadScene("Level1");
+    loadScene("Game", { transition: "fade" });
+    ```
+
+  </Tab>
+</Tabs>
+
+The change happens once the current step finishes, like Godot's `change_scene`. The new scene is built fresh from its design and its "when Run clicked" scripts run. Only the showing scene exists while playing: leaving a scene ends its scripts.
+
+The scene's name can be worked out by a script: drop a text reporter into the menu's place, as in "change scene to (next of Game)", or `loadScene(Game.next)` in TypeScript. A name with no scene says so in Output. The `scene name` reporter (`sceneName()`) gives the showing scene's name.
+
+If a page's start script changes to another page straight away, Sprocket follows the chain (up to 8 changes) in the same step, so no frame of the pages in between shows.
+
+## In this section
+
+<Cards>
+  <Card title="Project types" href="/scenes/project-types" />
+  <Card title="Node classes" href="/scenes/nodes" />
+  <Card title="Controls" href="/scenes/controls" />
+  <Card title="2D nodes" href="/scenes/2d-nodes" />
+  <Card title="Modifiers and grouped properties" href="/scenes/modifiers" />
+  <Card title="Scripts" href="/scenes/scripts" />
+  <Card title="Prefabs and components" href="/scenes/prefabs" />
+  <Card title="Subscenes and subpages" href="/scenes/subscenes" />
+  <Card title="Transitions" href="/scenes/transitions" />
+  <Card title="Settings" href="/scenes/settings" />
+  <Card title="The .sprocket file" href="/scenes/file-format" />
+</Cards>

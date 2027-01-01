@@ -1,0 +1,90 @@
+---
+title: Storage, network, and links
+description: What an extension's code can reach while it runs.
+---
+
+Each of these needs a permission. A call without it fails with "This extension isn't allowed to …", and the attempt shows on the extension's **Activity** tab.
+
+## Storage
+
+`Sprocket.storage` (permission `storage`) keeps JSON values in this browser, under keys you choose. Other extensions and projects can't see them, and uninstalling the extension removes them. Removing it from a project doesn't. A value can be up to 100,000 characters as JSON.
+
+```ts
+const count = Number((await Sprocket.storage.get("count")) ?? 0);
+await Sprocket.storage.set("count", count + 1);
+await Sprocket.storage.remove("count");
+```
+
+## Network
+
+With `network`, the global `fetch` works. It's the studio's `fetch`, not the browser's: it sends no cookies or referrer, never reaches the studio itself, and lists each request on the **Activity** tab.
+
+What it can do is less than the browser's:
+
+- `GET` and `POST` only, with a text body of up to 100,000 characters.
+- `Content-Type` is the only header you can send, and the only one you can read.
+- The response is text, up to 5 million characters. `response.json()` works, but a picture or a sound doesn't come through whole.
+- The browser sends it from the studio's page, so the site has to allow requests from other sites (CORS).
+- There are no streams, WebSockets, or `EventSource`.
+
+List the sites you need in `hosts` and the review names them, in place of "any website":
+
+```ts
+permissions: ["network"],
+hosts: ["api.example.com", "*.example.com", "localhost:*"],
+```
+
+A name matches only itself; `*.` matches its subdomains; `:3000` allows that port and `:*` any port. Without a port, only the usual one. Up to 20 hosts; changing them asks for a new review. See [Network hosts](/extensions/permissions#network-hosts).
+
+## Notifications
+
+`Sprocket.notify` (permission `notifications`) adds a message to the studio's notification tray:
+
+```ts
+await Sprocket.notify({
+  title: "Saved 3 recipes",
+  detail: "They're in the Cookbook panel.",
+  kind: "success",
+});
+```
+
+`kind` is `info` (the default), `success`, `warning`, or `error`.
+
+## Links
+
+Every extension has links under `/x/<extension id>/`. Opening `https://studio.sprocket.ethen.net/x/you.cookbook/carbonara` loads the studio and calls your `links.onOpen` handler with `carbonara`:
+
+```ts
+Sprocket.links.onOpen(async (path) => {
+  await Sprocket.workspace.open({ id: path, title: "Carbonara", project: starter });
+});
+```
+
+`Sprocket.links.open(path)` goes to one of your links from inside the studio, like a **Next** button. It needs `workspaces`. Academy is the one extension whose links skip `/x/`: its lessons are at `/academy/<lesson id>`.
+
+## Workspaces
+
+`Sprocket.workspace` (permission `workspaces`) opens a project as your own copy, kept between visits under the `id` you give it. It's how Academy opens a lesson on its starter. It reads and replaces only projects it opened, never the person's others. [Starter projects](/lessons/starters) shows it in use; every option is in [Workspaces](/api/workspaces).
+
+## Source Control
+
+`Sprocket.sourceControl` (permission `sourceControl`) reads the open project's git repo: `state()` resolves with the branch, branches, changes, and commits, and `onDidChange` runs after each commit, switch, merge, or stash. In a workspace it opened, it can also `commit`, `createBranch`, `checkout`, `merge`, `stash`, and `unstash`. See [`SourceControlState`](/api/workspaces#sourcecontrolstate).
+
+## Your Sprocket account
+
+`Sprocket.account.fetch(path, init)` (permission `account`) sends a request to the extension's part of Sprocket's server, `/api/x/<extension id>/<path>`, as the signed-in person. It resolves with `{ status, body }`: `401` when nobody is signed in and `0` when offline. `method` is `GET` (the default) or `POST`, and `body` is sent as JSON.
+
+That part of the server exists only when Sprocket runs one for the extension. Today only the built-in Cloud extension has one; for others it answers `404`.
+
+<Planned title="Server parts for any extension">
+  Third-party extensions get a part of Sprocket's server to keep data with the person's account, and
+  the OAuth sign-in they'd need to reach other services as that person.
+</Planned>
+
+## Clipboard
+
+The `clipboard` permission can be declared and reviewed, but there's no API for it yet.
+
+<Planned title="A clipboard API">
+  An API that reads and changes what the person copied, under the `clipboard` permission.
+</Planned>

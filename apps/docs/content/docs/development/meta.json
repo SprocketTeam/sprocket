@@ -1,0 +1,13 @@
+{
+  "title": "Development",
+  "pages": [
+    "index",
+    "architecture",
+    "languages",
+    "studio-code",
+    "design-tokens",
+    "testing",
+    "devtools",
+    "decisions"
+  ]
+}

@@ -1,0 +1,89 @@
+---
+title: Storage
+description: Saved variables and storage keep data between runs, printed as real localStorage calls.
+---
+
+Data that should still be there the next time the project runs goes in a saved variable or in storage. Both are kept in the project's own localStorage, as if each project were its own website, and the TypeScript view prints them as the real Web Storage calls.
+
+| Use                  | When                                                     |
+| -------------------- | -------------------------------------------------------- |
+| A saved variable     | One value, like a high score or a setting                |
+| Storage              | Many values of one type, each under a text key           |
+
+## Saved variables
+
+Right-click a script variable's **let** and pick **Save Between Runs**. The block gets a saved icon, and the variable starts at its saved value when there is one, and at its starting value the first time. **Stop Saving Between Runs** turns it off. Only script variables can be saved, not local ones.
+
+In TypeScript, a saved variable loads right after its `let` and saves each time it's set:
+
+<Playground
+  title="A personal best"
+  code={`let best: number = 0;
+const savedBest = JSON.parse(localStorage.getItem("$saved:Main.best") ?? "null");
+if (typeof savedBest === "number") best = savedBest;
+
+onStart(async () => {
+  let score = 42;
+  if (score > best) {
+    best = score;
+    localStorage.setItem("$saved:Main.best", JSON.stringify(best));
+  }
+  console.log("Best: " + String(best));
+});`}
+/>
+
+The key is `$saved:` and the script's name, then the variable's: `$saved:Player.best`, so two scripts' variables never mix. A saved value of the wrong kind (a text where a number was expected) is ignored, and the variable starts at its starting value. Saved variables hold numbers, text, booleans, lists and records, but not objects. A list or record changed in place, like **add () to ()**, is saved too.
+
+The examples here keep data in memory for one run only. In the studio it lasts.
+
+## Storage
+
+Storage keeps many values of one type, each under a text key, like every goal by its name. Make it with **Create storage…** and pick the type of value it holds; it shows in Outline. Then:
+
+| Block                            | TypeScript                                                       |
+| -------------------------------- | ---------------------------------------------------------------- |
+| **save () as () in ()**          | `localStorage.setItem(goals + key, JSON.stringify(value))`       |
+| **get () from () default ()**    | `JSON.parse(localStorage.getItem(goals + key) ?? "null") ?? fallback` |
+| **() has ()?**                   | `localStorage.getItem(goals + key) !== null`                     |
+| **delete () from ()**            | `localStorage.removeItem(goals + key)`                           |
+| **keys of ()**                   | every key with something saved, sorted                           |
+
+**get** needs a fallback: the value to use when nothing is saved under the key.
+
+In TypeScript, a storage is a `const` holding its name and a colon, which starts every key it keeps. `Storage<number>` says what it holds:
+
+<Playground
+  title="Storage"
+  code={`const scores: Storage<number> = "scores:";
+
+onStart(async () => {
+  localStorage.setItem(scores + "ada", JSON.stringify(12));
+  localStorage.setItem(scores + "grace", JSON.stringify(30));
+  let keys = Object.keys(localStorage).filter((k) => k.startsWith(scores)).map((k) => k.slice(scores.length)).sort();
+  for (const name of keys) {
+    console.log(name);
+  }
+  localStorage.removeItem(scores + "ada");
+  if (localStorage.getItem(scores + "ada") !== null) {
+    console.log("ada is still there");
+  }
+  let grace: number = JSON.parse(localStorage.getItem(scores + "grace") ?? "null") ?? 0;
+  console.log("grace: " + String(grace));
+});`}
+/>
+
+Storage answers at once, so nothing waits on it.
+
+## Seeing what's saved
+
+The Debugger's **Saved Data** section lists saved variables and storage while you work, and you can edit a saved value there.
+
+## Cloud variables
+
+An extension can add a kind of saved variable that's kept somewhere else too. The built-in Sprocket Cloud extension adds cloud variables, kept with your Sprocket account; their keys start with `$cloud:` instead of `$saved:`. When the extension is off, a cloud variable is only saved on this device.
+
+<Planned title="Storage on a server">
+
+In 1.x, storage moves to a server so data follows the learner and can be shared, as in Crew for real crews. The blocks stay the same; the TypeScript becomes the server's API instead of `localStorage`.
+
+</Planned>

@@ -1,0 +1,45 @@
+---
+title: Color themes
+description: Recolor the studio and its blocks, with no code.
+---
+
+A theme (permission `themes`) is only colors, so it needs no code. Set a `base`, `ui` colors for the studio's tokens, and `blocks` colors for block categories:
+
+```ts title="night.ts"
+Sprocket.register({
+  id: "you.night",
+  name: "Night",
+  version: "1.0.0",
+  publisher: "You",
+  description: "A deep blue dark theme.",
+  permissions: ["themes"],
+  contributes: {
+    themes: [
+      {
+        id: "night",
+        label: "Night",
+        base: "dark",
+        ui: { background: "#0b1020", fg: "#e6ebff", card: "#121a33", primary: "#7aa2ff" },
+        blocks: { looks: "#b48cff", control: "#ffb454" },
+      },
+    ],
+  },
+});
+```
+
+People pick it with **Theme: Night** in the command palette, or from the Theme list in Settings and the Appearance menus.
+
+## Colors
+
+- `base`: `light` or `dark`, the theme it starts from. Anything you leave out comes from it.
+- `ui`: the studio's color tokens, as `#rgb`, `#rrggbb`, or `#rrggbbaa`. The keys are listed in [Contributions](/api/contributions#themes).
+- `blocks`: block category colors, as `#rrggbb`: `event`, `control`, `looks`, `operator`, `variable`, `list`, `function`, `node`, and `extension`.
+
+Set the surfaces and text (`background`, `fg`, `card`) and the studio makes the rest from them: menus, dialogs, hover fills, tooltips, keyboard keys, and the canvas grid. A theme of five colors still matches everywhere. Set any of those to choose it yourself.
+
+A theme only sets the colors the studio lists, never its own CSS. Each value is checked again when it's applied.
+
+## Limits
+
+- Up to 10 themes per extension.
+- `label` up to 40 characters.

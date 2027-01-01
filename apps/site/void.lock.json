@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "source": {
+    "main": "./src/server.ts",
+    "routes": [
+      {
+        "pattern": "sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+    "observability": {
+      "enabled": true
+    },
+    "compatibility_date": "2026-02-24",
+    "compatibility_flags": [
+      "nodejs_compat"
+    ]
+  },
+  "resolved": {
+    "routes": [
+      {
+        "pattern": "sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+    "observability": {
+      "enabled": true
+    },
+    "compatibility_date": "2026-02-24",
+    "compatibility_flags": [
+      "nodejs_compat",
+      "nodejs_als"
+    ],
+    "account_id": "9d9000530292fb4c4ecd48becd25240c",
+    "name": "sprocket-site",
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "sprocket-site-db",
+        "database_id": "f831486f-32d1-47ba-ac9e-705b58452773",
+        "migrations_dir": "./db/migrations"
+      }
+    ],
+    "main": "./src/server.ts"
+  },
+  "text": "{\n  \"routes\": [\n    {\n      \"pattern\": \"sprocket.ethen.net\",\n      \"custom_domain\": true\n    }\n  ],\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"observability\": {\n    \"enabled\": true\n  },\n  \"compatibility_date\": \"2026-02-24\",\n  \"compatibility_flags\": [\n    \"nodejs_compat\",\n    \"nodejs_als\"\n  ],\n  \"account_id\": \"9d9000530292fb4c4ecd48becd25240c\",\n  \"name\": \"sprocket-site\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"sprocket-site-db\",\n      \"database_id\": \"f831486f-32d1-47ba-ac9e-705b58452773\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"main\": \"./src/server.ts\"\n}\n"
+}

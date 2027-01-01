@@ -1,0 +1,60 @@
+---
+title: Testing a lesson
+description: Make sure the starter fails, the solution passes, and wrong answers fail too.
+---
+
+Every lesson needs three things to be true:
+
+1. The starter fails the checks it should.
+2. A finished solution passes every check.
+3. A plausible wrong solution (hard-coded, the wrong event) fails with the message you wrote.
+
+## Check the solution from Sprocket Devtools
+
+Add an [internal tool](/extensions/develop#internal-tools) that swaps in the lesson's solution and checks it. Academy's **Auto-solve this lesson** does this. Sprocket Devtools only exists when you run the studio from source, so learners never see it.
+
+```ts
+Sprocket.register({
+  // …
+  contributes: {
+    devtools: [
+      {
+        id: "solve",
+        title: "Solve this lesson",
+        detail: "Replaces the project with the solution (Undo brings yours back), then checks it.",
+        when: "lessonOpen",
+      },
+    ],
+  },
+});
+
+Sprocket.commands.register("solve", async () => {
+  if (!open?.solution) return;
+  await Sprocket.workspace.replace(open.solution, "Solved the lesson");
+  await checkWork();
+});
+```
+
+Keep solutions out of the extension you share: in a sandboxed extension, everything in the file is readable.
+
+## By hand
+
+<Steps>
+<Step>
+Serve your extension and turn on [Auto-Update](/extensions/develop).
+</Step>
+<Step>
+Open the lesson's link, `/x/<extension id>/<lesson id>`, and press **Check My Work** on the untouched starter. At least one check fails.
+</Step>
+<Step>
+Do the lesson as a learner would, following only the steps. Every check passes.
+</Step>
+<Step>
+Undo, then hard-code the answer. The anti-hard-coding check fails with your message.
+</Step>
+<Step>
+Press **Solve this lesson** in Sprocket Devtools. Every check passes.
+</Step>
+</Steps>
+
+A lesson's workspace is kept between visits. To start over from the starter, give it a new `id` while you work on it.

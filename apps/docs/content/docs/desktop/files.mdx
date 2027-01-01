@@ -1,0 +1,64 @@
+---
+title: Files and folders
+description: Where Sprocket Desktop keeps projects, and saving them as files on disk.
+---
+
+Sprocket Desktop keeps every project in the app as you work, the same way the web studio keeps them in your browser. You don't have to save to keep your work. Saving writes a `.sprocket` file you can back up, move to another computer, or open in the web studio.
+
+## Saving a file
+
+<Steps>
+<Step>
+
+Choose **File › Save** (<Kbd keys="Mod+S" />). The first time, your system's Save dialog asks where to put the file.
+
+</Step>
+<Step>
+
+After that, **Save** writes to the same file without asking. **Save As…** picks a new place, and the project follows the new file from then on.
+
+</Step>
+</Steps>
+
+To write changes to the file without choosing Save, set **Settings › Files › Auto Save** to **After 1 second** or an interval. It applies to projects already saved to a file.
+
+## Opening a file
+
+**File › Open File…** opens a `.sprocket` file with your system's Open dialog. If that file is already in your project list, Sprocket opens the project you have instead of adding a copy. **File › Open…** lists the projects already in the app.
+
+## What's in a `.sprocket` file
+
+A `.sprocket` file is a zip with the project and its images, sounds, and fonts ([every file in it](/scenes/file-format)):
+
+<Files>
+  <File name="sprocket.json" />
+  <Folder name="scenes" defaultOpen>
+    <Folder name="Main">
+      <File name="scene.json" />
+      <File name="Player.node.json" />
+    </Folder>
+  </Folder>
+  <Folder name="files">
+    <Folder name="Scripts">
+      <File name="Player.blocks.json" />
+    </Folder>
+  </Folder>
+  <Folder name="assets" defaultOpen>
+    <File name="player.png" />
+  </Folder>
+</Files>
+
+## Other files
+
+**Export…** and saving data from a panel, like a CSV, use the same system Save dialog.
+
+<Planned title="Projects as real folders">
+  **Open Folder** and **Save as Folder** will write a project as plain files (`sprocket.json`,
+  `scenes/`, scripts as `*.blocks.json`, `assets/`), and Sprocket will reload them when you edit
+  them in another app such as VS Code or Finder.
+</Planned>
+
+<Planned title="Storage the system can't clear">
+  Projects, images, the Timeline, and the Backpack will live as files in the app's data folder
+  instead of the web view's storage, with free space and project sizes in **Settings**.
+</Planned>

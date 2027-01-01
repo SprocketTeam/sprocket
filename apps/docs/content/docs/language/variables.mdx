@@ -1,0 +1,113 @@
+---
+title: Variables
+description: Local and script variables, and making one public, static, or saved.
+---
+
+A variable is a name for a value that can change. Sprocket has two places to make one: inside an event handler or function (a local variable), or in the script itself (a script variable).
+
+| Kind            | Block                                   | TypeScript                     | Who can use it                           |
+| --------------- | --------------------------------------- | ------------------------------ | ---------------------------------------- |
+| Local           | notched **let** inside a handler        | `let` inside a handler         | The blocks below it in the same stack    |
+| Script variable | square **let** on its own on the canvas | `let` at the top of the script | Every handler and function in the script |
+
+## Local variables
+
+A notched **let** `name` = () block goes in a stack like any other block. Only the blocks below it can use it, and it's gone when the handler or function finishes. A `let` inside an `if` or a loop is only seen inside that `if` or loop.
+
+<Playground
+  title="Local variables"
+  code={`onStart(async () => {
+  let price = 12;
+  let count = 3;
+  let total = price * count;
+  console.log("Total: " + String(total));
+});`}
+/>
+
+## Script variables
+
+A square **let** block sits alone on the canvas, with no hat above it: it belongs to the whole script, not to one handler. **Create variable** in the block menu, or the **+** beside Variables in Outline, makes one: type its name, then pick its type and starting value on the block. Renaming it there renames it everywhere in the script. **Edit Variable…** in the right-click menu of any block that uses it opens the rest of its settings. In TypeScript it's a `let` at the top of the script.
+
+<Playground
+  title="A script variable"
+  code={`let clicks = 0;
+
+function click(): void {
+  clicks = clicks + 1;
+}
+
+onStart(async () => {
+  click();
+  click();
+  click();
+  console.log(String(clicks) + " clicks");
+});`}
+/>
+
+A script variable's starting value is set up before any handler runs, so it can't come from a function that waits.
+
+## A variable that doesn't exist yet
+
+A block that uses a name nothing makes has a red outline. Right-click it and pick **Create Local Variable**, which goes right above it, **Create Script Variable**, or **Create Saved Variable**. The new variable gets the type that its place needs.
+
+## Changing a variable
+
+**set** `name` **to** () changes a variable. In TypeScript, `x = …` is the same block, and so are the short forms: `x += 1`, `x -= 1`, and `x++` read as **set** `x` **to** `x + 1` and print back as `x = x + 1`.
+
+<Playground
+  title="set"
+  code={`onStart(async () => {
+  let lives = 3;
+  lives = lives - 1;
+  lives += 5;
+  lives++;
+  console.log(String(lives));
+});`}
+/>
+
+A variable keeps its type: setting a number variable to text is a problem (`` `lives` needs a number, but this is a text. ``). `const` reads as `let`, and prints back as `let`.
+
+## Names
+
+A name has letters, digits, and `_`, and doesn't start with a digit. A block's name can also hold single spaces, like `jump height`: in TypeScript and Python a space is `_` (`jump_height`), so `jump height` and `jump_height` are the same name. Words TypeScript reserves, like `class` or `return`, can't be names.
+
+## Public variables
+
+Right-click a script variable's **let** and pick **Make Public**: the block reads **public let**, and other scripts can read and set it like a property of the node, as **jumps of Player** in blocks or `Player.jumps` in TypeScript. Using a private one from another script is a problem that says where it is:
+
+```ts
+Player.jumps = 0;
+// `jumps` is private to Player.ts. Make it public there (right-click its `let`) to use it from another script.
+```
+
+In a game, a public variable also shows in the Inspector under the script, for each node that has it. Each node can start it at a different value, like a different `speed` for each enemy. The Inspector shows public numbers, text, booleans, colors, images, fonts, sounds, scenes, lists, and records.
+
+## Static variables
+
+In a game, a node script's variable is one per node: every clone and every node running the script has its own copy. Right-click its **let** and pick **Make Static** to share one value between all of them instead: the block reads **static let**, and the value lasts the whole run, across scene changes. **Make Per Node** turns it back. A static variable has no per-node value, so the Inspector doesn't show it, even when it's public.
+
+A script file (a script on no node, like `Stats.ts`) has only one copy, so its variables are always static. Other scripts read them through the class: `Stats.score`.
+
+## Saved variables
+
+Right-click a script variable's **let** and pick **Save Between Runs**: it keeps its value the next time the project runs, like a high score. See [Storage](/language/storage#saved-variables).
+
+## Game scripts are classes
+
+A game's script prints as a class that extends its node's type, as in Godot and Unity. Script variables are fields, `private` unless made public; static ones are `static` and read through the class. The blocks are the same in apps and games; only the TypeScript differs.
+
+These blocks: **public let** `speed` = 200, **static let** `deaths` = 0, **let** `jumps` = 0, and **when Run clicked** with **set** `deaths` **to** `deaths + 1`, print like this in a game:
+
+```ts
+export default class Player extends Sprite {
+  public speed: number = 200;
+  private static deaths: number = 0;
+  private jumps: number = 0;
+
+  start() {
+    Player.deaths = Player.deaths + 1;
+  }
+}
+```
+
+Inside a game script, the script's own variables and the node's properties are both reached through `this`: `this.jumps`, `this.position.x`.

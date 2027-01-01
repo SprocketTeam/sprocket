@@ -1,0 +1,21 @@
+@import "@sprocket/ui/globals.css";
+@import "../editor/scene/controls.css";
+
+html,
+body {
+  margin: 0;
+  background: white;
+}
+
+/* The screen of a game is the page here, not a card on a panel. */
+:has(> [data-stage]) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The player renders only the scene; skip the editor's code when Tailwind scans for classes. */
+@source not "../editor/{canvas,sidebar,shell,panels,projects}";
+@source not "../{course,desktop,devtools,errors,blocks,extensions}";
+@source not "../../{e2e,tests,public,dist,test-results}";
+@source not "../../../../packages/ui/src/blockly";
+@source not "../../../../packages/ui/src/chrome/{menubar,sidebar,resizable,sheet,avatar,skeleton,radio-group,switch,checkbox,dropdown-menu,collapsible,scroll-area,color-picker,button,alert-dialog,dialog,dialog-body,tooltip,select,command,combobox,row-list,date-picker,file-input,tabs,toast,toolbar,pick-list}.tsx";

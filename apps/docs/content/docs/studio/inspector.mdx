@@ -1,0 +1,67 @@
+---
+title: Inspector
+description: Edit a node's properties, modifiers and scripts, and a scene's or project's settings.
+---
+
+The **Inspector** sits in the Secondary Side Bar. It shows whatever you picked last:
+
+- **A node**, selected in the scene tree or the Scene view.
+- **A scene's settings**, from its settings button in the scene tree, or **Scene › Scene Settings**.
+- **Project Settings**, from **Scene › Project Settings** or the button in Assets: the 2D screen's size, draw layers, audio buses, the main scene and the scripts that run on their own (autoloads).
+- **A style file**, selected in Files.
+
+## A node
+
+From the top:
+
+- **The node's name and type.** While a game runs it's marked **Live**, and its values are the running ones. In an app, the Inspector always shows and changes the saved values.
+- **Spawned copy of …**, for a copy a script made. Its values are live, and changes to it last until the run ends. **Open Prefab** opens what it was copied from, to change every copy for good.
+- **Filter properties:** type to show only the matching rows.
+- **name:** how scripts refer to this node.
+- **Properties**, grouped by the class they come from, the node's own class last. Hover a property's name for what it does.
+- **Style**, on a page's nodes: the CSS-like props it sets, with **Property…** to add one.
+- **Modifiers** the node has, each as a section.
+- **Inherited Scripts:** scripts that run on every node of a type this one is.
+- **Scripts** attached to it, each named after its file, with its public variables as fields.
+- **Modifier…** and **Script** buttons.
+
+### Edit a property
+
+- Number fields scrub: drag the field's name left or right. <Kbd keys="Shift" /> makes bigger steps, and <Kbd keys="Alt" /> smaller ones.
+- Position and scale are one row with x and y. Scale has a lock for uniform scale. Drag the row's name sideways to change x, or up and down to change y. You can change direction as you go. Hold <Kbd keys="Shift" /> to change both.
+- The color picker ends with the colors the project already uses, the most used first.
+- Reorder modifiers, scripts, and list items by the handle that shows on hover. With the keyboard, press <Kbd keys="Space" /> on the handle, move with the arrow keys, and press <Kbd keys="Space" /> again. <Kbd keys="Escape" /> puts it back.
+- A list property opens a page of its items; **Add Item** adds one and the back arrow returns.
+- Right-click a property's name for **Copy Name** and **Reset to Default**.
+- A disabled field says why when you hover it.
+
+### Edit several nodes
+
+Pick more than one node with <Kbd keys="Shift" />-click in the Scene view, or <Kbd keys="Mod" />-click and <Kbd keys="Shift" />-click in the scene tree. The Inspector says how many are selected and shows the properties they all have: **process** for any nodes, and position, rotation, scale, and more for 2D nodes.
+
+- A field says **Mixed** when the nodes have different values. Typing a value sets it on all of them.
+- Dragging a number's name, or the x or y beside it, moves every node by the same amount. While you drag, a **Mixed** field shows the change, like **+12**.
+- Undo takes the change back on every node at once.
+
+### Enabled
+
+**enabled** is on every node. Turn it off to take the node and everything inside it out of the game without deleting them: they aren't shown, their scripts don't run, and nothing touches them. A script can turn it back on, and their **when started** scripts run then.
+
+### Modifiers
+
+Modifiers add props to a node: Size, Collider, Physics and more. **Modifier…** lists the ones that fit the node, and also the script files that fit it, so you can attach a script from there.
+
+### Scripts
+
+**Script** has **This [type]**, a new script on this node, and **Extend Every…**, a script that runs on every node of a type, like `Sprite`. An attached script's section can be opened, renamed, reordered by dragging its handle, removed (the file stays in Files) or deleted.
+
+A script's public variables show as fields. Each node keeps its own values, so two enemies with one script can have different speeds.
+
+## Signals
+
+**Signals**, beside the Inspector, lists the signals the selected node sends, with their parameters. **Add** next to one makes a `when … ` script for it and opens it.
+
+<Planned title="Inspector tabs">
+- Long nodes split into tabs (Node, Collider, Scripts) instead of one tall list.
+- A pivot for UI nodes, to rotate and scale around a set point.
+</Planned>

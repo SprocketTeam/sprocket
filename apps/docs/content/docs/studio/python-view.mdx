@@ -1,0 +1,31 @@
+---
+title: Python view
+description: See any script printed as Python.
+---
+
+Sprocket prints every script as Python too. It's a read-only view: you can read and copy it, but edits happen in Blocks or Code.
+
+## Open it
+
+With a script in front, choose **View › Script View › Show Python**, or run **Show Python** from the command palette. The tab's header shows the file as `.py` with "(read-only)". **Show Blocks** or **Show Code** goes back.
+
+## What it shows
+
+The same program in Python's words: `print` for output, `def` for functions, `elif`, `True` and `False`, `len()` and `append()` for lists, and `async def` with `await` where the script waits. Records print as dataclasses.
+
+Problems, breakpoints and the running line belong to Blocks and Code; the Python view only shows the text.
+
+<Playground
+  title="Open the Python tab"
+  code={`function double(n: number): number {
+  return n * 2;
+}
+
+onStart(async () => {
+  console.log(String(double(21)));
+});`}
+/>
+
+<Planned title="Editable Python">
+Python becomes editable, like the TypeScript view: typed Python reads back into the same program tree, and blocks follow. More view languages register the same way, such as the AP CSP reference language and Java for AP CSA.
+</Planned>

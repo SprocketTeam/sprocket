@@ -1,0 +1,116 @@
+---
+title: Styles
+description: Set how controls look once, for many nodes or every node of a type, like CSS classes.
+---
+
+## Style groups
+
+How a control looks and sits comes from six **style groups**. A control takes the groups that fit it, and a new control sets none: an unset property shows what the control's styles say, then the class's default.
+
+| Group    | Properties                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------- |
+| Position | `position`, `anchor`, `left`, `top`, `right`, `bottom`, `alignSelf`, `zIndex`               |
+| Size     | `width`, `height`, `minWidth`, `minHeight`, `maxHeight`                                     |
+| Transform | `rotation`, `scale.x`, `scale.y`, `pivot`                                                   |
+| Box      | `paddingX`, `paddingY`, `marginX`, `marginY`, `background`, `borderWidth`, `borderColor`, `borderRadius`, `shadow` |
+| Text     | `font`, `color`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`                    |
+| Cursor   | `cursor`, `selectable`                                                                      |
+
+Scripts read and set them like any property: `Title.color = "#4f46e5"`.
+
+### Position
+
+Moves it out of the normal flow, or nudges it, lines it up in its layout, and decides what's on top. Every control has it.
+
+- `position`: `static` keeps it in the flow of the page, `relative` keeps it there but nudges it by `left` and `top`, `absolute` takes it out of the flow and places it inside the nearest layout, and `sticky` keeps it in the flow but sticks it at `top` while scrolling.
+- `anchor`: when absolute, the point of its layout it's pinned to. Its sides are then distances from those edges. `fill` stretches it to every edge; `none` places it by its sides as they are.
+- `left`, `top`, `right`, and `bottom`: how far it sits from each edge. A number is pixels; `50%` is half the layout.
+- Drag an absolute control on the page to move it, or drag the handles around it to resize it.
+- `alignSelf`: where it lines up across its Container's direction, or in its Grid cell. `auto` follows the layout.
+- `zIndex`: higher numbers are on top. `auto` stacks in page order.
+
+### Size
+
+How wide and tall it is, and the most and least it can be. Every control but a Canvas has it, since a Canvas's `width` and `height` are its game pixels.
+
+- `width` and `height`: `auto` fits its content (a width also fills its layout), a number is pixels, and `50%` is half the layout.
+- `minWidth`, `minHeight`, and `maxHeight`: limits. `none` means no limit.
+
+### Transform
+
+Turns it and changes how big it looks. What's around it doesn't move. Every control has it.
+
+- `rotation`: turned clockwise, in degrees.
+- `scale`: how big it looks, across (`x`) and down (`y`). `1` is its normal size, and below `0` flips it.
+- `pivot`: the point that stays still while it turns and scales, like `top-left`. It starts at `center`.
+
+### Box
+
+Room inside and around it, a background, a border with rounded corners, and a shadow. Every control but a Canvas has it.
+
+- `paddingX` and `paddingY`: space inside it, in pixels. The Inspector shows them as one **padding** row.
+- `marginX` and `marginY`: space outside it, in pixels, shown as one **margin** row.
+- `background`: the color behind it. Empty is see-through.
+- `borderWidth`, `borderColor`, and `borderRadius`: the border's thickness, color, and how round its corners are. `0` means no border, or square corners.
+- `shadow`: `none`, `small`, `medium`, or `large`.
+- `fade`: how long changes to its opacity, colors, and shadow take, in seconds. With `fade` at `0.15`, a script that sets `opacity` to `1` fades it in.
+
+Empty spacing, borders, and rounding keep the node's usual look.
+
+### Text
+
+The font, color, size, weight, and spacing of its text. Only nodes that draw text have it: Label, Heading, Link, Clickable, TextField, Dropdown, Combobox, NumberInput, List, Field, and the nodes built on them, like Button.
+
+- `font`: a [font in the project](/studio/assets#fonts). Empty uses the project's font.
+- `color` and `fontSize`: empty uses the color and size around it.
+- `fontWeight`: `normal`, `medium`, `semibold`, or `bold`.
+- `lineHeight`: how far apart its lines are, times the text size. `auto` uses the size around it.
+- `letterSpacing`: space added between letters, in pixels. Below 0 pulls them together, which suits big headings.
+
+### Cursor
+
+What the pointer looks like over it, and whether its text can be selected. Every control has it.
+
+- `cursor`: `default`, `pointer`, `text`, `move`, `grab`, `crosshair`, `help`, `not-allowed`, or `none`.
+- `selectable`: whether people can select its text while playing.
+
+## Style files
+
+A look used on many controls, like every button in an app, goes in a **style**: a file in Files, in the `Styles` folder by default. A style works like CSS:
+
+- **Attached** to a node, it's like a class: it styles that node.
+- With **types**, it's like a type selector: it styles every node of those classes and the classes built on them. A style for `Button` styles SubmitButtons too.
+
+### Making one
+
+- **New** (+) › **New Style** in Files.
+- In the Inspector's **Style** section, **+** › **New Style** moves the control's own style properties into a new style attached to it. Type a name that no style has and pick **New Style “name”** to name it as you make it.
+
+Select a style in Files to edit it in the Inspector: its name, the types it styles, the nodes it's on, and its properties. It offers the properties of the first type it styles; a style for no type offers those every control takes, so no Text. To add it to a node, press **+** under `nodes`, or drag the node there from the Scene tree. Click a node to select it, and press **×** to take the style off.
+
+### Attaching one
+
+- Drag a style from Files onto a node in the Scene tree.
+- In the Inspector's **Style** section, press **+** and pick one.
+
+## The cascade
+
+When styles disagree, the later one wins:
+
+1. Styles for the node's types.
+2. Styles attached to the node, in order.
+3. The node's own properties.
+
+The Tasks app has a `Buttons` style for every `Button`, and `Primary`, `Ghost` and `Danger` styles attached to some buttons on top of it.
+
+## In the Inspector
+
+A control's **Style** section shows its styles as chips: press one to open it, or **×** to take an attached one off. Below them are only the properties set on the control or by its styles. A row set by a style has a button that names it and opens it; a row set on the control has a remove button. Hold Option (Alt) and that button moves the value into the style the row comes from instead, or into the last style on the control. **Property…** adds one, searchable by name and group. Hover a group's name to see what it does, or press **?** beside it to open its part of this page.
+
+While the app runs, a changed style reaches it at once.
+
+Deleting a style takes it off every node.
+
+<Planned title="Styles as CSS">
+  The HTML view will show styles as classes and a stylesheet, and a style file will have a CSS view. HTML and CSS files will also join Files as file kinds of their own.
+</Planned>

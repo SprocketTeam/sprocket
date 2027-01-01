@@ -1,0 +1,70 @@
+---
+title: Export to Void
+description: Export an app as a Void project with its own server and database.
+---
+
+[Void](https://void.cloud) is a framework for websites with a server. The **Void App** platform in **File › Export…** makes a Void project around your app. You run it on your computer, put it online in your own Cloudflare account, and can change its server code in an editor such as VS Code.
+
+## Run it
+
+Unzip the file and install [Vite+](https://viteplus.dev/guide/). Then run this in the project's folder:
+
+```sh
+vp install
+vpx void db migrate
+vp dev
+```
+
+`vp dev` prints the address to open.
+
+## Put it online
+
+```sh
+vpx void deploy --platform cloudflare
+```
+
+The first time, your browser opens for you to sign in to Cloudflare. Void makes the database and prints the app's address.
+
+## What's in it
+
+| Path | What it is |
+| --- | --- |
+| `website` | Your app and the player that runs it. To update it, export again and replace this folder. |
+| `routes` | The server, which keeps cloud variables. |
+| `src/person.ts` | Finds out who is signed in. |
+| `db` | The database's tables. |
+
+## Cloud variables in your own database
+
+When people sign in with Sprocket, the app keeps their [cloud variables](/support/cloud) in its own database, one set for each person. Sprocket only tells the app the person's username and an ID that no other app sees.
+
+<Steps>
+<Step>
+
+Set up [Sign in with Sprocket](/apps/sign-in-with-sprocket) for the project, and put the app ID in Project Settings.
+
+</Step>
+<Step>
+
+Add the address people open the app at to the app in your Account. To try it with `vp dev`, add `http://localhost:5173/` too.
+
+</Step>
+<Step>
+
+Export the project again.
+
+</Step>
+</Steps>
+
+Without an app ID, nobody can sign in, and cloud variables stay on each person's device.
+
+<Planned title="Your blocks as TypeScript">
+  Today the app runs from the project's data, with the same player as the other exports. In 1.x, the
+  export will write the app as plain TypeScript on a small `@sprocket/runtime`, with storage as
+  `void/kv`, so you can go on in code.
+</Planned>
+
+<Planned title="From inside Sprocket">
+  The desktop app will run the exported app's `vp dev` and `void deploy` itself, with their output in
+  the Output panel.
+</Planned>

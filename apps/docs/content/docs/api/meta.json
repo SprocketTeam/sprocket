@@ -1,0 +1,13 @@
+{
+  "title": "API reference",
+  "pages": [
+    "index",
+    "manifest",
+    "sprocket",
+    "blocks",
+    "contributions",
+    "panels",
+    "workspaces",
+    "testing"
+  ]
+}

@@ -1,0 +1,41 @@
+---
+title: Explorer
+description: The Files tree, the scene tree, the Outline and the Timeline.
+---
+
+**Explorer** (<Kbd keys="Mod+Shift+E" />) is the first view in the activity bar. It has four sections, each with a header you can click to fold it and drag to resize it:
+
+1. **Files**, titled with the project's name. Hidden at first in a game.
+2. **The scene tree**, titled with the scene you're editing. See [Scene tree](/studio/scene-tree).
+3. **Outline**, the variables, functions, classes and record types of the open script. Folded at first.
+4. **Timeline**, the project's history. Folded at first.
+
+To show or hide a section, use **Sections** (the three dots at the top of the side bar), or right-click a section's header. **View › Show Project Files** also shows Files. Each project remembers whether you show its Files.
+
+## Files
+
+The Files tree shows the project's scenes, scripts, styles, images, sounds and folders. New projects keep scenes in `Scenes` (`Pages` in an app), scripts in `Scripts`, and prefabs in `Prefabs` (`Components` in an app). Move anything anywhere: drag it into or out of a folder. Rest on a closed folder and it opens. After you delete something, **Undo** in the corner puts it back.
+
+- **Click** a script to open it. Click a scene to show it in the Inspector, and **double-click** it to edit it. Double-click an image to open it in the Sprite Editor.
+- <Kbd keys="Mod" />-click and <Kbd keys="Shift" />-click select more than one item. Selected items move together.
+- The keys are the [scene tree's](/get-started/keyboard-shortcuts#scene-tree). <Kbd keys="Space" /> on a file is [Quick Look](/studio-tools/preview-and-compare#quick-look). On a folder it picks the folder up, so the arrows can move it.
+- **Right-click** empty space or a folder for **New Script**, **New Style**, **New Folder** and **Upload Files**. A new item is renamed in place.
+- **Right-click** an item for Rename, Cut, Copy, Paste, Copy Name, Reveal in Assets and Delete. A script also has **Set as Main File** and a way to convert it between Blocks and Code.
+- **Drag a script** onto a node in the scene tree to attach it. **Drag a scene** onto the scene tree to place it there.
+- **Drop a node** from the scene tree on the `Prefabs` folder to save it as a prefab.
+
+New Script makes a Blocks script, or a Code (TypeScript) one if **Settings › Files › New Scripts Open As** says so. Either converts later.
+
+**Show Hidden Files** (right-click › Show › Hidden Files, or Settings › Files) shows `sprocket.json`, which holds the project's settings, `bases`, the scripts that run on every node of a type, and the [question dialog](/scenes/prefabs#the-question-dialog) until you change it.
+
+## Outline
+
+The Outline lists what the open script declares: variables, functions, classes, record types and storage. Click an item to show it in the script. The **+** menu has **Create variable**, **Create function**, **Create class**, **Create record type…** and **Create storage…**.
+
+## Timeline
+
+The Timeline lists the project's earlier versions as you work, newest first. Click one to compare it with the current version. **Restore** puts it back; **Undo Restore** takes that back. **File › Clear Timeline…** empties it.
+
+<Planned title="More file kinds">
+HTML and CSS files in the Files tree, for the Web Page project type. Today a project's files are scripts, styles, images and sounds.
+</Planned>

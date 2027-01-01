@@ -1,0 +1,81 @@
+---
+title: Play mode
+description: Run a project, use it, and stop it.
+---
+
+A game in Sprocket is either being edited or playing, as in Unity and Godot. **Run** starts play mode and it lasts until **Stop**, however long your scripts take. There's no "finished": a game waiting for a key press is still playing.
+
+| Edit mode (not playing)                 | Play mode                                                 |
+| --------------------------------------- | --------------------------------------------------------- |
+| The view shows the design.              | The view shows the running project.                       |
+| Clicking a node selects it.             | Clicks use the project: buttons press, inputs take text.  |
+| Nothing responds; inputs are read-only. | <Kbd keys="Alt" />-click selects a node without using it. |
+
+## Run a game
+
+<Steps>
+<Step>
+
+Click **Run** in the title bar, or press <Kbd keys="F5" />. Every `when Run clicked` script starts, on the main scene.
+
+</Step>
+<Step>
+
+Use the game in **Game**. Run brings the Game view forward and gives it the keyboard.
+
+</Step>
+<Step>
+
+Click **Stop**, or press <Kbd keys="Shift+F5" />. The view goes back to editing.
+
+</Step>
+</Steps>
+
+<Kbd keys="Mod+Enter" /> also runs, and stops while running.
+
+To run the scene you're editing instead of the main scene, click **Run current scene** beside Run, or press <Kbd keys="F6" />. On a subscene, <Kbd keys="Alt" />-click the button to run the subscene alone, without the scene it sits in.
+
+## Apps run the whole time
+
+An app project starts on its own as soon as it opens, like a dev server. Its **Run** button is **Reload** (<Kbd keys="F5" />), which starts the app over from its main page.
+
+- Edits apply while it runs (see [Live edits](/studio-tools/live-edits)).
+- If it couldn't start, or you stopped it, the next edit starts it again after a moment.
+- Stopping it from the [Debugger](/studio-tools/debugger) or the command palette holds it stopped until your next edit or Reload.
+- An app always keeps changes you make while it runs: running is how you build it.
+- While you edit in the App view, the page shows as you saved it, not what scripts changed. If a script empties a label, you still see its saved text and can select it. Press <Kbd keys="Escape" /> to use the running app. It keeps its state when you switch.
+
+A project with a main file (like **Empty App**'s `main.ts`) runs with **Run** and **Stop** instead, and Run opens **Console**, since a file only prints.
+
+## Changes made while running
+
+You can edit a game while it plays: move nodes in the Inspector, change scripts, undo. When you stop, Sprocket asks what to do with those changes:
+
+- **Keep Changes**: the project stays as it is now.
+- **Discard**: everything goes back to how it was when you pressed Run.
+
+Click the number of edits in the question to see each change, with what it was at Run and what it is now. Check **Don't ask again** to remember your answer.
+
+To choose ahead of time, set **Settings › Run › When the Game Stops** (<Kbd keys="Mod+," />) to **Always ask**, **Keep Changes**, or **Discard Changes**. The command palette also has **Stop and Save Changes** and **Stop Without Saving**, and **Stop** from the palette always asks.
+
+In the Inspector, a value you changed while the game runs shows a `*`. It turns gray once the game changes the value again.
+
+## One view, or Scene and Game
+
+By default [one view](/studio/scene-and-game) shows the published screen, and edits when you pick a node. Run shows the game, and Stop goes back to what you were editing.
+
+Click **Split Into Tabs** beside it to edit in a **Scene** tab and play in a **Game** tab (**App** in an app), like Godot and Unity. **Merge Into Scene tab** puts them back in one tab; hold <Kbd keys="Alt" /> to merge into Game instead. To always keep them apart, turn on **Settings › Editor › Always Separate Scene and Game**.
+
+With them split, Run brings Game forward, and Stop goes back to Scene if Run took its place. If Game is closed, Run opens it; turn off **Settings › Run › Open Game on Run** to leave it closed.
+
+## When it can't run
+
+If a script has a problem, like a type error, Run doesn't start. The Run button gets a red dot, a **Can't run yet** banner shows over the view, and Console lists each problem with a link to its block. Fix them and run again; [Problems](/studio-tools/console-and-problems#problems) shows them before you run.
+
+An error while a script runs shows an **Error while running** banner and a line in Console. **Show** opens the block where it happened.
+
+A project with nothing in it says so in Console: there's nothing to run until a scene has a node.
+
+## Before Run starts
+
+If the project has variables an extension keeps, like Cloud variables, Run first waits for the extension to fetch their values.

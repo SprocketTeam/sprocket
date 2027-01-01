@@ -1,0 +1,109 @@
+---
+title: Testing
+description: Which kind of test to write, and how to check the studio without pointing at pixels.
+---
+
+Most of Sprocket's tests run without a browser, so they're quick. Write a test that fails without your change, and pick the first kind here that can show it:
+
+| What changed | Test |
+| ------------ | ---- |
+| The language, the store, merges, or anything without a page | A plain test with `vite-plus/test` |
+| What a project does when it runs | `AppSession`, the engine that plays projects |
+| Focus, keys, picking, or drags in a component | [`mount`](#test-a-component), in jsdom |
+| Roles, names, and keys of a finished widget | [`checkPattern`](#check-a-pattern) |
+| Something on screen in the open studio | [The agent bridge](#use-the-open-studio), in a development build |
+
+Tests are in each package's `tests` folder. `vp test` runs them, and `vp test rowList` runs the files with that name.
+
+## Test a component
+
+`@ui-sdk/core/testing` runs a primitive in jsdom, with real focus and key presses. Give it a definition from `@sprocket/ui/lib`, its options, and a little markup:
+
+```ts
+// @vitest-environment jsdom
+import { mount } from "@ui-sdk/core/testing";
+import { rowList } from "@sprocket/ui/lib/row-list";
+import { expect, test } from "vite-plus/test";
+
+test("Down goes to the next row", async () => {
+  const list = mount(
+    rowList,
+    { mode: "multiple" },
+    `<root role="listbox" aria-label="Files" tabindex="-1">
+      <item value="a" label="a" role="option">a</item>
+      <item value="b" label="b" role="option">b</item>
+    </root>`,
+  );
+  try {
+    list.part("item", "a")!.focus();
+    await list.keys("ArrowDown");
+    expect(document.activeElement).toBe(list.part("item", "b"));
+  } finally {
+    list.unmount();
+  }
+});
+```
+
+- `part(slot, key)` finds an element, `state` reads the state, and `changes` lists each change with its reason and whether a key, a mouse, or code made it.
+- `click`, `keys`, `type`, `hover`, and `drag` do what a person does. Focus a field before you call `type`.
+- `announced` has what a screen reader was told. Wait for it with `settle()`.
+- Always call `unmount`.
+- For shortcut labels, call `setPlatform("apple")` or `setPlatform("other")`, so the test doesn't depend on your computer.
+
+`apps/studio/tests/rowList.test.ts` has many examples.
+
+## Check a pattern
+
+`checkPattern` checks a rendered widget against the pattern that it follows: its roles, names, states, and keys. It throws one error that lists every problem.
+
+```ts
+import { checkPattern, settle } from "@ui-sdk/core/testing";
+
+await user.click(screen.getByRole("button", { name: "Options" }));
+await act(settle);
+await checkPattern(screen.getByRole("menu"), "menu");
+```
+
+It knows `listbox`, `menu`, `menubar`, `tabs`, `radio-group`, `toolbar`, `tree`, `dialog`, `alertdialog`, `disclosure`, `accordion`, `combobox`, `slider`, `switch`, and `checkbox`. Open a menu or a dialog first. It also presses an item in a menu, so give it one that's safe to run.
+
+## Use the open studio
+
+In development, `window.__SPROCKET_AGENT__` reads and uses the studio through its components and commands. Use it from the browser's console, or give it to a coding agent. A few small answers take the place of a screenshot for each step.
+
+```ts
+const studio = window.__SPROCKET_AGENT__;
+
+studio.commands(); // every command: its id, title, and why it's off
+studio.run("run"); // runs one by its id
+
+studio.snapshot(); // the components on screen, their state, and their actions
+await studio.query({ within: "Region", text: "Europe" }); // the items of one list
+await studio.act({
+  steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }],
+});
+```
+
+- Prefer `run` to pressing buttons: nearly everything in the studio is a command.
+- `ref` takes a label or a `ref` from the snapshot. When a label fits more than one component, the error lists them.
+- Put several steps in one `act`. They run in order, and it stops at the first that fails and says why.
+- A snapshot has only ui-sdk components, up to 100 of them. The block canvas, the scene, and plain links aren't in it.
+
+Use screenshots for what has to be seen: spacing, colors, and motion. The bridge is never in a build, and a build that has it fails.
+
+## See what changes
+
+`observe` reports every change in ui-sdk's components, with the old and new values, the reason, and what made it. It's useful to find out who closed a popup or set a value. Start it before the page renders, for example at the top of `studio.tsx`, and take it out again before you commit:
+
+```ts
+import { observe } from "@ui-sdk/core/observe";
+
+observe((change) => console.log(change.label, change.key, change.previous, change.value, change.reason), {
+  within: () => document.querySelector("#settings"),
+});
+```
+
+- `within` limits it to one part of the page, and that part can appear later.
+- A drag reports one change, when it ends. `live: true` reports each step.
+- After an `await`, a change counts as made by code. To keep the source of the press that started it, wrap the change in `withSource`.
+
+The full guides come with the package, in `packages/ui/node_modules/@ui-sdk/core/docs`: search `core.md` for "Testing" and "Observe".

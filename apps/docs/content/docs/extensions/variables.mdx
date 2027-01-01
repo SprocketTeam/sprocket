@@ -1,0 +1,59 @@
+---
+title: Kinds of variable
+description: Add a kind of saved variable and keep its values somewhere else, like Cloud variables.
+---
+
+A kind of variable (permission `variables`) is a choice people get when they make a saved variable. Cloud Blocks adds **Cloud variable** this way: a saved variable that's also kept with the person's Sprocket account.
+
+```ts
+Sprocket.register({
+  // …
+  permissions: ["variables", "account", "storage"],
+  contributes: {
+    variables: [
+      {
+        id: "cloud",
+        title: "Cloud variable",
+        description: "Kept with your Sprocket account, on every device you sign in on.",
+      },
+    ],
+  },
+});
+```
+
+- `id`: 2 to 21 lowercase letters and digits, starting with a letter. Not `saved`.
+- `title`: what one is called, shown when someone picks it.
+- `description`: where it's kept, shown beside it.
+- Up to 3 kinds per extension.
+
+## Reading and writing values
+
+The variables of your kind are saved variables like any other: the app reads and sets them, and they're saved on this device. Their keys start with `$<id>:`, like `$cloud:Store.tasks`. Values are JSON text. `Sprocket.variables` reads and changes them in the open project, and no other variables.
+
+| Call                         | What it does                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------- |
+| `read(kind)`                 | Resolves with `{ project, values }`: the open project's id and each value by key               |
+| `write(kind, values)`        | Sets values by key; `null` removes one                                                         |
+| `onDidChange(kind, handler)` | Runs after the app changes some, with the keys that changed. Changes in one step come together |
+| `onWillRun(handler)`         | Runs before the project runs. Run waits for it, up to 2 seconds                                |
+
+This is how Cloud keeps values in step, cut down:
+
+```ts
+Sprocket.variables.onDidChange("cloud", async () => {
+  const { project, values } = await Sprocket.variables.read("cloud");
+  await Sprocket.account.fetch(`/${project}`, { method: "POST", body: { values } });
+});
+
+Sprocket.variables.onWillRun(async () => {
+  const { project } = await Sprocket.variables.read("cloud");
+  const reply = await Sprocket.account.fetch(`/${project}`);
+  if (reply.status !== 200) return;
+  const { values } = reply.body as { values: Record<string, string> };
+  await Sprocket.variables.write("cloud", values);
+});
+```
+
+Keep values that haven't been sent yet in `Sprocket.storage`, so they survive a reload or being offline. Cloud waits 0.8 seconds after the last change before sending, so a loop that sets a variable sends once.
+
+`Sprocket.account` reaches only a server part Sprocket runs for the extension, and today only Cloud has one; see [Storage, network, and links](/extensions/services#your-sprocket-account). With `network` and `hosts`, `fetch` can keep values on a server of yours instead.

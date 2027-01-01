@@ -1,0 +1,16 @@
+{
+  "title": "Running and debugging",
+  "pages": [
+    "index",
+    "play-mode",
+    "live-edits",
+    "game-view",
+    "console-and-problems",
+    "debugger",
+    "saved-data",
+    "signals-panel",
+    "performance",
+    "discover",
+    "tests"
+  ]
+}

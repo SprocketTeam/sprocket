@@ -1,0 +1,84 @@
+---
+title: Camera
+description: Follow the player with a Camera2D, zoom, stop at the world's edges, and scroll backgrounds slower.
+---
+
+Without a camera, the screen shows the scene from (0, 0). Add a **Camera2D** and the screen looks where it is instead: its position is the middle of the view.
+
+## Follow the player
+
+Put the Camera2D inside the player. Its position is measured from the player, so it moves with them, and the view follows. Leave it at (0, 0) to keep the player in the middle.
+
+In the Scene view, a camera is a small grip with a dashed outline of what it will show.
+
+## Props
+
+| Prop          | Default | What it does                                                                    |
+| ------------- | ------- | ------------------------------------------------------------------------------- |
+| `current`     | true    | Whether the screen uses this camera. With several, the first current one wins.  |
+| `zoom`        | 1       | 2 shows things twice as big; 0.5 shows twice as much.                           |
+| `offset`      | 0, 0    | Moves the view from the camera, past its limits too.                            |
+| `rotation`    | 0       | Turns the view clockwise, in degrees.                                           |
+| `smoothing`   | off     | The view catches up to the camera instead of jumping: 5 is gentle, 20 is quick. |
+| `limitLeft`   | off     | The world's left edge, in game pixels. The view doesn't go past it.             |
+| `limitTop`    | off     | The world's top edge.                                                           |
+| `limitRight`  | off     | The world's right edge.                                                         |
+| `limitBottom` | off     | The world's bottom edge.                                                        |
+
+## Limits
+
+Set the limits to the edges of your level and the view stops there instead of showing empty space. A world smaller than the view is centered. With limits set, [Physics](/games/physics) keeps bodies inside them instead of the first screen.
+
+Levels of different widths can set the limit when they start. The Platformer does it from the level's size:
+
+```ts
+Player.worldWidth = widthOf("Levels");
+```
+
+and the player's script copies it to its camera every frame:
+
+```ts
+Camera.limitRight = this.worldWidth;
+```
+
+## Presses with a camera
+
+When the camera has moved, a press on the screen still says where in the world it landed, so `pressed(x, y)` and dragging work in world positions.
+
+## Parallax
+
+Every 2D node has `scroll`: how much it moves when the camera does.
+
+- `1` moves with the world, as normal.
+- `0` stays put on the screen, like a sun in the sky.
+- In between drifts slower than the world, like hills far away (`0.4`) or clouds (`0.1`).
+
+Put background layers at lower `scroll` values to give a flat game depth.
+
+## Moving the camera from a script
+
+A camera is a node like any other: set, change, or tween its properties, in blocks or in code.
+
+```ts
+Camera.position.x = 400;
+Camera.offset.y = -40;
+tween(Camera, { zoom: 2 }, 0.5, "easeOut");
+tween(Camera, { rotation: 10 }, 0.5, "easeOut");
+```
+
+- `position` moves the camera itself. The view stays inside the limits and follows with `smoothing`.
+- `offset` moves only the view, right away and past the limits, like looking ahead of the player.
+- `zoom` looks closer or further.
+- `rotation` turns the view. The world turns the other way on the screen, and controls on the screen stay upright.
+
+## Camera shake
+
+`shake [Camera] by (8) for (0.3) seconds`, `Camera.shake(8, 0.3)`, shakes what the camera shows less and less, like after an explosion. The first number is how many pixels it moves at first. Controls on the screen stay put, and nothing shakes for people who turned on Reduce Motion. Only the camera the screen uses shows its shake.
+
+## Hit stop
+
+`freeze game for (0.1) seconds`, `hitStop(0.1)`, holds the whole game still for a moment, so a hit feels stronger. Sounds keep playing.
+
+## HUD
+
+Controls at the top of a 2D scene stay on the screen while the camera moves. Put score labels, health bars, and pause menus there.

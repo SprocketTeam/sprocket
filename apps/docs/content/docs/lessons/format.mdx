@@ -1,0 +1,39 @@
+---
+title: Lesson format
+description: The shape Academy's lessons have, to reuse in your course.
+---
+
+Your extension decides what a lesson looks like. Academy's format is in `@sprocket/course`, and it maps straight onto the extension API, so it's a good one to copy.
+
+## Lesson
+
+| Field        | Type             | What it is                                                                                  |
+| ------------ | ---------------- | ------------------------------------------------------------------------------------------- |
+| `id`         | `string`         | Unique in the course; also its link, `/x/<extension id>/<id>`                               |
+| `title`      | `string`         | Shown in the panel and as the project's name                                                |
+| `summary`    | `string`         | A line under the title                                                                      |
+| `group`      | `string`         | Where it sits in the course, like "First steps". Shown above the title                      |
+| `starter`    | project          | The project a learner starts from: what Save writes to a `.sprocket` file, or its `project` |
+| `solution`   | project          | A finished project, in the starter's format, that passes every check                        |
+| `steps`      | `LessonStep[]`   | Numbered instructions                                                                       |
+| `checks`     | `LessonCheck[]`  | Tests of the learner's project                                                              |
+| `outcome`    | `string`         | What the learner can do now, shown once every check passes                                  |
+| `blocks`     | `string[]`       | Only these blocks show in the add-block menu. Leave it out for every block                  |
+| `layout`     | `WorkspaceViews` | Which studio views it shows. Everything shows unless it's set to `false`                    |
+| `extensions` | `string[]`       | Installed extensions that work in the lesson, by id. None if left out                       |
+
+`starter`, `layout`, `blocks`, and `extensions` go straight into [`workspace.open`](/lessons/starters). Keep `solution` out of what learners can read: in a sandboxed extension, everything in the file is readable.
+
+## LessonStep
+
+<auto-type-table path="../../../../../packages/course/src/types.ts" name="LessonStep" />
+
+## LessonQuestion
+
+<auto-type-table path="../../../../../packages/course/src/types.ts" name="LessonQuestion" />
+
+## LessonCheck
+
+<auto-type-table path="../../../../../packages/course/src/types.ts" name="LessonCheck" />
+
+A check's `steps` are the same [test steps](/api/testing) `Sprocket.app.test` runs, so a check is an [`AppTest`](/api/testing#apptest) with a description and a hint.

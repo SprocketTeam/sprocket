@@ -1,0 +1,110 @@
+---
+title: Sign in with Sprocket
+description: Let people sign in to an app you put on the web, so their cloud variables follow them.
+---
+
+An app you export keeps its cloud variables on each person's device. With an app ID, people can sign in to it with their Sprocket account, and their cloud variables are the same on every device.
+
+You need a project that uses [cloud variables](/support/cloud), and a web host with `https://` for the exported page.
+
+## Set it up
+
+<Steps>
+<Step>
+
+In the studio, open the project's settings. Under **Sign in with Sprocket**, choose **Make an App…**. The Apps page opens with the project's name and ID filled in.
+
+</Step>
+<Step>
+
+Under **Web addresses**, enter the full address where people will open the page, like `https://example.com/tasks/`. Choose **Create App**.
+
+</Step>
+<Step>
+
+Copy the app ID, and paste it into **appId** in the project's settings.
+
+</Step>
+<Step>
+
+Choose **File › Export…**, pick **Web Page** or **Website**, and put what you get at the address you entered.
+
+</Step>
+</Steps>
+
+The page now has a **Sign In with Sprocket** button in its corner.
+
+<Callout title="The address has to match exactly">
+  `https://example.com/tasks/` and `https://example.com/tasks/index.html` are two addresses. If
+  people can open both, enter both, one on each line. To test on your computer, add an address like
+  `http://localhost:8080/tasks.html`.
+</Callout>
+
+## What people see
+
+The button opens Sprocket, which shows your app's name, the site it's on, your username, and what the app gets. When they choose **Allow**, they come back to your page signed in.
+
+Your app gets:
+
+- their username, which the [**username** block](/support/cloud) reads
+- an ID for them that only your app sees
+- their cloud variables, for this project only
+
+It never gets their name, email, password, projects, or anything else in their account.
+
+- Cloud variables saved before someone signed in go up to their account. If the account already has a value, the account's value stays.
+- **Sign Out**, under their username, sends what's waiting and removes their values from the device.
+- Their Account page lists the app under **Connected apps**. **Disconnect** signs them out of it everywhere, and what they saved stays in their account.
+
+## When people can't sign in
+
+These pages have no sign-in button, and cloud variables stay on the device:
+
+- a file opened from a folder, because Sprocket has no web address to come back to
+- a page inside another site's page, like an embed
+- a page without `https://`, except on `localhost`
+
+Accounts that belong to an organization can't sign in to apps.
+
+## Change or delete an app
+
+Your apps are on the [**Apps** page](https://sprocket.ethen.net/dashboard/apps). You can change an app's name and web addresses, but not its project. After you delete an app, everyone is signed out of it and its app ID stops working. What people saved stays in their accounts.
+
+You can have 20 apps. An app's name can't have "Sprocket" in it, because the sign-in page belongs to Sprocket.
+
+## Use it in your own code
+
+Sign in with Sprocket is OAuth 2.1 with an authorization code and PKCE. An app has no secret, because its code runs in people's browsers.
+
+| Address | What it does |
+| --- | --- |
+| `https://sprocket.ethen.net/api/auth/oauth2/authorize` | Asks the person, then goes back to your page with a code |
+| `https://sprocket.ethen.net/api/auth/oauth2/token` | Trades a code or a refresh token for tokens |
+| `https://sprocket.ethen.net/api/auth/oauth2/revoke` | Ends a token |
+| `https://sprocket.ethen.net/api/auth/apps/me` | The person's `id` and `username` |
+| `https://studio.sprocket.ethen.net/api/x/sprocket.cloud-blocks/<project ID>` | Their cloud variables: `GET` reads them, and `POST` changes them |
+
+| Scope | What it opens |
+| --- | --- |
+| `profile` | `/apps/me` |
+| `cloud` | Cloud variables, for the app's project only |
+| `offline_access` | A refresh token, so people stay signed in |
+
+An access token lasts an hour. Send it as `Authorization: Bearer <token>`.
+
+`apps/studio/src/player/signIn.ts` in Sprocket's code does all of this in a browser. It needs no other file, so you can copy it into your app.
+
+```ts
+const sprocket = new SprocketSignIn({
+  app: "your app ID",
+  site: "https://sprocket.ethen.net",
+});
+
+await sprocket.finish();
+if (sprocket.user) greet(sprocket.user.username);
+else button.onclick = () => sprocket.signIn();
+```
+
+## In a Void app
+
+[Export to Void](/apps/export-to-void) puts this in the app it makes, with the app ID from the project's settings. Cloud variables are then in that app's own database, not in Sprocket.

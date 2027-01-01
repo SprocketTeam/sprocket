@@ -1,0 +1,55 @@
+---
+title: Layout
+description: Arrange controls in rows, columns and grids, size them, and place them on top of the page.
+---
+
+Pages are laid out the way the web is: controls flow in rows and columns, and the page is responsive, so it fits a phone and a desktop. The properties use CSS's names and work like CSS.
+
+## Layouts
+
+| Layout      | Arranges its children                                                              |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `Container` | In a column or a row (`direction`), with `gap`, `align`, `justify` and `wrap`, like flexbox. |
+| `Grid`      | In rows of equal `columns`, with `gap`.                                            |
+| `Center`    | In the middle.                                                                     |
+| `Scroll`    | Scrolling when they don't fit.                                                     |
+| `Panel`     | In a card with a border and padding.                                               |
+| `Form`, `Field`, `List`, `Dialog` | See [Using controls](/apps/controls).                        |
+| `Subpages`  | Shows the page's current subpage. See [Subscenes and subpages](/scenes/subscenes). |
+
+Every layout has `maxWidth`: the widest it gets, staying centered. A page's root Container with `maxWidth` 480 reads well on a desktop and still fills a phone.
+
+A control's `expand` makes it take the spare room in its row or column: a Subpages node with `expand` on fills the space between a header and a tab bar.
+
+## Size
+
+The **Size** group sets `width` and `height`, and `minWidth`, `minHeight` and `maxHeight`. A size is a length:
+
+- a number is pixels: `120`
+- a percentage of the layout: `50%`
+- `auto` fits the content or fills the layout; `fit-content`; `none` for no limit
+
+`rem`, `em`, `vw` and `vh` work too.
+
+## Position
+
+The **Position** group takes a control out of the flow or nudges it:
+
+| `position` | What it does                                                                           |
+| ---------- | -------------------------------------------------------------------------------------- |
+| `static`   | In the flow of the page.                                                               |
+| `relative` | In the flow, nudged by `left` and `top`.                                               |
+| `absolute` | Out of the flow, placed inside the nearest layout by `left`, `top`, `right` and `bottom`. |
+| `sticky`   | In the flow, but sticks at `top` while scrolling.                                      |
+
+An absolute control is pinned by `anchor`, like Godot's layout presets: `top-left`, `top`, `bottom-right` and the rest, or `fill` to stretch it to every edge. Its sides are then distances from those edges. The Tasks app's tab bar is absolute, anchored `bottom`.
+
+`alignSelf` lines one control up differently from the rest of its Container, or in its Grid cell. `zIndex` decides what's on top when controls overlap.
+
+## Spacing and the box
+
+The **Box** group sets `padding` and `margin` (each with `x` and `y`), `background`, `borderWidth`, `borderColor`, `borderRadius` and `shadow`. Empty means the control's usual value.
+
+## Where to set them
+
+Set these on one control in the Inspector, or once for many controls with a [style](/apps/styles).

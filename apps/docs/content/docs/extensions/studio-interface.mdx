@@ -1,0 +1,212 @@
+---
+title: Studio interface
+description: Add to the studio's chrome without writing HTML.
+---
+
+import { Alert, AlertDescription, AlertTitle } from "@sprocket/ui/chrome/alert";
+import { Button } from "@sprocket/ui/chrome/button";
+import { Progress } from "@sprocket/ui/chrome/progress";
+import { Separator } from "@sprocket/ui/chrome/separator";
+
+Everything an extension shows is declared in its manifest and rendered by the studio, so it matches the studio's look and can't run its own code in the page.
+
+## Commands
+
+Declare a command in `contributes.commands` and register its handler with `Sprocket.commands.register` (permission `commands`):
+
+```ts
+Sprocket.register({
+  // …
+  permissions: ["commands"],
+  contributes: {
+    commands: [{ id: "resetStats", title: "Reset download count", keybinding: "Mod+Shift+K" }],
+  },
+});
+
+Sprocket.commands.register("resetStats", () => {
+  downloads = 0;
+});
+```
+
+A command shows in the command palette and the Extensions menu. It can also have:
+
+- `menu`: also show in a studio menu, `File`, `Edit`, `View`, or `Run`.
+- `keybinding`: a default shortcut people can change in **Keyboard Shortcuts**. `Mod` is ⌘ on a Mac and Ctrl elsewhere, so `Mod+Shift+K` is <Kbd keys="Mod+Shift+K" />. For a different shortcut on some platforms, give an object: `{ default: "Ctrl+Alt+K", mac: "Mod+Alt+K" }`. It can name `mac`, `win`, and `linux`, and the others use `default`.
+- `icon`: one of the [named icons](/api/contributions#statusbaritem).
+- `when` and `disabledWhy`: below.
+
+An extension can have up to 20 commands.
+
+### When clauses
+
+`when` reads the extension's own keys, set with `Sprocket.context.set(key, value)`. Keys are joined with `&&` and negated with `!`, up to 8 of them: `"lessonOpen && !checking"`. A key is true when its value is anything but `false`, `0`, `""`, or `null`.
+
+```ts
+Sprocket.context.set("lessonOpen", true);
+```
+
+While `when` doesn't hold, the command is hidden. Give it a `disabledWhy` to keep it in menus and the palette, disabled, with that sentence beside it:
+
+```ts
+{ id: "check", title: "Check My Work", when: "lessonOpen", disabledWhy: "Open a lesson first." }
+```
+
+Panels take a `when` clause too: they're offered in **View** only while it holds.
+
+### Quick picks
+
+`Sprocket.window.showQuickPick` shows a searchable list in the command palette and resolves with the picked item's `id`, or nothing if it was dismissed:
+
+```ts
+const picked = await Sprocket.window.showQuickPick({
+  title: "Open Recipe",
+  placeholder: "Search recipes",
+  items: recipes.map((r) => ({ id: r.id, label: r.title, detail: r.time, icon: "book" })),
+});
+```
+
+## Panels
+
+Declare a panel in `contributes.panels` and fill it with `Sprocket.panels.render(id, view)` (permission `panels`). A view is a list of parts, not HTML:
+
+```ts
+Sprocket.panels.render("stats", [
+  {
+    type: "table",
+    rows: [
+      ["Pages", "3"],
+      ["Characters", "18,204"],
+    ],
+  },
+  { type: "progress", value: 0.6, label: "Daily limit" },
+  { type: "separator" },
+  { type: "button", label: "Reset", action: "reset" },
+]);
+Sprocket.panels.onAction("stats", (action) => {
+  if (action === "reset") reset();
+});
+```
+
+The studio renders it with its components, the same ones as here:
+
+<Preview title="Downloads" panel>
+  <table className="w-full text-left">
+    <tbody>
+      <tr className="border-b">
+        <th className="py-1 pr-4 font-medium">Pages</th>
+        <td className="py-1 text-right text-muted-fg tabular-nums">3</td>
+      </tr>
+      <tr>
+        <th className="py-1 pr-4 font-medium">Characters</th>
+        <td className="py-1 text-right text-muted-fg tabular-nums">18,204</td>
+      </tr>
+    </tbody>
+  </table>
+  <div className="grid gap-1.5">
+    <span className="text-xs text-muted-fg">Daily limit</span>
+    <Progress value={60} aria-label="Daily limit" />
+  </div>
+  <Separator />
+  <Button size="sm" variant="outline" className="self-start">
+    Reset
+  </Button>
+</Preview>
+
+Parts include `title`, `text`, `markdown`, `steps`, `video`, `choice`, `results`, `callout`, `list`, `table`, `grid`, `graph`, `log`, `row`, `select`, `progress`, `badge`, `button`, `link`, `path`, and `separator`. All of them are listed in [Panels and dialogs](/api/panels). A `callout` looks like this:
+
+<Preview>
+  <Alert className="border-success/10 bg-success/5 text-success">
+    <AlertTitle>All checks passed</AlertTitle>
+    <AlertDescription className="text-success">Nice work.</AlertDescription>
+  </Alert>
+</Preview>
+
+- `location`: `editor` opens beside the scripts (the default), `side` stacks with Game, `bottom` is a tab beside Output and Assets, `activity` adds a button to the activity bar that opens the panel in the left side bar, and `devtools` is a tab in Devtools (below).
+- `render(id, { body, footer })` keeps the footer in place while the body scrolls.
+- `onOpen` runs when the panel opens, and `onClose` when it closes; `reveal` opens it or brings it to the front.
+- `onAction` gets the `action` of what was pressed: a button, a title action, a `path` row, a choice (`<action>:<index>`), or a `select` (`<action>:<value>`). Render again to show what changed.
+- Up to 5 panels and 200 parts per view.
+
+### Devtools tabs
+
+**Devtools** is a built-in extension that everyone has: a panel in the bottom bar for seeing what a project does while it runs. Open it with **View › Open View › Devtools**. A panel with the location `devtools` is a tab in it, beside Logs and the ones from Networking.
+
+<Callout title="Not Sprocket Devtools">
+  [Sprocket Devtools](/development/devtools) is a different panel, for people who work on Sprocket's code. Only a studio run from source has it, and `contributes.devtools` adds [buttons there](/extensions/develop#internal-tools), not tabs here.
+</Callout>
+ The `graph` and `log` parts are made for this:
+
+```ts
+Sprocket.panels.render("queue", [
+  {
+    type: "graph",
+    label: "What's in the queue",
+    nodes: [
+      { id: "app", label: "This app", column: 0 },
+      { id: "queue", label: "Queue", detail: "3 waiting", column: 1 },
+    ],
+    links: [{ from: "app", to: "queue", active: true }],
+  },
+  { type: "log", items: [{ time: Date.now(), way: "out", text: "Added a job" }] },
+]);
+```
+
+- Render only between `onOpen` and `onClose`, and a few times a second at most. Each `render` replaces the whole view.
+- A `log` shows up to 500 items in the order you give them, so put the newest first.
+- When someone turns the Devtools extension off, its tabs are hidden.
+
+### Logs
+
+`Sprocket.log` writes a line in the **Logs** tab of Devtools. It needs no permission. The level is `info` (the default), `warning`, or `error`:
+
+```ts
+Sprocket.log("Loaded 12 sounds");
+Sprocket.log("The server is slow", "warning");
+```
+
+A line can be up to 500 characters, and the same line twice in a row counts up. Logs also lists the extension's errors, what it did, and what was blocked. They are kept until the page reloads.
+
+### Dialogs
+
+`Sprocket.window.showDialog` (permission `panels`) shows a dialog made of the same parts. It resolves with the pressed button's `action`, or nothing if it was dismissed:
+
+```ts
+const action = await Sprocket.window.showDialog({
+  title: "Reset the count?",
+  body: [{ type: "text", text: "Pages and characters go back to 0." }],
+  buttons: [
+    { label: "Cancel", action: "cancel" },
+    { label: "Reset", action: "reset", primary: true },
+  ],
+});
+if (action === "reset") reset();
+```
+
+`size: "large"` makes it wider, for steps or a table. See [`DialogOptions`](/api/panels#dialogoptions).
+
+## Status bar
+
+Declare items in `contributes.statusBar` (permission `statusBar`), up to 5:
+
+```ts
+statusBar: [
+  {
+    id: "downloads",
+    text: "0 downloaded",
+    icon: "network",
+    alignment: "right",
+    tooltip: "Web Tools",
+    command: "resetStats",
+  },
+],
+```
+
+Change an item's `text`, `tooltip`, or `visible` while the extension runs:
+
+```ts
+Sprocket.statusBar.update("downloads", { text: `${downloads} downloaded` });
+```
+
+- `alignment`: `left` (the default) or `right`. A higher `priority` sits closer to the edge of its side.
+- `command`: runs when the item is clicked. One of the extension's own, or a studio command: `run`, `stop`, `fullscreen`, `panel.output` or `panel.preview`. Without one, the item is plain text.
+- An update can only name an item the manifest declares.

@@ -1,0 +1,54 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# dotenv environment variable files
+.env
+.env.*
+!.env.example
+
+# Editor directories and files
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.zed/*
+!.zed/settings.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# AI agent worktrees
+.claude/worktrees/
+
+# blah
+.vault
+
+# Void codegen and local state
+.void
+
+# TanStack Start / deploy output
+.tanstack
+.nitro
+.output
+.wrangler
+
+# Playwright
+test-results/
+playwright-report/
+
+# Void writes this on every dev run and deploy, from void.config.ts and void.lock.json
+.void-wrangler.jsonc

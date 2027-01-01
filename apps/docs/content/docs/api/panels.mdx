@@ -1,0 +1,61 @@
+---
+title: Panels and dialogs
+description: The parts a panel or dialog is made of.
+---
+
+A view is a list of parts, or `{ body, footer }` to keep a footer in place while the body scrolls. The studio renders every part itself; there's no HTML.
+
+| Part        | Fields                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| `heading`   | `text`                                                                                                       |
+| `title`     | `text`, `eyebrow`, `eyebrowHref` (https), `summary`, `actions` (icon buttons: `icon`, `label`, `action`)     |
+| `text`      | `text`, `muted`                                                                                              |
+| `markdown`  | `text`. Links open in a new tab; HTML isn't allowed                                                          |
+| `steps`     | `items`: each a `title`, Markdown `body`, `done`, and `parts` of its own                                     |
+| `video`     | `url` (YouTube, Vimeo, or an https `.mp4`/`.webm`), `title`                                                  |
+| `choice`    | `prompt`, `choices`, `action`; picking sends `<action>:<index>`. Send back `picked`, `correct`, and `explain` |
+| `results`   | `items`: test rows (below)                                                                                   |
+| `callout`   | `tone` (`success`, `info`, `warning`), `title`, `text`                                                       |
+| `list`      | `items`                                                                                                      |
+| `table`     | `rows`: name and value pairs                                                                                 |
+| `grid`      | `columns`, `rows` (a cell is text or `{ status, label }`), `csv` (a file name: adds Copy and Save as CSV)    |
+| `progress`  | `value` from 0 to 1, `label`                                                                                 |
+| `graph`     | `label`, `nodes` (boxes in columns), `links` (lines between them) |
+| `log`       | `items`: things that happened (below) |
+| `row`       | `parts` side by side; not another row |
+| `select`    | `label`, `action`, `value`, `options` (`value`, `label`); picking sends `<action>:<value>` |
+| `badge`     | `text`                                                                                                       |
+| `button`    | `label`, `action`, `variant` (`default`, `outline`, `success`), `icon`, `hint`, `end`                        |
+| `link`      | `label`, `href` (https), `end`                                                                               |
+| `path`      | `groups` of rows: `label`, `detail`, `status` (`done`, `current`, `open`, `soon`), `action`                  |
+| `separator` |                                                                                                              |
+
+## ResultItem
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="ResultItem" />
+
+## StepItem
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="StepItem" />
+
+## GraphNode
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="GraphNode" />
+
+## GraphLink
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="GraphLink" />
+
+## LogItem
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="LogItem" />
+
+## DialogOptions
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="DialogOptions" />
+
+## QuickPickOptions
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="QuickPickOptions" />
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="QuickPickOption" />

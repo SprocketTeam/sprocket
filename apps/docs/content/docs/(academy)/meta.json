@@ -1,0 +1,7 @@
+{
+  "title": "Academy and lessons",
+  "root": true,
+  "description": "Sprocket's courses, and lessons for a class",
+  "icon": "academy",
+  "pages": ["../academy", "../lessons"]
+}

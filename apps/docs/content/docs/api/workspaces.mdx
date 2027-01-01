@@ -1,0 +1,46 @@
+---
+title: Workspaces
+description: Workspaces an extension adds, projects it opens as its own, and Source Control.
+---
+
+## WorkspaceContribution
+
+A workspace in the manifest's `contributes.workspaces`. It needs the `workspaces` permission. People find it under **Extensions** in the Workspaces menu.
+
+```ts
+workspaces: [
+  {
+    id: "pixel",
+    title: "Pixel Art",
+    icon: "palette",
+    hidePanels: ["debugger", "mixer"],
+    keepOpenEditors: true,
+  },
+];
+```
+
+<auto-type-table path="../../../../../packages/lang/src/extensions/workspaces.ts" name="WorkspaceContribution" />
+
+## WorkspaceLayout
+
+<auto-type-table path="../../../../../packages/lang/src/extensions/workspaces.ts" name="WorkspaceLayout" />
+
+## WorkspaceOptions
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="WorkspaceOptions" />
+
+## WorkspaceViews
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="WorkspaceViews" />
+
+## WorkspaceSnapshot
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="WorkspaceSnapshot" />
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="RepoSnapshot" />
+
+## SourceControlState
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="SourceControlState" />
+
+`onDidChange` gets one of: `{ kind: "commit", oid, message }`, `{ kind: "checkout", ref }`, `{ kind: "branch", name }`, `{ kind: "merge", branch }`, or `{ kind }` for `stash`, `unstash`, `discard`, and `restore`.

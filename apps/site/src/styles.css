@@ -1,0 +1,12 @@
+@import "@sprocket/ui/globals.css";
+
+/* A name or a title that goes somewhere, which only shows it's a link when pointed at. `link` is for the ones in text. */
+@utility link-quiet {
+  @apply motion-hover underline-offset-2 hover:text-fg hover:underline focus-visible:rounded-sm focus-visible:outline-2;
+}
+
+/* Firefox has no property for it, and a picture there can still be dragged. */
+@utility drag-none {
+  -webkit-user-drag: none;
+  user-select: none;
+}

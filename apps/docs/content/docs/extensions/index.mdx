@@ -1,0 +1,80 @@
+---
+title: What extensions are
+description: What an extension can add to the studio, and what the sandbox stops.
+---
+
+An extension is one `.ts` or `.js` file that calls `Sprocket.register()` once. You need only a text editor to write one: there's nothing to install and no build step.
+
+## What you can make
+
+| You want | Use |
+| -------- | --- |
+| Blocks for people's projects, with the TypeScript each one prints | [Blocks](/extensions/blocks) |
+| Commands in the command palette and menus, with keyboard shortcuts | [Commands](/extensions/studio-interface#commands) |
+| Panels and dialogs made of text, tables, buttons, videos, and graphs | [Panels](/extensions/studio-interface#panels) |
+| A tab beside Logs that shows what a project does while it runs | [Devtools tabs](/extensions/studio-interface#devtools-tabs) |
+| Text in the status bar | [Status bar](/extensions/studio-interface#status-bar) |
+| A color theme for the studio and its blocks | [Color themes](/extensions/themes) |
+| A kind of saved variable that you keep somewhere else | [Kinds of variable](/extensions/variables) |
+| Requests to a website or your server | [Network](/extensions/services#network) |
+| Data that stays in the browser | [Storage](/extensions/services#storage) |
+| Tests that press, type, and read the open project | [Testing](/extensions/testing) |
+| Projects that open from a link | [Workspaces](/extensions/services#workspaces) |
+| Something that other extensions can add to | [Contribution points](/extensions/contribution-points) |
+
+## What the sandbox stops
+
+An imported extension runs apart from the studio, so some things aren't possible:
+
+- **No HTML, CSS, or images in the studio.** Panels are made of [parts](/api/panels) that the studio renders. Icons come from its list, and a theme only sets the colors that the studio lists.
+- **No page.** The code runs in a worker, so there's no `document`, `window`, or `localStorage`, and packages that need them don't work.
+- **No loading code.** `import` of another file, `import()`, `eval`, and `new Function` don't work. [Bundle](/extensions/first-extension#more-than-one-file) what you need into the one file.
+- **Limited requests.** `fetch` needs the `network` permission. It sends `GET` and `POST` with text, and gets text back. There are no WebSockets, cookies, or headers of your own besides `Content-Type`, and in the browser the site has to allow requests from other sites (CORS).
+- **No other projects.** An extension reads and changes only the projects that it opened itself. In the open project it can run tests, read Source Control, and keep the values of its own kinds of variable, each with a permission.
+- **No C-blocks.** Blocks that wrap other blocks are only in built-in extensions for now.
+
+[Permissions and the sandbox](/extensions/permissions) has the details, and [Limits](/api#limits) has the numbers.
+
+## How one runs
+
+- TypeScript is turned into JavaScript when it's imported. Only the types are taken out, so type errors don't stop it. `namespace` isn't supported.
+- The code runs in a worker inside a sandboxed iframe, with no network and no access to the studio's pages or storage.
+- Each kind of contribution and each capability needs a permission. The person importing it reviews them before anything runs.
+- Every message it sends goes through the studio, which checks it against what the extension declared and was allowed.
+
+## Built-in extensions
+
+These ship with Sprocket. They get the same `Sprocket` object as an imported one, through the same checks, so each is an example of what the API can do.
+
+| Extension | Id | What it adds | Uses |
+| --------- | -- | ------------ | ---- |
+| **Academy** | `sprocket.academy` | Sprocket's courses: the Lesson, Checks, and Course panels, **Check My Work** | Commands, panels, workspaces, Source Control, storage, network |
+| **Cloud** | `sprocket.cloud` | Your account, projects in Sprocket Cloud, sharing, and teams | Parts of the studio's own window, a dependency |
+| **Cloud Blocks** | `sprocket.cloud-blocks` | Cloud variables: saved variables kept with your Sprocket account | A kind of variable, `Sprocket.variables`, `Sprocket.account`, storage |
+| **Networking** | `sprocket.networking` | Web requests, connections, and multiplayer rooms | Blocks, network |
+| **Devtools** | `sprocket.devtools` | A panel in the bottom bar that holds Logs, Performance, and other extensions' tabs | Panels |
+
+Academy is web only (`platforms: ["web"]`): its lessons come from Sprocket's server and need an account, so the desktop app doesn't ship it.
+
+<Cards>
+  <Card title="Your first extension" href="/extensions/first-extension">
+    A block and a command, in one file.
+  </Card>
+  <Card title="Reload while you work" href="/extensions/develop">
+    Serve the file and see each save in the studio.
+  </Card>
+  <Card title="API reference" href="/api">
+    Every type, generated from the studio's code.
+  </Card>
+</Cards>
+
+<Planned title="Extensions as folders">
+An extension becomes a folder: a manifest (`extension.json`), its entry `.ts` or `.js`, a `README.md` shown on its Extensions page, CSS for themes and panels, and other files it imports. You'll bring one in three ways, all unpacked into the same folder:
+
+- A GitHub repository URL at a tag or commit, so updates are explicit and the trusted list can pin a hash.
+- A `.zip`.
+- A local folder, in the desktop app. The dev loop watches it.
+
+Single-file `.ts` extensions keep working as a folder of one file.
+
+</Planned>

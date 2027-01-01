@@ -1,0 +1,77 @@
+---
+title: Collisions
+description: Give nodes a Collider so they touch each other, find out what they touched, and make solid ground.
+---
+
+A node only collides once it has a **Collider**. Select it and pick **Modifier… › Collider** in the Inspector. Any 2D node except a Group2D can have one.
+
+## The shape
+
+Scripts reach these under `collider`, as in `Ball.collider.width = 40`.
+
+| Prop              | Default | What it does                                                                       |
+| ----------------- | ------- | ---------------------------------------------------------------------------------- |
+| `collider.shape`  | box     | `box`, `circle` (an oval if width and height differ) or `polygon`.                 |
+| `collider.width`  | auto    | How wide the box or circle is. auto is as wide as the node.                        |
+| `collider.height` | auto    | How tall it is. auto is as tall as the node.                                       |
+| `collider.x`      | 0       | How far across its middle is moved from the node's middle.                         |
+| `collider.y`      | 0       | How far down its middle is moved.                                                  |
+| `collider.points` | none    | A polygon's corners as `x,y` from its middle, in order. Fewer than 3 uses the box. |
+| `collider.solid`  | false   | Physics bodies can't move into it.                                                 |
+
+Click **Edit Shape in Scene** beside the Collider to drag its handles in the Scene view. **points** opens a list page where you add and reorder points. Polygons can be concave.
+
+The collider is also the shape that gets pressed, and what Physics keeps inside the screen's edges.
+
+## When two nodes touch
+
+A Collider sends `touched` when it starts to overlap another node's collider, once per contact. Both nodes get it, each with `other`: the name of the node it touched. Hidden nodes don't touch anything.
+
+In blocks, pick the node and the signal in the hat: `when [Player ▾] [touched ▾]`, with an `other` chip to drag out.
+
+```ts
+@on(Player.touched)
+private onPlayerTouched(other: string) {
+  if (other === "Lava") {
+    subscenes.restart();
+  }
+}
+```
+
+## What did it touch?
+
+Comparing names breaks when you place ten coins called `Star`, `Star2`, `Star3`. If the nodes are placed [prefabs](/games/clones#spawning-prefabs), ask which prefab one came from with `(other) is prefab of (Star ▾)`:
+
+```ts
+@on(Star.touched)
+private onStarTouched(other: string) {
+  if (isPrefabOf(other, Player)) {
+    this.visible = false;
+    Stats.stars = Stats.stars + 1;
+  }
+}
+```
+
+## Solid ground
+
+Turn on `collider.solid` for ground, walls, platforms, and slopes. A node with [Physics](/games/physics) can't move into a solid collider: it's pushed out the shortest way, and being pushed up counts as standing on the ground (`physics.onGround`).
+
+A node that runs into a solid collider is pushed out before they overlap, so neither one gets `touched`. Both get `bumped` instead, once per hit, with the other node's name. Use it for a ball that breaks bricks, or a landing sound:
+
+```ts
+@on(Brick.bumped)
+private onBrickBumped(other: string) {
+  if (other === "Ball") {
+    this.visible = false;
+  }
+}
+```
+
+## Collision layers
+
+Collision layers pick which colliders meet, so enemies pass through each other but not walls. A project starts with Default, Player, Enemies, and Walls. Change them in **Project Settings › collisionLayers**; renaming a layer renames it on every Collider too.
+
+- `collider.layer`: the layer it's on. Empty is Default.
+- `collider.hits`: the layers it can touch or bump into. Empty hits every layer.
+
+Two colliders meet only when each one hits the other's layer. For enemies that ignore each other, put them on Enemies and set their `hits` to Player and Walls.

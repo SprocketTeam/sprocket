@@ -1,0 +1,55 @@
+{
+  "name": "@sprocket/site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Sprocket marketing site.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "prepare": "void prepare",
+    "dev": "vp dev",
+    "build": "vp build",
+    "check": "void prepare && vp check",
+    "preview": "vp preview",
+    "deploy": "void deploy",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@better-auth/oauth-provider": "catalog:",
+    "@better-auth/passkey": "catalog:",
+    "@better-auth/sso": "catalog:",
+    "@remixicon/react": "catalog:",
+    "@sprocket/course": "catalog:",
+    "@sprocket/lang": "catalog:",
+    "@sprocket/safety": "catalog:",
+    "@sprocket/ui": "catalog:",
+    "@tanstack/markdown": "catalog:",
+    "@tanstack/react-devtools": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-router-devtools": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "better-auth": "catalog:",
+    "cn": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "reflect-metadata": "catalog:",
+    "uqr": "catalog:"
+  },
+  "devDependencies": {
+    "@sprocket/devtools": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/devtools-vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "void": "catalog:",
+    "zod": "catalog:"
+  }
+}

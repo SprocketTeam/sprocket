@@ -1,0 +1,79 @@
+---
+title: Checks
+description: Tests made of steps that use the learner's app the way a person would.
+---
+
+A check starts the learner's app fresh and runs its steps: press, type, wait, then expect what's shown. Checks run on the same engine as Game, and learners can read every step of them.
+
+## Write a check
+
+```ts
+{
+  name: "Three presses show 3",
+  description: "Pressing Add counts up by one.",
+  hint: "Is the **change by** block inside the button's **when pressed**?",
+  steps: [
+    { do: "press", node: "AddButton" },
+    { do: "press", node: "AddButton" },
+    { do: "press", node: "AddButton" },
+    {
+      do: "expect",
+      node: "Count",
+      prop: "text",
+      toBe: "3",
+      message: "After three presses, Count shows “{actual}”, not “3”.",
+    },
+  ],
+}
+```
+
+Every step is in [Testing](/api/testing). `message` replaces the made-up failure message, and `{actual}` in it is what the app showed.
+
+## Run them
+
+Register **Check My Work** and pass the lesson's checks to `Sprocket.app.test`. A check is an [`AppTest`](/api/testing#apptest) with extra fields, so pass `name` and `steps`:
+
+```ts
+Sprocket.commands.register("check", async () => {
+  if (!open) return;
+  Sprocket.panels.reveal("lesson");
+  results = await Sprocket.app.test(open.checks.map(({ name, steps }) => ({ name, steps })));
+  if (results.every((r) => r.passed)) await Sprocket.storage.set(`done:${open.id}`, true);
+  render();
+});
+```
+
+Show them with a `results` part: each row's `status`, its `message` when it failed, the check's `hint` behind **Show Hint**, and `lines` with what it does. See [Show the results](/extensions/testing#show-the-results).
+
+## Good checks
+
+- **Behavior, never blocks.** Two different correct programs must both pass.
+- **The starter fails.** At least one check fails on the untouched starter, or the lesson can be passed by doing nothing.
+- **Hard-coded answers fail.** Add a check a fixed value can't pass: press three times, submit a second name.
+- **Name the behavior**: "Three presses show 3", not "Test 2".
+- **Say what's wrong, not the fix**: "After three presses, Count shows “\{actual}”, not “3”."
+- **One idea per check.** Each check starts the app fresh, so a failure points at one thing.
+- **A hint points the way**: where to look, never the blocks to add.
+
+## Hidden checks
+
+`hideSteps: true` in Academy's format means: don't list the steps or the expected value, so a learner can't write a fixed answer to fit them. Use it on the anti-hard-coding check, and keep its name and description free of the exact inputs ("Another number works too", not "40 shows 41"). Leave the others visible: seeing what's tested teaches testing.
+
+In a sandboxed extension, the learner can still read the file. To keep a check's steps secret, keep them on your server, send it the project from `Sprocket.workspace.read()`, and run the checks there, the way Academy does.
+
+## Questions
+
+<Accordions>
+<Accordion title="Can a check look at the learner's blocks?">
+No. Checks only use the running app. Anything a check needs that the steps can't say should be a new kind of step for every extension, not code in one lesson.
+</Accordion>
+<Accordion title="How do I test something that moves?">
+Wait, then expect a number prop in a range: `{ do: "expect", node: "Ball", prop: "y", atLeast: 300 }`.
+</Accordion>
+<Accordion title="How do I test saved data?">
+Set it, `restart`, then expect it: what the app saved in storage stays across a restart.
+</Accordion>
+<Accordion title="How do I test Source Control?">
+`expectCommits`, `expectBranch`, `expectClean` and `expectMerged` read the open project's repo. Open the workspace with `sideViews` that include `scm`.
+</Accordion>
+</Accordions>

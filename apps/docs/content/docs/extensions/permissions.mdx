@@ -1,0 +1,73 @@
+---
+title: Permissions and the sandbox
+description: What an extension can reach, and who decides.
+---
+
+import { Badge } from "@sprocket/ui/chrome/badge";
+
+## Permissions
+
+An extension lists everything it does in `permissions`. When someone imports it, the studio shows each one in plain words with its risk, where the extension came from, and the SHA-256 of its code. Nothing runs with a permission until they allow it.
+
+Without `granularPermissions`, permissions are allowed together: an extension is one working whole, and turning it off is how to take them back. With `granularPermissions: true`, each one is a checkbox in the review and on the extension's **Permissions** tab, so people can allow some and not others. Use it when parts of the extension work on their own, like blocks that use the network and blocks that only change text.
+
+The reviewed manifest is pinned. If the code later registers a manifest that asks for something different, it stops until the person reviews it again.
+
+### Contributions
+
+Each kind of contribution needs the permission of the same name. A contribution whose permission isn't allowed is left out: its blocks don't show, its panels don't open. (`devtools` buttons need `commands`.)
+
+<PermissionTable runtime={false} />
+
+### While the app runs
+
+These are what the extension's code reaches. If one it declares isn't allowed, its blocks stop with a message naming it, like "Weather isn't allowed to access the internet. Allow it in Extensions."
+
+<PermissionTable runtime={true} />
+
+`keyboard` and `clipboard` can be declared, but there's no API for them yet.
+
+An extension can also ask for a permission named after another extension's [contribution point](/api/manifest#contributionpoint), to add items to it.
+
+### Network hosts
+
+`network` reaches any site unless `hosts` lists the ones it needs:
+
+```ts
+hosts: ["api.example.com", "*.example.com", "localhost:*"],
+```
+
+A name matches only itself; `*.` matches its subdomains; a port (`localhost:3000`) or any port (`localhost:*`) can follow, and without one only the usual port is allowed. The review then names those sites, the studio blocks anything else, and changing `hosts` asks for a new review.
+
+Inside the sandbox, `fetch` is the studio's: it sends requests without cookies or a referrer, never to the studio itself, and lists each one on the extension's **Activity** tab. See [what `fetch` can do](/extensions/services#network).
+
+## The sandbox
+
+Each imported extension runs in a worker inside a hidden `<iframe sandbox="allow-scripts">` with a strict content security policy:
+
+- An **opaque origin**: no access to the studio's storage, cookies, or pages, or to other extensions.
+- **No network** of its own: no `fetch`, `import()`, `FontFace`, or `eval`. Network requests go through the studio, under the `network` permission.
+- It talks to the studio only through messages. The studio checks every message against what the extension declared and was allowed.
+- `eval` and `new Function` don't work.
+- An infinite loop stops only its own worker.
+
+### Without the sandbox
+
+A file (not a URL) can be imported with **Run without sandbox**, off by default. It then runs in the studio page with every permission it declares: it could read, change, and delete every project, read saved data and settings, use the network as the person, and see what they type. Its Extensions page says so. Only use this for code you wrote or fully trust.
+
+## Trust
+
+The Extensions list marks where each extension comes from:
+
+<Preview>
+  <div className="flex flex-wrap gap-2">
+    <Badge variant="secondary">Built-in</Badge>
+    <Badge variant="outline">Untrusted</Badge>
+  </div>
+</Preview>
+
+- **Built-in**: ships with Sprocket and runs in the studio, through the same checks.
+- **No badge**: hosted and checked by Sprocket (served from the studio's own site), though someone else may have made it. Still sandboxed. See [Publishing](/extensions/publishing).
+- **Untrusted**: anything else. Sandboxed, and the review says Sprocket hasn't checked it.
+
+Imports from URLs on other sites are off until the person turns on **Settings › Danger Zone › Allow Outside Extensions**. Files can always be imported.

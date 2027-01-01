@@ -1,0 +1,81 @@
+---
+title: Steps
+description: Numbered instructions, videos and questions in a lesson panel.
+---
+
+## Show the lesson
+
+A `steps` part shows numbered instructions. Each item has a `title`, a Markdown `body`, `done` to turn its number into a tick, and `parts` of its own: a video, a question, results, a button.
+
+```ts
+function render() {
+  if (!open) return;
+  Sprocket.panels.render("lesson", {
+    body: [
+      { type: "title", text: open.title, eyebrow: open.group, summary: open.summary },
+      {
+        type: "steps",
+        items: open.steps.map((step, i) => ({
+          title: step.title,
+          body: step.body,
+          parts: step.video ? [{ type: "video", url: step.video, title: step.title }] : [],
+        })),
+      },
+    ],
+    footer: [{ type: "button", label: "Check My Work", action: "check", variant: "success", icon: "flask" }],
+  });
+}
+```
+
+The footer stays in place while the steps scroll. A step's `parts` can't hold more steps.
+
+## Show a change
+
+A code block with the language `diff` colors lines that start with `+` as added and lines that start with `-` as removed. Follow it with a question about whether to keep the change.
+
+## Videos
+
+`video` takes a YouTube or Vimeo link, or an https `.mp4` or `.webm` file. Keep it short, and say in the body what to look for.
+
+## Questions
+
+A `choice` part asks a multiple-choice question. Picking a choice sends `<action>:<index>` to `onAction`; your extension decides if it's right and renders again with `picked`, `correct` and an `explain` shown once `correct` is set:
+
+```ts
+Sprocket.panels.onAction("lesson", (action) => {
+  if (!action.startsWith("answer:")) return;
+  const [, step, choice] = action.split(":").map(Number);
+  answers[step] = choice;
+  render();
+});
+```
+
+```ts
+{
+  type: "choice",
+  prompt: question.prompt,
+  choices: question.choices,
+  action: `answer:${i}`,
+  ...(answers[i] !== undefined && {
+    picked: answers[i],
+    correct: answers[i] === question.answer,
+    explain: question.explain,
+  }),
+}
+```
+
+For a prediction, set `once` on the part. It then takes one answer, and a wrong one also ends it and shows `explain`.
+
+In Academy's format a question has 2 to 6 choices, and a lesson isn't done until every question is answered right. A question with `predict` only has to be answered. A lesson with no checks can be all reading and questions.
+
+## Checks in a step
+
+A step that finishes something can list checks by name in `checks`. Show their results in the step with a `results` part and a **Check this step** button that runs just those. Tick the step once they pass.
+
+## Writing steps
+
+- One action per step, in the order the learner does it. Four or five is plenty.
+- Name exactly what's on screen: node names in code (`HelloButton`), menu items in bold (**Insert Block Below…**), keys in code (`/`).
+- Say why once, briefly, the first time a concept appears. Don't lecture.
+- The last step is "Try it, then check".
+- A question asks about what's on screen or what will happen, not a definition.

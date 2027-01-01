@@ -1,0 +1,53 @@
+---
+title: Preview and compare
+description: Preview an asset or scene, and compare versions of your project.
+---
+
+## Preview panel
+
+**Preview** shows the image, sound, animation, or scene you last double-clicked in the Explorer or Assets, without opening it for editing.
+
+- An image shows at its size, with its width and height.
+- A sound lists its clips with a play button for each.
+- An animation plays its frames, with **Play** and **Pause**.
+- A scene shows its nodes, fitted to the panel.
+
+Until you double-click something, it says **Double-click a node or asset to preview it**.
+
+## Quick Look
+
+Select a file in the Explorer or Assets and press <Kbd keys="Space" /> to look at it without opening it: an image, sound, font, script, or 2D scene. Press <Kbd keys="Space" /> or <Kbd keys="Escape" /> to close it. In a sound, <Kbd keys="Space" /> plays and pauses.
+
+To make a double-click show a preview instead of an editor, use **Settings › Files › Open Images In** and **Open Animations In**.
+
+## Timeline
+
+Sprocket keeps a **Timeline** of your project as you work: each change is an entry, grouped by day. It's a section of the Explorer.
+
+- Hover an entry and click **Restore** to bring the project back to that version. Restoring is itself an entry, so **Undo Restore** puts things back.
+- Click an entry to compare it: the newest with the one before it, any other with the current version.
+- Right-click an entry for **Restore**, **Compare with Current**, **Compare with Previous**, and **Show Restored Version** on an entry that restored another.
+
+**Clear Timeline…** (in the command palette) removes entries: **Everything**, **Older than an hour**, **Older than a day**, **Older than a week**, or a **Custom range**.
+
+## Compare two versions
+
+Comparing opens a tab named after both versions, with **Current** for the project as it is now. It lists each file that changed, marked **A** (added), **M** (modified), **D** (deleted) or **R** (renamed), with the lines that differ.
+
+- **TypeScript** shows a script as the code it prints; **Blocks** shows the blocks of each side.
+- A script whose only change is where its blocks sit says **Only block positions changed**.
+- **Restore** brings back the older version (when comparing with current) or the newer one.
+
+After Sprocket recovers unsaved work, the same view compares it with the project: **Restore unsaved work** or **Discard**.
+
+## Diffs in Source Control
+
+Clicking a changed file in [Source Control](/studio-tools/source-control) opens its diff in a tab: added lines in green, removed lines in red. A script's file is shown as the TypeScript it prints, not the JSON it's stored as.
+
+In the TypeScript view, changed lines since the last commit are marked in the gutter. Click a mark to see what the lines were, with **Revert** and **Open Changes**; <Kbd keys="Alt+F5" /> and <Kbd keys="Alt+Shift+F5" /> go to the next and previous change.
+
+<Planned title="Time Machine">
+  Scrub through earlier versions of the whole project on one timeline, see each one running, and go
+  back to any of them. It would bring the Timeline and git commits together rather than replace
+  them. A Play button on the Timeline could step through versions on its own.
+</Planned>

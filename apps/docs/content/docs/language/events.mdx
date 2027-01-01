@@ -1,0 +1,108 @@
+---
+title: Events and concurrency
+description: Event handlers, every frame, keys, clones, wait, and async and await.
+---
+
+Scripts start with a hat block: an event handler that runs its blocks each time something happens. Several handlers can run at once, each waiting on its own, as in Scratch. In TypeScript the same handlers are real `async` functions and `await`.
+
+## Event hats
+
+| Block                        | App script                                 | Game script                      |
+| ---------------------------- | ------------------------------------------ | -------------------------------- |
+| **when Run clicked**         | `onStart(async () => { … })`               | `start() { … }`                  |
+| **every frame** (`delta`)    | `onFrame((delta: number) => { … })`        | `update(delta: number) { … }`    |
+| **when** Space **pressed**   | `onKey("Space", () => { … })`              | `@onKey("Space") private onSpaceKey() { … }` |
+| **when** Space **released**  | `onKeyUp("Space", () => { … })`            | `@onKeyUp("Space") private onSpaceKeyUp() { … }` |
+| **when I start as a clone**  | `onClone(async () => { … })`               | `startAsClone() { … }`           |
+| **when** Button **pressed**  | `Button.pressed.listen(() => { … })`       | `@on(Button.pressed) private onButtonPressed() { … }` |
+
+**when Run clicked** runs when the scene starts. A second handler for the same event in a game script gets a number: `start2()`. Extensions can add hats of their own.
+
+<Playground
+  title="Two handlers"
+  code={`onStart(async () => {
+  console.log("First handler starts");
+  await wait(1);
+  console.log("First handler, a second later");
+});
+
+onStart(async () => {
+  console.log("Second handler starts too");
+});`}
+/>
+
+## every frame
+
+**every frame** runs once per frame, about 60 times a second, with `delta`: the seconds since the last frame. Multiply a speed by `delta` to move the same amount on any screen. A frame handler that's still waiting from an earlier frame isn't started again.
+
+<Playground
+  title="every frame"
+  code={`let elapsed = 0;
+let shown = 0;
+
+onFrame((delta: number) => {
+  elapsed = elapsed + delta;
+  if (elapsed - shown >= 1) {
+    shown = shown + 1;
+    console.log(String(shown) + " second(s)");
+  }
+});`}
+/>
+
+## Keys
+
+**when () pressed** runs each time a key or shortcut is pressed: letters, digits, `Space`, `Enter`, `Escape`, `Tab`, `Backspace`, `Delete`, the arrow keys and `F1` to `F12`, with `Mod+`, `Shift+`, `Alt+`, or `Mod+Shift+` in front. `Shift`, `Alt`, `Control`, and `Meta` also work alone. `Mod` is ⌘ on a Mac and Ctrl everywhere else. To move while a key is held, check **key () pressed?** (`isKeyDown("ArrowLeft")`) every frame instead.
+
+```ts
+onKey("Mod+S", () => {
+  console.log("Saved");
+});
+
+onFrame((delta: number) => {
+  if (isKeyDown("ArrowRight")) {
+    Player.position.x = Player.position.x + 200 * delta;
+  }
+});
+```
+
+## Clones
+
+**create clone of myself** (`self.clone()`, or `this.clone()` in a game script) makes a copy of the script's node with separate variables, and the copy runs its **when I start as a clone** handlers. The dropdown can pick another node to clone instead, like `Star.clone()`. **delete this clone** (`self.remove()`) removes a clone and stops its scripts; on the original it does nothing.
+
+## wait
+
+**wait () seconds** pauses the handler it's in; every other handler keeps going. In TypeScript it's `await wait(1)`.
+
+## async and await
+
+A handler or function that waits is `async`, and anything that calls it waits for it with `await`. Blocks don't show this; Sprocket works it out and prints it. The TypeScript view checks it as TypeScript does:
+
+```ts
+wait(1);
+// `wait(…)` returns a Promise, add `await` before it to wait for its call.
+
+function pause(): void {
+  await wait(1);
+}
+// `await` only works inside an `async` function: add `async` before it.
+```
+
+<Playground
+  title="Waiting for a function"
+  code={`async function typeOut(word: string): Promise<void> {
+  console.log(word);
+  await wait(0.3);
+}
+
+onStart(async () => {
+  await typeOut("Ready");
+  await typeOut("Set");
+  await typeOut("Go!");
+});`}
+/>
+
+## How handlers share time
+
+Sprocket runs one handler at a time and switches only where one pauses: at a **wait**, at the end of a **forever** round, or when it finishes. Between pauses, a handler's blocks run without anything else cutting in, so two handlers never change a variable halfway through each other's steps. A handler that runs too long without pausing is stopped (see [Control flow](/language/control-flow#loops-that-never-pause)).
+
+While the project runs, editing a handler applies right away: handlers that are mid-way, and **when Run clicked** handlers that changed, start again with the new blocks.

@@ -1,0 +1,94 @@
+---
+title: Layout and panels
+description: Arrange tabs, bars, and windows, and save layouts as workspaces.
+---
+
+The studio has four areas around one editor area:
+
+- **Primary Side Bar** (left): Explorer, Search, Source Control, or Extensions, picked in the activity bar. <Kbd keys="Mod+B" />
+- **Editor area** (middle): scripts, the scene, Game or App, Settings, Welcome, and extension pages.
+- **Secondary Side Bar** (right): Inspector and Signals. <Kbd keys="Mod+Alt+B" />
+- **Panel** (bottom): Console, Problems, Assets, Mixer, Animation, Debugger, and References. <Kbd keys="Mod+J" />
+
+The three buttons at the right of the title bar show and hide the bars. A bar keeps its size when you close and open it again.
+
+## Open a panel
+
+Every panel is in **View › Open View**, and in the command palette by name. Opening one that's already open brings it to the front. Panels that belong in a bar open there; the others open in the editor area.
+
+| Panel                                                 | Where it opens     |
+| ----------------------------------------------------- | ------------------ |
+| Scene (Page in an app), Game (App in an app)          | Editor area        |
+| Inspector, Signals, Undo History                                   | Secondary Side Bar |
+| Console, Problems, Assets, Mixer, Animation, Debugger, References | Panel              |
+| Transitions, Slicer, Sprite Editor, Saved Data        | Editor area        |
+
+**Undo History** lists every change you can undo or redo, in the project and in blocks. Click one to go back or forward to it.
+
+## Move tabs
+
+Tabs are [dockview](https://dockview.dev) tabs:
+
+- **Drag a tab** to reorder it, onto another group, or to an edge of a group to split it. You can drag a bar's tab into the editor area and back.
+- **Right-click a tab** for Close, Close Others, Close to the Right, Close All, Split Right, and Copy Name.
+- **Float** puts the tab's group in a window above the editor area; **Dock** puts it back. A bar's tab floats in the editor area, since a bar is too small to float in.
+- **Move a floating window** by dragging the empty strip after its tabs, or its tab when it has only one, like Chrome. Shift-drag the strip or the tab to dock it somewhere else. The **X** before the tabs closes the window and its tabs.
+- **Move to New Window** pops the group out into a window of its own; **Move to Main Window** brings it back. In the desktop app it's a real window.
+- When a group has more tabs than fit, **Hidden Tabs** lists the rest.
+
+A script opened with a single click is in an italic tab, like VS Code's preview tabs: the next script you open takes its place. Editing in it, or double-clicking its tab, keeps it.
+
+Closing a tab with unsaved changes asks whether to save them. **Reopen Closed Tab** (<Kbd keys="Mod+Shift+T" /> in the desktop app, <Kbd keys="Alt+Shift+R" /> in the browser) and **View › Recently Closed** bring tabs back.
+
+## Each project keeps its layout
+
+Each project remembers its own layout: the editor area and both bars. A project you open for the first time starts from its type:
+
+- **App:** the page you're editing in front, with the scripts as tabs, and the running app in its own group on the right.
+- **Game:** the scene in front, the Game and scripts a tab away, and Assets in front in the Panel.
+- **Only files** (like Empty App): the main file in front.
+- **Lesson:** the scripts beside a narrow Scene and Game, with the lesson's own panels.
+- **Phone:** everything stacked, full width. Menus open along the bottom of the screen.
+
+If you open, close, or move a panel in a bar, the project remembers it, and no default changes it back. A panel that opens on its own, like Console on an error, doesn't count as your choice: if you had closed it, it's closed again the next time you open the project.
+
+**View › Layout** has **Focused Layout** (scripts beside the scene, bars closed), **Full Layout**, and **Reset Layout**, which goes back to the project's starting layout and forgets which panels you opened and closed. A lesson can set the layout itself; then these are disabled.
+
+### Hide bars and Zen Mode
+
+**View › Layout** can hide the title bar, activity bar, and status bar for good, and so can **Settings › Appearance**. With the title bar hidden, use the command palette (<Kbd keys="Mod+Shift+P" />) for its commands.
+
+**Zen Mode** hides everything around the editor area. Press <Kbd keys="Escape" /> twice to exit; the bars you had open come back.
+
+### Studio tabs
+
+Settings and extension pages aren't about one project. With **Keep Studio Tabs Open** (Settings › Editor, on by default) they stay open when you switch projects. Turned off, each project opens with only its own tabs.
+
+## Workspaces
+
+A workspace is a layout with what the editor offers: its panels, side bar views, extensions, and settings. You can use it in any project. **Quick Settings › Workspaces** in the activity bar lists them in three groups:
+
+- **Built-in:** **Basic** is one tab to edit and play, without the Signals, Mixer, and Debugger panels. New people start in it. **Advanced** has every panel, and Scene and Game can be [separate tabs](/studio/scene-and-game).
+- **Custom:** the ones you save.
+- **Extensions:** the ones that extensions like Academy add.
+
+**Save Current as Workspace…** saves the layout you have now, with a name and an icon. **Manage Workspaces…** opens the Workspaces dialog, where you can duplicate any workspace, reset its layout, and change or delete your own. In a custom workspace you pick:
+
+- **Keep open editors:** switching to the workspace doesn't change the tabs in the editor area. Without it, the workspace opens the tabs it was saved with.
+- **Lock panels:** panels can't be moved or closed.
+- **Include the side bar** and **Include the block style:** opening the workspace brings these back too.
+- **Panels**, **Side bar views**, and **Extensions:** what the workspace has. Only extensions that change the editor are listed, because blocks from an extension belong to your project.
+- **Settings:** a few settings that the workspace changes while it's open. Yours come back when you leave it.
+
+### Open tabs when you switch
+
+Basic and Advanced keep open editors: your scripts, files, and other tabs stay open, in the same groups. Scene and Game still become one tab in Basic, and panels that a workspace leaves out close. Each workspace remembers its own side bar panels and bottom panels.
+
+A workspace you pick applies in every project until you pick another. You can also pick Basic or Advanced in **New Project**, and any workspace in **Settings › Editor › Workspace**. Workspaces go with **Export Settings…**.
+
+<Planned title="More layout control">
+  - **Grouped and vertical tabs:** color-labeled tab groups, like a scene with its scripts. - **Split the script
+  editor:** the same script's blocks and code side by side, or two scripts, in one tab. - **Remember
+  windows** in the desktop app: size, position, open projects, and popped-out windows come back after
+  a restart.
+</Planned>

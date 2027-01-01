@@ -1,0 +1,71 @@
+{
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "run": "onType",
+          "fixKind": "safe_fix",
+          "typeAware": true,
+          "unusedDisableDirectives": "deny"
+        }
+      }
+    },
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.configPath": "./vite.config.ts",
+          "run": "onSave"
+        }
+      }
+    }
+  },
+  "format_on_save": "on",
+  "prettier": { "allowed": false },
+  "languages": {
+    "TypeScript": {
+      "language_servers": ["typescript-ls", "oxlint", "oxfmt", "tailwindcss-language-server"],
+      "formatter": [
+        { "code_action": "source.fixAll.oxc" },
+        { "language_server": { "name": "oxfmt" } }
+      ]
+    },
+    "TSX": {
+      "language_servers": ["typescript-ls", "oxlint", "oxfmt", "tailwindcss-language-server"],
+      "formatter": [
+        { "code_action": "source.fixAll.oxc" },
+        { "language_server": { "name": "oxfmt" } }
+      ]
+    },
+    "JavaScript": {
+      "language_servers": ["typescript-ls", "oxlint", "oxfmt", "tailwindcss-language-server"],
+      "formatter": [
+        { "code_action": "source.fixAll.oxc" },
+        { "language_server": { "name": "oxfmt" } }
+      ]
+    },
+    "CSS": {
+      "language_servers": ["vscode-css-language-server", "tailwindcss-language-server", "oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "HTML": {
+      "language_servers": ["vscode-html-language-server", "oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "JSON": {
+      "language_servers": ["json-language-server", "oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "JSONC": {
+      "language_servers": ["json-language-server", "oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "Markdown": {
+      "language_servers": ["oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    },
+    "YAML": {
+      "language_servers": ["yaml-language-server", "oxfmt"],
+      "formatter": [{ "language_server": { "name": "oxfmt" } }]
+    }
+  }
+}

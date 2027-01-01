@@ -1,0 +1,103 @@
+---
+title: Contribution points
+description: Define a kind of item other extensions can add to yours.
+---
+
+Blocks, commands, and panels are the studio's contribution points. An extension can define more, the way VS Code extensions do: a cookbook extension defines `recipes`, and other extensions add recipes to it as data.
+
+## Define one
+
+List it in `contributionPoints`:
+
+```ts title="cookbook.ts"
+Sprocket.register({
+  id: "you.cookbook",
+  // …
+  permissions: ["panels"],
+  contributionPoints: [
+    {
+      id: "recipes",
+      title: "Recipes",
+      action: "Add recipes",
+      detail: "Its recipes show in the Cookbook panel.",
+      schema: {
+        type: "object",
+        required: ["id", "title", "steps"],
+        additionalProperties: false,
+        properties: {
+          id: { type: "string" },
+          title: { type: "string", maxLength: 60 },
+          steps: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 20 },
+        },
+      },
+    },
+  ],
+  contributes: { panels: [{ id: "cookbook", title: "Cookbook", icon: "book" }] },
+});
+```
+
+- `id`: camelCase, unique across extensions. Two extensions can't define the same point. It's also the permission others ask for.
+- `title`: plural, for lists.
+- `action` and `detail`: the permission in plain words. The review reads "Allow it to" + `action`, with `detail` below and the name of your extension.
+- `schema`: what one item looks like.
+- `link` (optional): where an item opens, under your [links](/extensions/services#links). `{extension}` and `{id}` are filled in.
+
+An extension can define up to 5 points.
+
+## Add to one
+
+Another extension lists items under `contributes.<point id>` and asks for the permission of the same name:
+
+```ts title="pasta.ts"
+Sprocket.register({
+  id: "you.pasta",
+  // …
+  permissions: ["recipes"],
+  contributes: {
+    recipes: [{ id: "carbonara", title: "Carbonara", steps: ["Boil the pasta.", "…"] }],
+  },
+});
+```
+
+Every item needs a text `id`, unique within the extension. Up to 100 items per point.
+
+## Read the items
+
+```ts
+async function showRecipes() {
+  const sources = await Sprocket.contributions.get("recipes");
+  Sprocket.panels.render(
+    "cookbook",
+    sources.flatMap(({ extension, items }) => [
+      { type: "heading", text: extension.name },
+      { type: "list", items: items.map((item) => String(item.title)) },
+    ]),
+  );
+}
+
+Sprocket.contributions.onDidChange("recipes", showRecipes);
+```
+
+`get` returns one entry per extension that adds to the point, with only the items that fit the schema. Each entry's `problems` says what was left out and why, so you can show it. `onDidChange` runs when the items change, like when an extension that adds to it is imported or turned off.
+
+Items are checked when the adding extension is imported (if the point is known then) and again each time you read them. Only extensions that are on, and allowed the point's permission, are included.
+
+## Schemas
+
+The schema is a small part of JSON Schema:
+
+| Keyword                                                 | Checks                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| `type`                                                  | `string`, `number`, `integer`, `boolean`, `object`, `array`, `null` |
+| `properties`, `required`, `additionalProperties: false` | Objects. `additionalProperties: false` drops unknown keys           |
+| `items`, `minItems`, `maxItems`, `contains`             | Arrays                                                              |
+| `minLength`, `maxLength`                                | Strings                                                             |
+| `minimum`, `maximum`                                    | Numbers                                                             |
+| `enum`, `const`                                         | Exact values                                                        |
+| `oneOf`, `anyOf`, `not`                                 | Combinations                                                        |
+| `maxSize`                                               | The value's length as JSON                                          |
+| `errorMessage`                                          | The message shown when it fails, in place of a made-up one          |
+
+`title` and `description` are allowed and ignored. There's no `pattern` or `$ref`, since schemas come from extensions too. A schema can be up to 50,000 characters as JSON.
+
+See [`ContributionPoint`](/api/manifest#contributionpoint) and [`PointContribution`](/api/manifest#pointcontribution).

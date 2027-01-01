@@ -1,0 +1,26 @@
+---
+title: Sprocket Desktop as a code editor
+description: Growing the desktop app toward a VS Code-style editor for any project.
+status: planned
+---
+
+VS Code shows a web editor can be the most-used one. Sprocket Desktop aims there: the studio's interface plus what only a desktop app can do, especially for projects made of plain files, like Freeform, C and Python.
+
+It stays on Tauri, with a 15 to 20 MB installer that uses the system web view. A terminal, language servers, and runtimes (Node, Python through `uv`, clang, .NET) come as toolchain packs downloaded the first time you need them, never inside the installer.
+
+## v1
+
+- **Integrated terminal**: a real shell in the bottom bar, opened in the project's folder.
+- **Open Folder for any folder**, not only Sprocket projects, watched for edits made outside Sprocket.
+- **Run tasks and dev servers**: `npm run dev` from a Run menu, with the local URL in a preview tab.
+- **Remember windows**: size, position, open projects, and pop-outs come back after a restart.
+- **Recent projects** in the Dock and taskbar menu, and **File › Open Recent**.
+- **Updates in the background** with release notes.
+- **Work offline**: lessons you've visited, the docs, and the block reference without internet.
+
+## v2
+
+- **Language servers** for TypeScript, Python, and C: completion, errors, and Go to Definition in text files outside the program tree.
+- **Debug real programs** in Node, Python, and C through the Debug Adapter Protocol, in the same Debugger panel as blocks.
+- **Extensions with desktop powers**: files, network, and processes, asked for in the manifest and approved once.
+- **Settings as a JSON file** beside the Settings page.

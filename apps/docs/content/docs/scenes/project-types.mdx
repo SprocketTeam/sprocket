@@ -1,0 +1,60 @@
+---
+title: Project types
+description: Every project is an app or a game, chosen when it's made.
+---
+
+A project's type is chosen when you make it, and saved with it. It decides the words the studio uses, what the main view is called, and how the project runs.
+
+|                      | App               | Game               |
+| -------------------- | ----------------- | ------------------ |
+| A scene is called    | Page              | Scene              |
+| A subscene is called | Subpage           | Subscene           |
+| A prefab is called | Component         | Prefab           |
+| The main view        | App               | Game               |
+| Scenes folder        | `Pages`           | `Scenes`           |
+| Prefabs folder     | `Components`      | `Prefabs`        |
+| Runs                 | Live, as you edit | When you press Run |
+
+The type doesn't limit what you build. Each scene is still what its root makes it ([Scenes and the node tree](/scenes)), so a game can have a page and an app a small game.
+
+An app without a main file runs live: the App view is always the running app, and **Reload** starts it over. A game, or an app whose main is a file, starts with **Run** and ends with **Stop**.
+
+## Templates
+
+**File › New Project…** groups the templates by type.
+
+<Tabs items={["Apps", "Games"]}>
+  <Tab value="Apps">
+    | Template | What it is | | --------- |
+    ------------------------------------------------------------------------------------------------------------
+    | | Empty App | One empty file, `main.ts`. Run it to see what it prints, and add pages when you
+    need them. | | App | Two pages, Home and About, with buttons that go between them. | | Counter |
+    A number and a button that adds one to it. | | Crew | The start of a goal tracker for you and
+    your friends. | | Tasks | A finished to-do app. See [The Tasks app](/apps/tasks). |
+  </Tab>
+  <Tab value="Games">
+    | Template | What it is | | ----------- |
+    -----------------------------------------------------------------------------------------------------------
+    | | Empty Game | A game with one empty scene. | | Game | A ball that bounces around a game
+    screen. Press it to score. | | Platformer | A frog runs, jumps, and stomps through six levels to
+    a boss fight, with music and menus. | | Rhythm Game | Gems fall down four lanes to a short song.
+    Press D F J K or the arrow keys as each one lands. |
+  </Tab>
+</Tabs>
+
+Empty App and Empty Game are built into the studio, so they work offline. The others are downloaded when you pick them.
+
+## One view edits and plays
+
+By default the App (or Game) tab is the only view. It shows the project as players see it, and [edits when you pick a node](/studio/scene-and-game).
+
+To edit and play side by side, press **Split Into Tabs** in the view's toolbar, or turn on **Settings › Editor › Always Separate Scene and Game**. Editing then happens in the Scene tab and playing in the App or Game tab.
+
+## Older projects
+
+A project saved before types existed gets one when it opens: a game if it has a 2D scene, otherwise an app.
+
+<Planned title="More project types">
+  Notebooks, web pages, and data projects, each with its own template group. Text-first projects,
+  which start in TypeScript and never open blocks, come in 1.x.
+</Planned>

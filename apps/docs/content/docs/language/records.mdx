@@ -1,0 +1,77 @@
+---
+title: Records
+description: Your own kinds of value, made of named fields.
+---
+
+A record type is a new kind of value made of named fields, like a `Goal` with a `name` and a `streak`. In TypeScript it's a `type` alias; in Python, a dataclass.
+
+Make one with **Create record type…** in Outline's Record types group or the block menu. Each field has a type, which can be an [Image, Font, Sound, or Scene](/language/values-and-types#image-font-sound-and-scene) from the project, and renaming a field renames it everywhere. Then:
+
+| Block                          | TypeScript                   |
+| ------------------------------ | ---------------------------- |
+| **new Goal** (with its fields) | `{ name: "Run", streak: 0 }` |
+| **(field) of ()**              | `goal.streak`                |
+| **set (field) of () to ()**    | `goal.streak = 5`            |
+
+<Playground
+  title="A record"
+  code={`type Goal = { name: string; streak: number };
+
+onStart(async () => {
+  let goal: Goal = { name: "Run", streak: 0 };
+  goal.streak = goal.streak + 1;
+  console.log(goal.name + ": " + String(goal.streak) + " days");
+});`}
+/>
+
+## Every field is needed
+
+A new record sets every field:
+
+```ts
+let goal: Goal = { name: "Run" };
+// A new `Goal` needs `streak`.
+```
+
+Reading a field the type doesn't have is a problem too: `` `Goal` has no field called `title`. ``
+
+## Saying which type
+
+TypeScript reads `{ … }` as a record when it knows which type is wanted: from the variable's type, a function input, or a list's item type. When exactly one record type has those fields, that's the one. Otherwise, give the type: ``Say which record type this is, like `let goal: Goal = { … }`.``
+
+## Lists of records
+
+Records and lists together hold most of an app's data:
+
+<Playground
+  title="A list of records"
+  code={`type Goal = { name: string; streak: number };
+
+let goals: Goal[] = [];
+
+function best(): Goal {
+  let top = goals[0];
+  for (const goal of goals) {
+    if (goal.streak > top.streak) {
+      top = goal;
+    }
+  }
+  return top;
+}
+
+onStart(async () => {
+  goals.push({ name: "Run", streak: 3 });
+  goals.push({ name: "Read", streak: 9 });
+  goals.push({ name: "Sleep early", streak: 1 });
+  goals[2].streak = goals[2].streak + 1;
+  console.log("Best: " + best().name);
+});`}
+/>
+
+## Records are shared, not copied
+
+Like lists, a record is shared between every name that points at it: changing `b.streak` after `let b = a` changes `a.streak` as well. Make a new record when you want a separate copy.
+
+## Records or classes
+
+Use records for plain data. Use a [class](/language/classes) when behavior belongs with the data, or when many objects share rules. Saved data can hold records, but not objects.

@@ -1,0 +1,17 @@
+{
+  "title": "Apps",
+  "pages": [
+    "index",
+    "controls",
+    "layout",
+    "styles",
+    "preview",
+    "storage",
+    "tasks",
+    "export",
+    "sign-in-with-sprocket",
+    "export-to-void",
+    "servers",
+    "notebook"
+  ]
+}

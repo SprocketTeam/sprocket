@@ -1,0 +1,39 @@
+---
+title: Install
+description: What Sprocket Desktop needs, and opening it for the first time.
+---
+
+## System requirements
+
+<Tabs items={["macOS", "Windows", "Linux"]} groupId="os" persist>
+<Tab id="macos">
+
+- macOS 10.15 (Catalina) or later.
+- Sprocket comes as a disk image. Drag **Sprocket** into **Applications** and open it from there.
+
+</Tab>
+<Tab id="windows">
+
+- Windows 10 or 11.
+- Microsoft's WebView2 Runtime. The installer adds it if it's missing.
+
+</Tab>
+<Tab id="linux">
+
+- WebKitGTK 4.1 (`libwebkit2gtk-4.1-0` on Debian and Ubuntu).
+- Sprocket comes as an AppImage, a `.deb` and an `.rpm`. The AppImage needs FUSE.
+
+</Tab>
+</Tabs>
+
+## First launch
+
+The first time you open Sprocket, your system may warn you about an app it hasn't seen before. [Troubleshooting](/desktop/troubleshooting) has the steps for each system, and what to do if the window doesn't open.
+
+You can use the app without an account. To sign in, see [Signing in](/desktop/sign-in).
+
+<Planned title="Downloads">
+  A download page on the site, linked from **File › Open in Desktop App** when the app isn't
+  installed. Opening a `.sprocket` file from Finder or Explorer, or dropping one on the app's icon,
+  will open it in Sprocket.
+</Planned>

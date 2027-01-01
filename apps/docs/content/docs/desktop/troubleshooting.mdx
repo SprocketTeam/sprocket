@@ -1,0 +1,106 @@
+---
+title: Troubleshooting
+description: What to do when Sprocket Desktop won't install or start.
+---
+
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Sprocket Desktop renders its window with your system's web view: WebView2 on Windows, WebKit on macOS, and WebKitGTK on Linux. Most problems starting it come from that piece.
+
+If the window can't open, Sprocket shows **Sprocket couldn't start** with the error. Choose **Open Help** to come to this page on your system's tab.
+
+If you can't get it working, the studio runs in a browser at [studio.sprocket.ethen.net](https://studio.sprocket.ethen.net) and opens the same `.sprocket` files.
+
+<Tabs items={["Windows", "macOS", "Linux"]} groupId="os" persist>
+<Tab id="windows">
+
+Sprocket needs Windows 10, Windows 11, or later.
+
+### "Sprocket couldn't start" and WebView2
+
+The installer adds Microsoft's WebView2 Runtime if it's missing, but it can be missing or broken anyway (some school and work computers remove it).
+
+1. Open **Settings › Apps › Installed apps** and look for **Microsoft Edge WebView2 Runtime**.
+2. If it's there, choose **⋯ › Modify › Repair**.
+3. If it isn't, download the **Evergreen Bootstrapper** from [Microsoft's WebView2 page](https://developer.microsoft.com/microsoft-edge/webview2/), run it, then open Sprocket again.
+
+On a managed computer, your IT team may need to install WebView2 for you.
+
+### "Windows protected your PC"
+
+SmartScreen shows this for apps it hasn't seen often. Choose **More info › Run anyway**. If you don't see that, you may not have permissions to do it. Contact the owner of your machine.
+
+### The installer or the app is blocked
+
+Antivirus software sometimes quarantines new apps. Allow Sprocket in your antivirus settings, or ask whoever manages the computer.
+
+</Tab>
+<Tab id="macos">
+
+Sprocket needs macOS 10.15 (Catalina) or later.
+
+### "Sprocket can't be opened" or "Apple could not verify"
+
+1. Drag Sprocket from the disk image into **Applications** first, and open it from there.
+2. If macOS still blocks it, open **System Settings › Privacy & Security**, scroll to Security, and choose **Open Anyway** next to Sprocket.
+
+### "Sprocket is damaged and can't be opened"
+
+This usually means macOS flagged the download, not that the app is broken. Delete it, download it again, and move it to Applications before opening it. If that doesn't help, run this in Terminal, then open it again:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Sprocket.app
+```
+
+</Tab>
+<Tab id="linux">
+
+### "Sprocket couldn't start" and WebKitGTK
+
+Sprocket needs WebKitGTK 4.1. Install it with your distribution's package manager:
+
+```sh
+# Debian, Ubuntu, Linux Mint
+sudo apt install libwebkit2gtk-4.1-0
+
+# Fedora
+sudo dnf install webkit2gtk4.1
+
+# Arch
+sudo pacman -S webkit2gtk-4.1
+```
+
+### The AppImage won't open
+
+Make it executable, then run it:
+
+```sh
+chmod +x Sprocket*.AppImage
+./Sprocket*.AppImage
+```
+
+If it says it needs FUSE, install it: `sudo apt install libfuse2` (on Ubuntu 24.04 and later, `libfuse2t64`).
+
+### The window is blank or white
+
+Some graphics drivers, often NVIDIA on Wayland, can't render the web view. Start Sprocket with this set:
+
+```sh
+WEBKIT_DISABLE_DMABUF_RENDERER=1 ./Sprocket*.AppImage
+```
+
+</Tab>
+</Tabs>
+
+## On every system
+
+### Sign-in doesn't finish
+
+After you sign in in your browser, the page should say **Signed in to Sprocket**, and the app picks it up within a few seconds.
+
+- If it says **Couldn't sign in the app**, go back to the app and choose **Sign In with Browser…** again. Each sign-in link works once.
+- Signing in needs the internet. The app opens and works without it, and without an account.
+
+### A link opened in my browser
+
+That's on purpose. The app window only shows the studio, so any link to another site opens in your default browser.

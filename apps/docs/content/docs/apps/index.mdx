@@ -1,0 +1,67 @@
+---
+title: Building apps
+description: Apps are pages of controls that render as real HTML, run live as you edit, and export as a web page.
+---
+
+An app is pages of **controls**: headings, buttons, text boxes, lists, forms. Controls render as real HTML elements, not pictures on a canvas, so text can be selected, boxes take real typing, the keyboard works, and screen readers read the page.
+
+## Start one
+
+**File › New Project…** › **Apps** has five templates:
+
+- **Empty App**: one file, `main.ts`, that prints to Output. Add pages when you need them.
+- **App**: two pages, Home and About, with buttons that go between them.
+- **Counter**: a number and a button that adds one to it.
+- **Crew**: the start of a goal tracker.
+- **Tasks**: a finished to-do app to read and take apart. See [The Tasks app](/apps/tasks).
+
+## Pages
+
+In an app, a scene is a **page**: a scene whose root is a control, usually a `Container`. The studio says page wherever it would say scene: **Scene › New Page**, **Page Settings**, "change page to (About ▾)".
+
+```ts
+import { openPage } from "@sprocket/runtime";
+import { AboutButton } from "./scene";
+
+AboutButton.pressed.listen(() => {
+  openPage("About");
+});
+```
+
+A page's scripts see only its own nodes. To share data between pages, keep it in an [autoload](/scenes/scripts#autoloads), like the Tasks app's `Store`, and read it as `Store.tasks`.
+
+For tabs that keep a header and a tab bar while the content changes, use a `Subpages` node and **subpages**, like nested routes. See [Subscenes and subpages](/scenes/subscenes).
+
+For pieces used on many pages, like a card or a tab bar, make a **component**. See [Prefabs and components](/scenes/prefabs).
+
+## Runs live
+
+An app runs as you edit it. With **Editing** on in the App view, you select and arrange controls. Turn it off to use the running app. **Reload**, in place of Run, starts it over. Changes to the design or to scripts reach the running app at once.
+
+An app whose main is a file (like Empty App) runs with **Run** instead.
+
+## Scripts in an app
+
+An app's scripts print as plain TypeScript, the way apps are written today: variables, functions, and listeners on the page's nodes. Handle a signal with its hat block ("when Save pressed") or `.listen`:
+
+```ts
+import { Greeting, NameInput } from "./scene";
+
+NameInput.submitted.listen((text: string) => {
+  Greeting.text = "Hi, " + text;
+});
+```
+
+## In this section
+
+<Cards>
+  <Card title="Using controls" href="/apps/controls" />
+  <Card title="Layout" href="/apps/layout" />
+  <Card title="Styles" href="/apps/styles" />
+  <Card title="Previewing" href="/apps/preview" />
+  <Card title="Saved data" href="/apps/storage" />
+  <Card title="The Tasks app" href="/apps/tasks" />
+  <Card title="Export" href="/apps/export" />
+</Cards>
+
+For every control's properties, see [Controls](/scenes/controls).

@@ -1,0 +1,30 @@
+---
+title: Saved Data
+description: Read, edit, and clear what a project keeps between runs.
+---
+
+Saved variables and Storage blocks keep data between runs, in this browser, separately for each project. **Saved Data** shows that data so you can check it, change it, or start fresh. It's a section of the **Debugger** panel: open it with **View › Saved Data**.
+
+## What it shows
+
+- **Saved variables**: every variable with **Saved** checked, with its value. It comes first.
+- One section per store a Storage block made, named after the store, with each key and its value.
+
+Each section says how many variables or keys it has. Lists and records open in place, like in the Debugger.
+
+## Change a value
+
+Double-click a number, text, or boolean, type the new value, and press <Kbd keys="Enter" />. It keeps its type, so a number has to stay a number. The project reads the new value the next time it loads it.
+
+## Clear data
+
+- Hover a key and click **Delete** (the **×**) to remove it.
+- Hover a section and click **Clear** to empty that store, or reset every saved variable.
+- **Clear All** empties everything the project saved.
+
+Clearing asks first and can't be undone. A cleared store starts empty, and cleared saved variables start at their first values, the next time the project runs.
+
+<Callout type="info">
+  Saved data stays in the browser (or the desktop app) where the project ran; it isn't in the
+  `.sprocket` file. Opening the project somewhere else starts with nothing saved.
+</Callout>

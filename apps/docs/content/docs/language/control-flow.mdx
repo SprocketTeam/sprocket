@@ -1,0 +1,186 @@
+---
+title: Control flow
+description: if, repeat, count, repeat while, for each, forever, break, and continue.
+---
+
+Control blocks are C-shaped: they hold other blocks and decide when, and how often, those run.
+
+| Block                  | TypeScript                               |
+| ---------------------- | ---------------------------------------- |
+| **if \<> then**        | `if (condition) { … }`                   |
+| **if \<> then … else** | `if (condition) { … } else { … }`        |
+| **repeat () times**    | `for (let i = 0; i < 10; i++) { … }`     |
+| **count () from () to ()** | `for (let i = 1; i <= 10; i++) { … }` |
+| **repeat while \<>**   | `while (condition) { … }`                |
+| **for each () in ()**  | `for (const item of list) { … }`         |
+| **forever**            | `while (true) { …; await nextFrame(); }` |
+| **break**              | `break;`                                 |
+| **continue**           | `continue;`                              |
+| **return**             | `return;` or `return value;`             |
+
+## if
+
+**if \<> then** runs the blocks inside only when its condition is true. **if \<> then … else** runs one set or the other. The condition is a boolean: a number or text there is a problem (`"if" needs a boolean, but this is a number.`).
+
+<Playground
+  title="if and else"
+  code={`function grade(score: number): string {
+  if (score >= 90) {
+    return "A";
+  } else if (score >= 75) {
+    return "B";
+  } else {
+    return "C";
+  }
+}
+
+onStart(async () => {
+  console.log(grade(95));
+  console.log(grade(80));
+  console.log(grade(40));
+});`}
+/>
+
+`else if` is an **if … else** with another **if** in its else part. An `if` without braces reads too, and prints back with them.
+
+## repeat
+
+**repeat () times** runs the blocks inside a number of times. In TypeScript it's the counting `for` loop, written exactly as `for (let i = 0; i < N; i++)`:
+
+<Playground
+  title="repeat"
+  code={`onStart(async () => {
+  for (let i = 0; i < 3; i++) {
+    console.log("Hip hip hooray!");
+  }
+});`}
+/>
+
+When the code inside reads `i`, the loop is a **count** block instead.
+
+## count
+
+**count () from () to ()** runs the blocks inside once for each number, and they can read the number. **to** includes the last number, **until** stops before it, and **down to** counts backward.
+
+| Block                     | TypeScript                       |
+| ------------------------- | -------------------------------- |
+| **count i from 1 to 5**   | `for (let i = 1; i <= 5; i++)`   |
+| **count i from 0 until 5** | `for (let i = 0; i < 5; i++)`   |
+| **count i from 5 down to 1** | `for (let i = 5; i >= 1; i--)` |
+
+<Playground
+  title="count"
+  code={`onStart(async () => {
+  for (let i = 1; i <= 5; i++) {
+    console.log(String(i) + " squared is " + String(i * i));
+  }
+  for (let i = 3; i >= 1; i--) {
+    console.log(String(i));
+  }
+  console.log("Go!");
+});`}
+/>
+
+The loop changes its number itself, so the code inside can't.
+
+## repeat while
+
+**repeat while \<>** runs the blocks inside again and again while its condition is true, checking before each time.
+
+<Playground
+  title="repeat while"
+  code={`onStart(async () => {
+  let coins = 1;
+  let days = 0;
+  while (coins < 100) {
+    coins = coins * 2;
+    days = days + 1;
+  }
+  console.log("100 coins after " + String(days) + " days");
+});`}
+/>
+
+## for each
+
+**for each () in ()** runs the blocks inside once for every item of a list, in order. The item has the list's item type, and it can't be changed: set the list's item by position instead (see [Lists](/language/lists)).
+
+<Playground
+  title="for each"
+  code={`onStart(async () => {
+  let friends = ["Ada", "Grace", "Alan"];
+  for (const friend of friends) {
+    console.log("Hi, " + friend);
+  }
+});`}
+/>
+
+## forever
+
+**forever** runs the blocks inside once every frame, until the project stops. In TypeScript it's a `while (true)` loop that ends with `await nextFrame()`, which waits for the next frame.
+
+<Playground
+  title="forever"
+  code={`let frames = 0;
+
+onStart(async () => {
+  while (true) {
+    frames = frames + 1;
+    if (frames % 60 == 0) {
+      console.log(String(frames / 60) + "s");
+    }
+    await nextFrame();
+  }
+});`}
+/>
+
+A frame is about a sixtieth of a second, so this prints once a second. A `while (true)` loop that doesn't end with `await nextFrame()` is a **repeat while** with `true` in it.
+
+## break and continue
+
+**break** ends the nearest loop and goes on with what's after it. **continue** skips the rest of this round and starts the next one.
+
+<Playground
+  title="break and continue"
+  code={`onStart(async () => {
+  for (let i = 1; i <= 10; i++) {
+    if (i % 2 == 0) {
+      continue;
+    }
+    if (i > 7) {
+      break;
+    }
+    console.log(String(i));
+  }
+  console.log("Done");
+});`}
+/>
+
+A **forever** loop with a **break** inside can end, so blocks can go under it. In TypeScript, `continue` in a **forever** loop needs `await nextFrame();` before it, or the next round would start in the same frame.
+
+## Loops that never pause
+
+A **repeat while** loop runs all of its rounds at once, in a single frame. A loop that never ends and never waits would freeze the app, so Sprocket stops it:
+
+> This script ran 100,000 steps without pausing, so it was stopped. A loop that never ends needs to pause: use "forever" (which pauses every frame) or add a "wait".
+
+## Control how often blocks run
+
+These blocks go around other blocks and decide when the ones inside run. They're in **Control › Timing**, and they print code that uses [TanStack Pacer](https://tanstack.com/pacer).
+
+| Block                                      | What it does                                                                          |
+| ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **debounce (ms)**                          | Runs once things go quiet for that long, like a search box after you stop typing      |
+| **throttle (ms)**                          | Runs at most once in that long, and skips the times in between                        |
+| **throttle … if too soon**                 | Does the same, and runs a second section each time it skips                           |
+| **rate limit (n) per (ms)**                | Runs up to that many times in any stretch that long, and skips the rest               |
+| **rate limit … if over the limit**         | Does the same, and runs a second section each time it skips                           |
+| **queue (ms) apart**                       | Runs every time, in order, with that long between each                                |
+| **batch every (n) times or (ms)**          | Runs once for every few times it's reached, or once the first has waited that long    |
+
+## return
+
+**return** stops the event handler or function it's in. In a function that gives back a value, it takes that value: see [Functions](/language/functions).
+
+## Not supported yet
+
+`switch`, `do … while`, `for … in`, and labels on loops are problems in the TypeScript view.

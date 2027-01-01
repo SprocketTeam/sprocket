@@ -1,0 +1,71 @@
+---
+title: Sound and music
+description: Give a node sounds with the Audio modifier, play them by name, and loop music with an intro.
+---
+
+## Add sounds to a node
+
+Sounds belong to the node that makes them: the frog has its jump, the coin its chime. Select the node, pick **Modifier… › Audio**, and add sounds on its **sounds** list page. Each sound has:
+
+| Field      | What it does                                                                          |
+| ---------- | ------------------------------------------------------------------------------------- |
+| name       | What scripts play it by. Unique on the node.                                          |
+| sound      | The sound file, from Assets.                                                          |
+| intro      | Played once first, then the sound starts with no gap. For music with a lead-in.        |
+| volume     | Percent: 100 is as recorded.                                                          |
+| speed      | 2 is twice as fast and higher.                                                        |
+| bus        | Which [audio bus](/games/mixer) it plays through. Effects at first.                   |
+| loop       | Start over at the end.                                                                |
+| autoplay   | Start once its node is in the running scene.                                          |
+| overlap    | Playing it again starts another copy instead of starting it over.                     |
+
+Assets take MP3, OGG, WAV, WebM and M4A files up to 15 MB.
+
+## Play from a script
+
+These blocks are in Sound. Their dropdown lists the script's own node's sounds.
+
+| Block                               | TypeScript                                | What it does                                    |
+| ----------------------------------- | ----------------------------------------- | ----------------------------------------------- |
+| `start sound (jump ▾)`              | `this.audio.play("jump")`                 | Starts it and goes straight on.                 |
+| `play sound (win ▾) until done`     | `await this.audio.playUntilDone("win")`   | Waits for it to end.                            |
+| `stop sound (music ▾)`              | `this.audio.stop("music")`                | Stops it.                                       |
+| `stop all sounds`                   | `stopAllSounds()`                         | Stops every sound in the game.                  |
+| `seconds played of sound (music ▾)` | `soundTime("music")`                      | How long it has played, to keep a game in time with its music. |
+
+Starting a sound that's playing starts it over, unless it overlaps. A name the node has no sound for is a problem before Run. The modifier sends `started(sound)` when a sound is first heard, and `finished(sound)` when it ends without looping.
+
+## Keep time with music
+
+`seconds played of sound (music ▾)` follows the sound itself, so it stays right when a frame is slow. `time key (Space ▾) was pressed` is when the key went down, which can be a little before the script hears it. Together they say where in the song a key was pressed:
+
+```ts
+let ago: number = Date.now() / 1000 - keyPressTime("Space");
+let pressedAt: number = soundTime("music") - ago;
+```
+
+## Music
+
+Add an **Audio** node for music and ambience: a plain node with the Audio modifier built in and a music icon. Give a song `loop` and `autoplay`, and an `intro` if it has one.
+
+Sounds stop when their node leaves the running scene, so music on a subscene's node ends with that subscene, and music on the scene's root plays through every level. Music that another script starts or stops is easiest on that script's own node: the Platformer keeps its level music on the Game root and plays it from the root's script.
+
+```ts
+if (subscenes.name === "Boss") {
+  this.audio.stop("music");
+} else {
+  this.audio.play("music");
+}
+```
+
+## Browsers and sound
+
+A browser only plays sound after the player has pressed something. Run counts, so sound works in the studio and in exported pages.
+
+Sounds pause with the game unless their node runs while paused. See [Pausing](/games/pausing).
+
+<Planned title="Spatial sound">
+
+Volume and pan from a node's position relative to the camera, so a waterfall gets louder as you walk toward it.
+
+</Planned>

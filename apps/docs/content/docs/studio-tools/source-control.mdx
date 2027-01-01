@@ -1,0 +1,158 @@
+---
+title: Source Control
+description: Commit, branch, and merge your project with real git.
+---
+
+Every project has a real git repository, the same kind professional developers use. **Source Control** in the activity bar (<Kbd keys="Mod+Shift+G" />) shows what changed since the last commit and lets you commit, branch, merge, and stash.
+
+The repository lives in this browser (or the desktop app), beside the project. It isn't in the `.sprocket` file yet. You can also push it to [GitHub](#github).
+
+## How a project becomes files
+
+git tracks files, so Sprocket writes the project out as a tree of them before each git operation:
+
+<Files>
+  <File name="sprocket.json" />
+  <Folder name="scenes" defaultOpen>
+    <Folder name="Main" defaultOpen>
+      <File name="scene.json" />
+      <File name="Player.node.json" />
+      <File name="Score.node.json" />
+    </Folder>
+  </Folder>
+  <Folder name="files" defaultOpen>
+    <Folder name="Scripts" defaultOpen>
+      <File name="folder.json" />
+      <File name="Player.blocks.json" />
+    </Folder>
+  </Folder>
+  <Folder name="assets" defaultOpen>
+    <File name="cat.png" />
+    <File name="cat.png.asset.json" />
+  </Folder>
+</Files>
+
+Each node, script, style, and image is a file of its own, so two people can work in one scene without changing the same file. [The .sprocket file](/scenes/file-format) says what each one holds. A `.sprocket` file is a zip of the same files.
+
+Source Control shows them by name: a changed node is under its scene, and a script is `Player.ts`. In a diff, a script shows as the TypeScript it prints, a node as its props, and a scene as its settings and an outline of its nodes. Hover a row for its path.
+
+## Commit
+
+<Steps>
+<Step>
+
+Make some changes. They show under **Changes**, in **Working Tree**, marked **A** (added), **M** (modified), **R** (renamed or moved), or **D** (deleted).
+
+</Step>
+<Step>
+
+To commit only some changes, use the Advanced workspace. Hover a file and click **Stage**, or **Stage all**. Staged files move to **Staged**; **Unstage** moves them back. In the Basic workspace, Commit includes every change.
+
+</Step>
+<Step>
+
+Type a message in the box and click **Commit** (or press <Kbd keys="Mod+Enter" />). In the Advanced workspace, the button says **Commit All** or **Commit Staged**, for what it commits.
+
+</Step>
+</Steps>
+
+Click a changed file to open its diff. Right-click it for **Open Changes**, **Copy Path**, and **Copy Name**. **Discard changes** on a file, or **Discard all changes** on the Changes header, puts it back to the last commit; Timeline keeps what you had, so you can restore it.
+
+The branch in the status bar gets a `*` while there are uncommitted changes.
+
+## Commits
+
+**Commits** lists the current branch's history, newest first, with the author and how long ago. Click a commit to see the files it changed, and click a file for its diff.
+
+Right-click a commit (or use its actions button) for:
+
+- **Restore This Version**: makes your project match that commit, as changes you can commit.
+- **Check Out (Detached)**: moves to that commit without a branch, to look around. Switch back to a branch to keep working.
+- **Copy Commit Hash** and **Copy Message**.
+
+## Branches
+
+The branch button at the top of Source Control, and the branch in the status bar, open **Switch Branch**: pick a branch, or type a new name to create one. **Switch Branch…** is in the command palette too. New repositories start on `main`.
+
+The **More actions** menu (**⋯**) has:
+
+- **Switch Branch…** and **Create Branch…**
+- **Merge Branch…**: merges another branch into the current one.
+- **Rename Branch…** and **Delete Branch…**
+
+Switching branches swaps the project for that branch's version. Every swap lands in the Timeline, so you can undo it there.
+
+### Merging
+
+A merge fast-forwards when it can, or makes a merge commit. Sprocket merges by what changed in the project, not by lines of text:
+
+| The two branches                             | After the merge                                       |
+| -------------------------------------------- | ----------------------------------------------------- |
+| Change different nodes, or different props of one node | Both changes                                |
+| Each add a node, scene, script, or image     | Both. If they have the same name, one gets a number   |
+| Rename or move a node, and edit it           | The renamed or moved node, with the edits             |
+| Change different blocks of one script        | Both changes                                          |
+| Delete a group, and add a node to it         | The new node, at the end of the scene's root          |
+
+If both branches changed the same thing in different ways, such as one prop of one node, or one branch deleted what the other edited, the merge stops, names it, and changes nothing. Change one side so they agree, commit, and merge again.
+
+## Stashes
+
+**Stash Changes** (in **⋯**) puts your uncommitted changes aside and goes back to the last commit. Stashes are listed under **Stashes**: click one to bring it back, or **Drop stash** to throw it away. **Pop Stash** brings back the newest.
+
+## GitHub
+
+GitHub is optional. Everything above works without it, and without an account. To push a project to GitHub, you need a Sprocket account, with any way of signing in, and a GitHub account.
+
+<Steps>
+<Step>
+
+Click **Connect GitHub…**, under the branch in Source Control. GitHub opens in your browser and asks which repos Sprocket can use. Choose only the ones you want.
+
+</Step>
+<Step>
+
+Click **Choose Repo…** and search for a repo you already have. Your own are first, then each organization's. To make a new one, pick **Create New Repo…**, or type its name and pick **Create you/name…**, then **Private** or **Public**. A name on its own goes to your account; type `org/name` for an organization.
+
+</Step>
+<Step>
+
+Commit, then click **Push**.
+
+</Step>
+</Steps>
+
+- **Push** sends your commits, and shows how many GitHub doesn't have. On a branch that isn't on GitHub yet, it's **Publish** (Publish Branch).
+- **Pull** gets GitHub's commits and merges them into your branch, and shows how many you don't have. Commit or stash your changes first.
+- **Fetch** checks GitHub without changing your project. Source Control also does this now and then while it's open.
+
+If GitHub has commits you don't, **Push** waits until you pull. Sprocket never force pushes. A pull that changes the same things as you did stops, as [a merge](#merging) does.
+
+Branches that are only on GitHub are in **Switch Branch** too, marked **on GitHub**.
+
+<Callout type="warn">
+  Anyone can see and copy a project in a public repo: its scripts, images, sounds, and every earlier
+  commit. Sprocket asks before the first push to one. Commits you make while GitHub is connected show your GitHub username, never your email. Without GitHub, they say "You".
+</Callout>
+
+### Open a project from GitHub
+
+Make a new project, choose the repo, and click **Pull** before you commit anything. The project in the repo replaces the new one. If the repo has other files but no project, such as a README, yours stays and the other files are kept beside it.
+
+### Disconnect
+
+These are in **More options**, right of **Fetch**.
+
+**Disconnect Repo** unlinks the repo from this project. **Disconnect**, with your GitHub username after it, asks first, then ends Sprocket's access to your GitHub account. Both leave your commits, and the repo on GitHub, as they are. To change which repos Sprocket can use, pick **Choose Repos on GitHub…**.
+
+## For extensions and lessons
+
+Extensions with the `sourceControl` permission can read the repository and hear its events through `Sprocket.sourceControl`, and change it in a workspace they opened ([API](/api/sprocket#workspace-and-sourcecontrol)). Lesson checks can expect commits, a branch, a clean working tree, or a merge ([Testing](/api/testing)).
+
+<Planned title="More git">
+  - Projects as real folders: **Open
+  Folder** and **Save as Folder** write this same file tree to disk, and Sprocket reloads edits made
+  in other apps (VS Code, Finder). On the web, only in Chromium. - A commit graph: branches and
+  merges shown as lines beside the commits. - Line-by-line staging: stage part of a script's
+  changes.
+</Planned>

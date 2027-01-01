@@ -1,0 +1,34 @@
+---
+title: Console and Problems
+description: What your scripts print, and what's wrong with them.
+---
+
+Two panels in the bottom bar tell you about your scripts: **Console** shows what happened while the project ran, and **Problems** shows what's wrong before it runs. Open either from **View** or the command palette (<Kbd keys="Mod+Shift+P" />).
+
+## Console
+
+Console shows each line a `print` block (or `console.log`) writes, every error while running, and messages from Sprocket itself, like **Stopped.** Each line starts with the node whose script wrote it. Run clears it.
+
+- A line repeated in a row shows once, with a count.
+- An error is red. Lines from a script end with the script's file name: click it to open the script at the block.
+- **Filter** narrows the lines by text. The filter button beside it picks **All**, **Logs**, or **Errors**.
+- Scroll up to read, and your place stays while more lines come. **New output** goes back to the end.
+- **Clear console** (the trash button) empties it.
+
+Right-click a line for **Copy**, **Copy All**, **Show in Script**, and **Clear Console**.
+
+When Run can't start because of problems, Console lists each one with a link to its block.
+
+## Problems
+
+Problems lists what the type checker found in your scripts while you edit: a `text + 1`, a variable used outside the block that made it, a private variable read from another script. A problem stops the project from running, so fix it first.
+
+The status bar shows the count (**No problems**, or **2 problems**); click it to open Problems. Every script in the project is checked, not only the open ones, and the top of the panel says how many.
+
+- Click a problem to open its script and select the block.
+- **Filter** narrows the list by file name or message.
+- When Problems shows one script's problems, its file is a badge in the filter; click its **×** to see every file's.
+
+Right-click a problem for **Show in Script**, **Copy Problem**, and **Copy All Problems**. A copied problem names its file, line, and the code on that line, ready to paste into a question.
+
+Problems also show where they are: blocks with a problem are marked on the canvas, and the TypeScript view underlines them.

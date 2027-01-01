@@ -1,0 +1,22 @@
+{
+  "name": "@sprocket/devtools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development tools the studio, site, and docs share.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./updates": "./src/updates.ts",
+    "./panel": "./src/panel.ts",
+    "./vite": "./src/vite.ts",
+    "./wipe": "./src/wipeLocal.ts"
+  },
+  "scripts": {
+    "check": "vp check"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

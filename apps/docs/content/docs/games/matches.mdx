@@ -1,0 +1,122 @@
+---
+title: Matches
+description: Games where the server decides, so nobody is the host and nobody can cheat.
+---
+
+In a [room](/games/networking#how-a-room-works), one player's game is the host and decides what happens. In a **match**, scripts of yours run on Sprocket's server and decide. Players press Play and land in a match with space. There's no code to type and no host.
+
+## Room or match
+
+|                                    | Room                            | Match                                 |
+| ---------------------------------- | ------------------------------- | ------------------------------------- |
+| Who decides                        | One player's game               | Your scripts on the server            |
+| How people get in                  | With a code                     | They hop in                           |
+| Players                            | 8, or more on your own server   | 16                                    |
+| Someone who changes their copy     | Can cheat when they're the host | Can't change what the server decides  |
+| Works in                           | The studio, links, and exports  | Projects you [share with a link](/support/sharing) |
+| Good for                           | Playing with friends            | Playing with people you don't know    |
+
+Start with a room if you're not sure. It's less to make, and the blocks for values and messages are the same.
+
+## Make a server script
+
+<Steps>
+<Step>
+
+Add the **Networking** extension, then make a script file.
+
+</Step>
+<Step>
+
+Right-click the file and choose **Options › Run on Server**. The file shows **Server** beside its name, and its code starts with `"use server";`.
+
+</Step>
+<Step>
+
+Decide in it what happens: who's where, who scored, and when the round ends.
+
+</Step>
+</Steps>
+
+A server script sees the players and the room, and no scene. It sets the room's values and the players' values. An every-frame script runs 20 times a second there.
+
+```ts
+"use server";
+
+onPlayerJoin(() => {
+  setPlayerValue(changedPlayer(), "x", 240);
+  setPlayerValue(changedPlayer(), "coins", 0);
+});
+
+onFrame((delta: number) => {
+  for (const player of playerNumbers()) {
+    const move = Math.max(-1, Math.min(1, playerValue(player, "move", 0)));
+    setPlayerValue(player, "x", playerValue(player, "x", 0) + move * 200 * delta);
+  }
+});
+```
+
+## Join from the game
+
+```ts
+await joinMatch("Sam");
+if (roomProblem() !== "") StatusLabel.text = roomProblem();
+```
+
+| Block                                      | In code                              | What it does                                          |
+| ------------------------------------------ | ------------------------------------ | ----------------------------------------------------- |
+| join a match as `name`                     | `await joinMatch(name)`              | Finds a match with space, or starts one               |
+| in a match                                 | `inMatch()`                          | True in a match, and false in a room                  |
+| smooth `key` of player `n` default `default` | `smoothValue(n, key, default)`     | A number that glides between the values that arrive   |
+
+**leave room** leaves a match too, and the [room blocks](/games/networking#room-blocks) for players, values, and messages work the same way.
+
+## Ask, don't tell
+
+What a player shares goes only to the server. Share what the player wants to do, and let the server script decide what comes of it:
+
+- **Share** `move` as -1, 0, or 1, and let the server move them. Don't share `x`.
+- **Send** a `shoot` message, and let the server check that they're alive and loaded.
+- Keep every number from a player within limits. Someone can send any value, as the `Math.max` and `Math.min` above expect.
+- Set starting values when a player joins. Until the server sets a value, reading it gives what the player shared under that name.
+
+A player who drops and comes back keeps their values, and **when a player joins** runs again. To keep a score, set it only when they have none.
+
+## Keep it smooth
+
+Values take a moment to reach the server and come back. Two things hide that:
+
+- Draw other players with **smooth**. It runs about a tenth of a second behind, so the next value is usually there already.
+- Move your own player at once in your game, then lean toward what the server says:
+
+```ts
+const x = playerValue(myNumber(), "x", 240);
+this.position.x += (x - this.position.x) * 0.2;
+```
+
+## Blocks about the host
+
+A match has no host, so for players **I am the host** is always false, **host's player number** is 0, **when the host changes** never runs, and **make player the host** does nothing. In a server script, **I am the host** is true, so you can move a room's host code there without changing it.
+
+## Test it
+
+**Run** plays a match inside the page, only for you. What a server script prints and its errors show in Output with **(server)** after the file's name. In **View › Open View › Devtools**, Connections shows the match server in charge, and Traffic shows what it set.
+
+To play with others, [share the project](/support/sharing) and open the link in two windows. After you change a server script, press **Update Shared Version**. Matches that are already going keep the old version until they end, and people who opened the old version are asked to reload.
+
+## Limits
+
+- A match ends 30 seconds after everyone leaves, or after 2 hours. A player who does nothing for 10 minutes leaves it.
+- A project can have 10 matches at once. All the matches on Sprocket share a number of hours each month. When they're used up, joining says that matches aren't available.
+- Each tick, a match's scripts can run 20,000 steps together. A match that uses all of them for 2 seconds stops. So does one that keeps about 1 MB of variables.
+- A match keeps 500 room values and 24 values for each player.
+- Web requests, connections, and Sprocket Cloud don't work in server scripts, and saved variables last only until the match ends.
+- People can make a copy of a shared project, so they can read its server scripts. To hide the code of your server scripts, turn off **See the blocks and code** when you share.
+
+<Planned title="Next">
+
+- Matches in exported pages.
+- Values that only some players can see.
+- Matches on your own server.
+
+</Planned>

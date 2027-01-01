@@ -1,0 +1,1 @@
+ALTER TABLE `shared_project` ADD `listed` integer DEFAULT false NOT NULL;

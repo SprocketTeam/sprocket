@@ -1,0 +1,69 @@
+---
+title: Scene tree
+description: Add, select, rename and arrange the nodes of the scene you're editing.
+---
+
+The scene tree is the second section of [Explorer](/studio/explorer). It shows the nodes of the scene (or page) you're editing, the root first. A scene is a tree of typed nodes, and its root decides what it is: a Control root makes a page, a Node2D root shows on the 2D game screen.
+
+Its header has **Add a node** (<Kbd keys="Mod+Alt+A" />) and the scene's settings.
+
+## An empty scene
+
+- A project with no scenes shows **New Scene** (**New Page** in an app).
+- A scene with no root shows **Add Root Node**.
+
+## Add a node
+
+**Add Node…** (<Kbd keys="Mod+Alt+A" />) opens **Create New Node**:
+
+- Node types are grouped by the class they extend, like Godot's (`Node` › `Control` › `Clickable` › `Button`). A node gets the properties and signals of every class above it.
+- Type to search; the best match is selected. <Kbd keys="Enter" /> creates it.
+- **Recent** lists the types you added last.
+- The bottom shows the selected type's description, properties and signals.
+
+The new node goes right after the selected one, or inside it if the selected node is the root. **Add Child Node…** on a node's menu puts it inside that node.
+
+## Select and arrange
+
+- Click a row to select it, and <Kbd keys="Shift" /> or <Kbd keys="Mod" />-click to select more than one.
+- Double-click a Sprite with an image to open it in the Sprite Editor. Double-click another node that the Scene view shows (a 2D node or a page control) to show it there, as **Frame Selected** (<Kbd keys="F" />) does. Double-clicking any other node opens it where it's edited: an Animation's timeline, a Subscenes node's starting subscene, or the Preview. A node's right-click menu also has **Open in Sprite Editor** (for a Sprite) and **Show in Scene View**.
+- <Kbd keys="Mod+A" /> in the Scene view selects every node in the scene.
+- Drag rows to move nodes, inside another node or between rows. Selected rows move together. Rest on a closed row and it opens. <Kbd keys="Escape" /> during a drag puts them back.
+- To move a node with the keyboard, press <Kbd keys="Space" /> to pick it up. <Kbd keys="↑" /> and <Kbd keys="↓" /> move it, and <Kbd keys="→" /> and <Kbd keys="←" /> put it inside the row above or take it out. Press <Kbd keys="Space" /> again to drop it, or <Kbd keys="Escape" /> to put it back.
+- Type the start of a name to go to that row.
+- A row with a script has a script button; click it to open the script (or the next one, with several).
+- Hover a row and click the cursor button to make the node unpickable: clicks in the Scene view go through it, and through everything inside it, to what's below. A crossed-out cursor marks an unpickable node; click it again to make the node pickable. Invisible nodes (opacity 0) also let clicks through unless they're selected or you hold <Kbd keys="Alt" />.
+- <Kbd keys="Alt" />-click (Option on a Mac) in the Scene view picks the node behind the selected one. Each click goes one node deeper, then starts again at the front.
+- A node on a draw layer other than Default shows the layer's name.
+
+## Node menu
+
+Right-click a node for:
+
+- **Add Child Node…**, **Add Node…**
+- **Change Type…** (or **Open …** on a placed scene, to edit the scene it comes from)
+- **Add Script**, **Open Script** (<Kbd keys="Enter" />)
+- **Make Public** or **Make Private**: whether [every script in the scene](/scenes/scripts#which-nodes-a-script-can-use) can use it, or only the ones near it.
+- **Rename** (<Kbd keys="F2" />), **Cut**, **Copy**, **Paste**, **Duplicate** (<Kbd keys="Mod+D" />)
+- **Move Up** and **Move Down** (<Kbd keys="Alt+↑" /> <Kbd keys="Alt+↓" />)
+- **Save as Prefab** (Save as Component in an app): moves the node into a new prefab and places it where it was.
+- **Save to Backpack**: a copy for every project. See [Backpack](/studio/backpack).
+- **Delete** (<Kbd keys="Delete" />)
+
+The root node can't be cut, duplicated or moved.
+
+## Placed scenes
+
+A node can be a placed copy of another scene, such as an enemy prefab placed in a level. It shows that scene's nodes and runs its scripts. Its insides can't be selected or changed here: open the scene to change every copy at once. Position and any property you set on the copy are its own; **Reset to Default** in the Inspector puts the rest back.
+
+## While running
+
+While a game runs, the tree shows the running scene, including clones and [spawned copies](/games/clones#spawning-prefabs). Selecting a node shows its live values in the Inspector.
+
+Spawned copies are listed under the node they're in, marked **spawned**. Expand that node to see them. Click a copy to select it, and double-click it to open its prefab. Its cursor button makes only that copy unpickable, until the run ends. Copies of a prefab whose root is unpickable start that way.
+
+Clones and spawned copies show while [Live Changes](/studio/scene-and-game#live-changes) is on, which it is at first in a game and not in an app.
+
+<Planned title="Editable children">
+Editable children for placed scenes, as in Godot: change one copy's insides, and push an edit back to its prefab. Placing UI pages inside pages comes with it.
+</Planned>

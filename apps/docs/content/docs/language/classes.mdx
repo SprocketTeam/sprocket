@@ -1,0 +1,151 @@
+---
+title: Classes
+description: Objects with fields, methods, and constructors, when you want them.
+---
+
+Classes are opt-in. Functions, records, and plain values are the default, and nothing in the block menus mentions classes until a script has one. When behavior belongs with data, or many objects share the same rules, a class keeps them together.
+
+## A class in blocks
+
+A class is a hat on the canvas, **class** `Counter`, with its members stacked under it. Members only connect to members, and a class's stack takes no other blocks.
+
+| Member       | Block                        | TypeScript                           |
+| ------------ | ---------------------------- | ------------------------------------ |
+| Field        | **private** `count` = 0      | `private count: number = 0;`         |
+| Static field | **public static** `made` = 0 | `public static made: number = 0;`    |
+| Method       | a C-block with inputs        | `public add(by: number): void { … }` |
+| Constructor  | **constructor** with inputs  | `constructor(start: number) { … }`   |
+
+Then, in scripts:
+
+| Block                | TypeScript       |
+| -------------------- | ---------------- |
+| **new** `Counter` () | `new Counter(5)` |
+| **this**             | `this`           |
+| run method on object | `counter.add(1)` |
+| a static field       | `Counter.made`   |
+
+<Playground
+  title="A class"
+  code={`class Counter {
+  private count: number = 0;
+  public static made: number = 0;
+
+  constructor(start: number) {
+    this.count = start;
+    Counter.made = Counter.made + 1;
+  }
+
+  public add(by: number): void {
+    this.count = this.count + by;
+  }
+
+  public value(): number {
+    return this.count;
+  }
+}
+
+onStart(async () => {
+  let steps = new Counter(10);
+  steps.add(5);
+  let laps = new Counter(0);
+  laps.add(1);
+  console.log(String(steps.value()) + " steps, " + String(laps.value()) + " laps");
+  console.log(String(Counter.made) + " counters");
+});`}
+/>
+
+## Access
+
+Every member is `public`, `private`, or `protected`, checked with TypeScript's rules: a private member is for the class's own code, a protected one for it and its subclasses.
+
+```ts
+console.log(String(steps.count));
+// `count` is private, so only `Counter`'s own code can use it.
+```
+
+A field without a starting value has to be set by the constructor: `` `n` has no starting value, so the constructor must set it. ``
+
+A `readonly` field keeps the value it starts with: only its starting value or the constructor sets it. Pick **private readonly** and the like from the field's menu.
+
+## Static members
+
+A `static` field or method belongs to the class, not to an object: one value shared by every object, read as `Counter.made`. Inside a static method there's no `this`.
+
+## Inheritance
+
+A class can extend one other class (right-click its hat › **Extend Another Class**). Its objects fit wherever the parent type is expected. Its constructor starts with **super** (`super(…)`), which runs the parent's constructor. A method with the same name overrides the parent's, keeping its inputs, return type, and access.
+
+<Playground
+  title="extends"
+  code={`class Animal {
+  protected name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  public speak(): string {
+    return this.name + " makes a sound";
+  }
+}
+
+class Dog extends Animal {
+  constructor(name: string) {
+    super(name);
+  }
+
+  public speak(): string {
+    return this.name + " barks";
+  }
+}
+
+onStart(async () => {
+  let pets: Animal[] = [new Dog("Rex"), new Animal("Cat")];
+  for (const pet of pets) {
+    console.log(pet.speak());
+  }
+});`}
+/>
+
+**super** in a method's object slot, `super.speak()`, runs the parent's method, so an override can add to it.
+
+An **abstract class** is only for other classes to extend, so `new` can't make one. Its abstract methods have no code, and each class that extends it has to have them. Right-click a class, or a method in an abstract one, › **Make Abstract**.
+
+```ts
+abstract class Shape {
+  public abstract area(): number;
+
+  public describe(): string {
+    return "Area " + String(this.area());
+  }
+}
+
+class Square extends Shape {
+  private readonly side: number = 3;
+
+  public area(): number {
+    return this.side * this.side;
+  }
+
+  public describe(): string {
+    return "Square. " + super.describe();
+  }
+}
+```
+
+## Methods that wait
+
+A method that waits is `async`, and every call to it is awaited. A constructor can't wait: ``A constructor can't pause: `new Counter` gives back the object right away.``
+
+## Objects and records
+
+Objects are their own type, named after their class, apart from records. Saved data can hold records but not objects.
+
+## Not supported yet
+
+Interfaces and `implements`, getters and setters, abstract fields, and generic classes are problems in the TypeScript view.
+
+## Your scripts are classes too
+
+In a game, each script prints as a class that extends its node's type: see [Variables](/language/variables#game-scripts-are-classes).

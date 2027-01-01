@@ -1,0 +1,16 @@
+---
+title: Input Map and controllers
+description: Named actions bound to keys, gamepad buttons and on-screen touch buttons, and two players on one device.
+status: planned
+---
+
+Today, scripts check keys by name: `isKeyDown("ArrowLeft") || isKeyDown("A")`. An Input Map moves those choices out of scripts.
+
+## What's planned
+
+- **An Input Map panel**: name actions like `left`, `jump` and `pause`, and bind each to keys, gamepad buttons and on-screen touch buttons. Scripts ask about the action, `action (jump ▾) pressed?`, and players can play however they like.
+- **Gamepads on by default**, mapped to the same actions.
+- **Touch controls bound to keys**: on-screen buttons and a stick for phones and tablets, the Mole Hunt benchmark's touch controls.
+- **Local multiplayer input**: player 1 and player 2 on one keyboard or two gamepads.
+- **Custom mouse bindings**: mouse buttons and modifier-clicks bound like keys.
+- **Play on your phone**: a QR code that runs the project on a phone while you edit, to test touch and tilt.

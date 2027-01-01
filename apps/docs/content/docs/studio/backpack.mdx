@@ -1,0 +1,27 @@
+---
+title: Backpack
+description: Keep copies of blocks, nodes and scenes to reuse in any project.
+---
+
+The Backpack holds copies of blocks, nodes and scenes, kept in this browser for every project. It's marked with a briefcase. Nothing in it is linked: taking something out makes a copy.
+
+Use it to carry things between projects. Inside one project, reuse a scene as a prefab instead, so every placed copy follows it.
+
+## Blocks
+
+The briefcase button on the block canvas opens the Backpack.
+
+- **Put blocks in:** drag a block or stack onto the briefcase.
+- **Take them out:** drag an item onto the canvas, or click it to pick it up.
+- **Blocks from an extension this project doesn't have** can't come out yet; the message offers to add the extension.
+- Items are grouped by kind and newest first. Search them, rename them, or delete them. **Undo** puts a deleted one back.
+- **Move to Folder**, on an item, puts it in a folder or makes a new one. Removing a folder keeps the items in it.
+
+**Settings › Editor › Show Backpack** hides the button; dragging a block then shows only the delete area.
+
+## Nodes and scenes
+
+- **Put one in:** right-click a node in the scene tree, or a scene in Assets, and choose **Save to Backpack**. Or drop it on the Backpack folder in Assets.
+- **Take one out:** open the **Backpack** folder in Assets and add the item **to the scene** you're editing, or **to Prefabs**.
+
+A node keeps its children, modifiers, scripts, and styles, and the images it uses come along. Its scripts join the project as new files in `Scripts`, and its styles in `Styles`. A style it brings applies only where it's attached, not to every node of a type. Nodes copied and pasted into another project bring their scripts and styles the same way.

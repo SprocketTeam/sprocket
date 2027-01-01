@@ -1,0 +1,136 @@
+[data-blocks="dark"] .blocklyWidgetDiv .blocklyHtmlInput {
+  background-color: #4c4c4c !important;
+  color: #e5e5e5 !important;
+}
+[data-blocks="colorful"] .blocklyWidgetDiv .blocklyHtmlInput {
+  background-color: #ffffff !important;
+  color: #575e75 !important;
+}
+.blocklyWidgetDiv .blocklyHtmlInput::selection {
+  background-color: color-mix(in srgb, var(--ring) 45%, transparent);
+}
+
+/* The sign in a number box that holds text: Blockly draws it black, whatever the box's color. */
+.blocklyWidgetDiv .blocklyInputWarning .blocklyInputWarningIconShape {
+  fill: none !important;
+  stroke: var(--sp-literal-text) !important;
+}
+.blocklyWidgetDiv .blocklyInputWarning .blocklyInputWarningIconSymbol {
+  fill: var(--sp-literal-text) !important;
+}
+
+.blocklyTooltipDiv {
+  max-width: 20rem;
+  padding: 0.375rem 0.75rem !important;
+  border: none !important;
+  border-radius: calc(var(--radius) * 0.8) !important;
+  background-color: var(--tooltip) !important;
+  color: var(--tooltip-fg) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.75rem !important;
+  line-height: 1.4 !important;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklch, var(--fg) 10%, transparent),
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1) !important;
+  opacity: 1 !important;
+  white-space: pre-wrap;
+  animation: sp-tip-in 120ms ease-out;
+}
+/* Matches a block's dropdown popups. */
+.blocklyTooltipDiv[data-block] {
+  background-color: var(--tip-bg) !important;
+  color: var(--tip-text) !important;
+  box-shadow:
+    0 0 0 1px var(--tip-edge),
+    0 4px 12px rgb(0 0 0 / 0.25) !important;
+}
+@keyframes sp-tip-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) .blocklyTooltipDiv {
+    animation: none;
+  }
+}
+:root[data-motion="reduce"] .blocklyTooltipDiv {
+  animation: none;
+}
+.blocklyToast {
+  border-radius: var(--radius) !important;
+  background-color: var(--popover) !important;
+  color: var(--popover-fg) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 0.75rem !important;
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--fg) 10%, transparent),
+    0 4px 12px rgb(0 0 0 / 0.4) !important;
+}
+
+.blocklyDraggable {
+  cursor: var(--cursor-drag);
+}
+.blocklyWorkspace > .blocklyBlockCanvas,
+.blocklyMainBackground,
+.blocklySvg.blocklyDragging {
+  cursor: default;
+}
+.blocklyDragging .blocklyDraggable,
+.blocklyDragging .blocklyPath {
+  cursor: var(--cursor-dragging) !important;
+}
+
+[data-blocks="dark"] .blocklyWidgetDiv .blocklyMultilineHint {
+  background-color: #4c4c4c;
+  color: #e5e5e5;
+  border-top-color: rgb(255 255 255 / 0.15);
+}
+[data-blocks="dark"] .blocklyWidgetDiv .blocklyMultilineHintKey {
+  background-color: #3a3a3a;
+  border-color: rgb(255 255 255 / 0.35);
+}
+
+/* Colour, angle and slider popups sit on the block's color, so keep their controls readable on dark blocks. */
+.blocklyDropDownDiv .blocklyFieldColour .blocklyFieldGrid .blocklyFieldGridItem {
+  border-color: color-mix(in oklch, var(--fg) 35%, transparent);
+}
+[data-blocks="dark"] .blocklyDropDownDiv .blocklyAngleCircle {
+  fill: #4c4c4c;
+  stroke: #e5e5e5;
+}
+[data-blocks="dark"] .blocklyDropDownDiv .blocklyAngleMarks {
+  stroke: #e5e5e5;
+}
+[data-blocks="dark"] .blocklyDropDownDiv .fieldSlider::-webkit-slider-runnable-track {
+  background: #4c4c4c;
+}
+[data-blocks="dark"] .blocklyDropDownDiv .fieldSlider::-moz-range-track {
+  background: #4c4c4c;
+}
+
+/* The add-block menu's category rail magnifies like the macOS Dock: its script sets each row's --m, from 0 to 1, by how near the pointer is (DOCK in CompletionPopup). */
+.sp-dock-item {
+  --m: 0;
+  height: calc(24px + var(--m) * 12px);
+  transition:
+    height 90ms var(--motion-ease-out),
+    opacity var(--motion-hover) var(--motion-ease),
+    background-color var(--motion-hover) var(--motion-ease),
+    color var(--motion-hover) var(--motion-ease);
+}
+.sp-dock-face {
+  transform-origin: left center;
+  transform: scale(calc(1 + var(--m) * 0.3));
+  transition: transform 90ms var(--motion-ease-out);
+}
+.sp-dock {
+  transition: transform 90ms var(--motion-ease-out);
+}
+
+/* A define's name outline stops at the signature box's notch; hovering closes it all the way round. */
+.sp-name-input.blocklyEditableField:not(.blocklyEditing):hover > .blocklyFieldRect {
+  stroke-dasharray: none !important;
+}

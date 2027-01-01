@@ -1,0 +1,53 @@
+---
+title: Transitions
+description: Fade, slide, morph and wipe between scenes and subscenes without writing animation code.
+---
+
+A transition is a setting, not a script. A **Subscenes** node has one for going between its subscenes, and each 2D scene has one in **File › Scene Settings** for when a script changes to it. Both start as none.
+
+## Kinds
+
+| Transition  | What it does                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| **None**    | Changes at once.                                                                                   |
+| **Fade**    | The old one fades into the new one.                                                                |
+| **Dip**     | Fades to a color, then into the new one.                                                           |
+| **Morph**   | What has the same name in both glides from its old place and size to its new one while the rest fades. |
+| **Slide**   | The new one pushes the old one off the screen.                                                     |
+| **Cascade** | Like a game menu: old pieces slide out one after another, new ones slide in, and matching names glide. |
+| **Wipe**    | A soft edge sweeps across, uncovering the new one.                                                 |
+| **Iris**    | Opens in a circle from the middle, or from where the player pressed.                               |
+| **Dots**    | Holes open in a grid of dots until the new one shows through.                                      |
+| **Blinds**  | The old one splits into strips that fold away one after another.                                   |
+| **Zoom**    | The old one rushes toward you, blurring as it fades.                                               |
+| **Door**    | The old one opens in the middle like a pair of doors.                                              |
+
+A node's name is its transition name: a `Logo` in the intro and a `Logo` in the menu are the same thing to Morph and Cascade, with nothing to tag.
+
+## The Transitions panel
+
+Open **View › Transitions** with a 2D scene or a Subscenes node selected. Pick **From** and **To** (**Swap** flips them) to see a live preview of that change, then pick a kind from the searchable list and set its options:
+
+- **Time** and **Ease** for every kind (auto is the kind's own curve).
+- **Direction** for Slide, Cascade, Wipe, Blinds and Door. Going back to an earlier subscene moves the other way.
+- **Stagger** for Cascade and Blinds, and **Order** (**Top First** or **Bottom First**) for Cascade.
+- **Color** for Dip.
+- **Origin** for Iris: **Center**, **Last Press**, **Pressed Node** or **Point** (**Across** and **Down** in percent).
+- **Zoom** and **Blur** for Zoom.
+
+Changes in the panel are a draft: **Save** keeps them and **Revert** drops them.
+
+### Advanced
+
+**Automatic** lets the transition decide what every node does. **Advanced** lists nodes that do something different, by name: morph into a node of another name, fade, slide, scale, clip, cut or stay, each with its own delay, time and ease. **Text Line by Line** moves a text's lines one after another.
+
+## From a script
+
+Scripts use the node's or scene's transition. To pick one for a single change:
+
+| Block                                                 | TypeScript                                              |
+| ----------------------------------------------------- | ------------------------------------------------------- |
+| `switch to subscene (Level2 ▾) with (iris ▾) transition` | `subscenes.switchTo("Level2", { transition: "iris" })` |
+| `change scene to (Game ▾) with (fade ▾) transition`   | `loadScene("Game", { transition: "fade" })`           |
+
+The node's time and other options still apply. Scripts can also read and set `transition.kind`, `transition.time` and `transition.ease` on a Subscenes node while the game runs.

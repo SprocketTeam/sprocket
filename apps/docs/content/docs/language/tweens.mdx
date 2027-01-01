@@ -1,0 +1,45 @@
+---
+title: Tweens
+description: Change a number property smoothly over time, with an easing.
+---
+
+A tween changes a number property of a node smoothly to a new value over some seconds, like Godot's Tween: fade with `opacity`, slide with `position.x` and `position.y`, grow with `scale.x` and `scale.y`.
+
+| Block                                                        | TypeScript                                          |
+| ------------------------------------------------------------ | --------------------------------------------------- |
+| **tween** (prop) **of** (node) **to** () **in** () **secs** (ease)          | `tween(Logo, { opacity: 0 }, 1, "easeOut");`         |
+| **tween** (prop) **of** (node) **to** () **in** () **secs** (ease) **and wait** | `await tween(Logo, { opacity: 0 }, 1, "easeOut");` |
+
+**tween** starts the change and goes straight on to the next block. **tween … and wait** holds the handler until it's done. Tweens run on the game's clock.
+
+```ts
+Title.pressed.listen(async () => {
+  await tween(Title, { opacity: 0 }, 0.4, "easeIn");
+  Title.text = "Ready?";
+  await tween(Title, { opacity: 1 }, 0.4, "easeOut");
+});
+
+onStart(async () => {
+  tween(Ball.position, { y: 300 }, 1, "bounceOut");
+});
+```
+
+To tween one number of a vector, tween the vector with the one field: `tween(Ball.position, { y: 300 }, …)` tweens `position.y`.
+
+## Easings
+
+| Ease              | TypeScript     | Moves                                  |
+| ----------------- | -------------- | -------------------------------------- |
+| linear            | `"linear"`     | The same speed all the way             |
+| ease in           | `"easeIn"`     | Starts slow and speeds up              |
+| ease out          | `"easeOut"`    | Starts fast and slows down to a stop   |
+| ease in and out   | `"easeInOut"`  | Starts and ends slow                   |
+| back out          | `"backOut"`    | Goes a little past, then settles back  |
+| bounce out        | `"bounceOut"`  | Bounces as it lands                    |
+| elastic out       | `"elasticOut"` | Springs past and wobbles to a stop     |
+
+Leaving the ease out in TypeScript means `"linear"`. Any other name is a problem that lists these.
+
+## Only numbers tween
+
+Tweening a property that isn't a number is a problem: `` `visible` is a boolean, and only numbers can tween. Use "set" to change it at once. ``

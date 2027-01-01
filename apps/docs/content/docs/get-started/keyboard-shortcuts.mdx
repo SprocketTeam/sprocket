@@ -1,0 +1,156 @@
+---
+title: Keyboard shortcuts
+description: The studio's default shortcuts, and how to change them.
+---
+
+Every action works from the keyboard. <Kbd keys="Mod" /> is ⌘ on a Mac and Ctrl elsewhere. A few shortcuts differ in the browser, where the browser keeps keys like <Kbd keys="Mod+N" /> and <Kbd keys="Mod+W" /> for itself.
+
+## Change a shortcut
+
+Open **Settings › Keyboard Shortcuts** (or run **Keyboard Shortcuts** from the command palette).
+
+- Click a shortcut, press the new keys, and it's set. <Kbd keys="Escape" /> cancels.
+- **Add Keybinding** gives a command a second shortcut. Click an existing one to remove it.
+- **Reset Keybinding** puts one command back; **Reset All** puts every shortcut back.
+- A mark beside a shortcut means another command uses the same keys.
+
+Your shortcuts are saved in this browser and go with **Export Settings…**. Other tabs of the studio get them right away.
+
+## When shortcuts work
+
+- While you type in a field or in code, only <Kbd keys="Escape" /> and shortcuts with <Kbd keys="Mod" /> or <Kbd keys="Ctrl" /> work. The rest are text.
+- An open dialog pauses them, except the ones for Interface Size.
+- While a running project has focus, it gets its own keys first, and commands like Delete stay out of its way.
+- They follow your keyboard's letters. <Kbd keys="Mod+Z" /> is where your keyboard has Z. On layouts with other letters, like Russian, they use the same places as an English keyboard. Characters you type with AltGr never run a shortcut.
+
+## General
+
+| Command         | Keys                                                               |
+| --------------- | ------------------------------------------------------------------ |
+| Command Palette | <Kbd keys="Mod+Shift+P" /> or <Kbd keys="Mod+K" />                 |
+| Settings        | <Kbd keys="Mod+," />                                               |
+| New Project…    | <Kbd keys="Mod+N" /> (desktop), <Kbd keys="Mod+Alt+N" /> (browser) |
+| Open…           | <Kbd keys="Mod+O" />                                               |
+| Save            | <Kbd keys="Mod+S" />                                               |
+| Save Project    | <Kbd keys="Mod+Shift+S" />                                         |
+| Close Window    | <Kbd keys="Mod+Shift+W" /> (desktop)                               |
+
+## View
+
+| Command                                            | Keys                                                                               |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Explorer                                           | <Kbd keys="Mod+Shift+E" />                                                         |
+| Search                                             | <Kbd keys="Mod+Shift+F" />                                                         |
+| Source Control                                     | <Kbd keys="Mod+Shift+G" />                                                         |
+| Extensions                                         | <Kbd keys="Mod+Shift+X" />                                                         |
+| Toggle Primary Side Bar                            | <Kbd keys="Mod+B" />                                                               |
+| Toggle Panel                                       | <Kbd keys="Mod+J" />                                                               |
+| Toggle Secondary Side Bar                          | <Kbd keys="Mod+Alt+B" />                                                           |
+| New Tab                                            | <Kbd keys="Mod+T" /> (desktop), <Kbd keys="Alt+T" /> (browser)                     |
+| Close Tab                                          | <Kbd keys="Mod+W" /> (desktop), <Kbd keys="Alt+W" /> (browser)                     |
+| Close Panel Tab                                    | <Kbd keys="Alt+Shift+T" />                                                         |
+| Reopen Closed Tab                                  | <Kbd keys="Mod+Shift+T" /> (desktop), <Kbd keys="Alt+Shift+R" /> (browser)         |
+| Zoom In, Zoom Out, Reset Zoom                      | <Kbd keys="Mod+=" />, <Kbd keys="Mod+-" />, <Kbd keys="Mod+0" />                   |
+| Increase, Decrease, Reset Interface Size (desktop) | <Kbd keys="Mod+Shift+=" />, <Kbd keys="Mod+Shift+-" />, <Kbd keys="Mod+Shift+0" /> |
+| Switch Script View (Blocks and Code)               | <Kbd keys="Mod+Shift+V" />                                                         |
+| Toggle Full Screen (desktop, not Mac)              | <Kbd keys="F11" />                                                                 |
+
+## Go
+
+| Command          | Keys                                                                   |
+| ---------------- | ---------------------------------------------------------------------- |
+| Back          | <Kbd keys="Ctrl+-" /> (Mac), <Kbd keys="Alt+←" /> (others)             |
+| Forward       | <Kbd keys="Ctrl+Shift+-" /> (Mac), <Kbd keys="Alt+→" /> (others)       |
+| Go to Anything…  | <Kbd keys="Mod+P" />                                                   |
+| Go to Symbol…    | <Kbd keys="Mod+Shift+O" />                                             |
+| Go to Line…      | <Kbd keys="Ctrl+G" /> (Mac), <Kbd keys="Alt+G" /> (others)             |
+| Find All References | <Kbd keys="Shift+F12" /> |
+| Rename Symbol | <Kbd keys="F2" /> |
+| Next Tab         | <Kbd keys="Mod+Alt+→" /> (Mac), <Kbd keys="Ctrl+PageDown" /> (others) |
+| Previous Tab     | <Kbd keys="Mod+Alt+←" /> (Mac), <Kbd keys="Ctrl+PageUp" /> (others)   |
+| Move Tab Right | <Kbd keys="Mod+Alt+Shift+→" /> (Mac), <Kbd keys="Ctrl+Shift+PageDown" /> (others) |
+| Move Tab Left | <Kbd keys="Mod+Alt+Shift+←" /> (Mac), <Kbd keys="Ctrl+Shift+PageUp" /> (others) |
+| Move Tab to Next Group | <Kbd keys="Ctrl+Mod+→" /> (Mac), <Kbd keys="Ctrl+Alt+Shift+PageDown" /> (others) |
+| Move Tab to Previous Group | <Kbd keys="Ctrl+Mod+←" /> (Mac), <Kbd keys="Ctrl+Alt+Shift+PageUp" /> (others) |
+| Next Problem     | <Kbd keys="F8" /> (when not paused)                                    |
+| Previous Problem | <Kbd keys="Shift+F8" />                                                |
+
+## Run and debug
+
+| Command                     | Keys                                                |
+| --------------------------- | --------------------------------------------------- |
+| Run (Reload in an app)      | <Kbd keys="F5" /> or <Kbd keys="Mod+Enter" />       |
+| Stop                        | <Kbd keys="Shift+F5" /> or <Kbd keys="Mod+Enter" /> |
+| Run Current Scene (or Page) | <Kbd keys="F6" />                                   |
+| Debug: Continue             | <Kbd keys="F8" />                                   |
+| Debug: Step Over            | <Kbd keys="F10" />                                  |
+| Debug: Step Into            | <Kbd keys="F11" />                                  |
+| Debug: Step Out             | <Kbd keys="Shift+F11" />                            |
+| Debug: Toggle Breakpoint    | <Kbd keys="F9" />                                   |
+
+## Editing
+
+| Command                     | Keys                                                             |
+| --------------------------- | ---------------------------------------------------------------- |
+| Undo, Redo                  | <Kbd keys="Mod+Z" />, <Kbd keys="Mod+Shift+Z" />                 |
+| Cut, Copy, Paste            | <Kbd keys="Mod+X" />, <Kbd keys="Mod+C" />, <Kbd keys="Mod+V" /> |
+| Duplicate                   | <Kbd keys="Mod+D" />                                             |
+| Delete                      | <Kbd keys="Delete" />                                            |
+| Find                        | <Kbd keys="Mod+F" />                                             |
+| Replace                     | <Kbd keys="Mod+Alt+F" />                                         |
+| Format Document (Code view) | <Kbd keys="Shift+Alt+F" />                                       |
+| Add Block…                  | <Kbd keys="Shift+A" />                                           |
+| Insert Block…               | <Kbd keys="/" /> or <Kbd keys="Ctrl+Space" />                    |
+| Trigger Suggest (Code view) | <Kbd keys="Ctrl+Space" /> or <Kbd keys="Alt+Escape" />           |
+| Add Node…                   | <Kbd keys="Mod+Alt+A" />                                         |
+
+## Scene tree
+
+| Action                         | Keys                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------- |
+| Move between rows              | <Kbd keys="↑" /> <Kbd keys="↓" />, <Kbd keys="Home" />, <Kbd keys="End" /> |
+| Select a range                 | <Kbd keys="Shift" /> with the arrows                                       |
+| Open or close a branch         | <Kbd keys="→" /> <Kbd keys="←" />                                          |
+| Open the node's script         | <Kbd keys="Enter" />                                                       |
+| Rename                         | <Kbd keys="F2" />                                                          |
+| Frame Selected                 | <Kbd keys="F" />                                                           |
+| Move up or down among siblings | <Kbd keys="Alt+↑" /> <Kbd keys="Alt+↓" />                                  |
+| Pick up or drop a row          | <Kbd keys="Space" />, with the arrows to move it                          |
+| Open every branch beside it    | <Kbd keys="*" />                                                          |
+| Go to a row by name            | Type the start of it                                                       |
+| Delete                         | <Kbd keys="Delete" /> or <Kbd keys="Backspace" />                          |
+
+Files in the Explorer, Assets, Outline, Search, and Source Control use the same arrows and typing.
+
+## Scene view
+
+| Action                                 | Keys                                             |
+| -------------------------------------- | ------------------------------------------------ |
+| Frame Selected                         | <Kbd keys="F" />                                 |
+| Hand Tool                              | <Kbd keys="H" />                                 |
+| Pan while held                         | <Kbd keys="Space" /> and drag                    |
+| Nudge the selected 2D node by 1, or 10 | Arrow keys, <Kbd keys="Shift" /> with the arrows |
+
+## Menus
+
+| Action                                     | Keys                                                                       |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| Move between items                         | <Kbd keys="↑" /> <Kbd keys="↓" />, <Kbd keys="Home" />, <Kbd keys="End" /> |
+| First item of the next or previous section | <Kbd keys="Mod+↓" /> <Kbd keys="Mod+↑" />                                  |
+| Open or close a submenu                    | <Kbd keys="→" /> <Kbd keys="←" />                                          |
+
+## Completion popup
+
+| Action                      | Keys                                                         |
+| --------------------------- | ------------------------------------------------------------ |
+| Pick the highlighted block  | <Kbd keys="Enter" />                                         |
+| Complete the typed text     | <Kbd keys="Tab" />                                           |
+| Next or previous category   | <Kbd keys="Shift+↓" /> <Kbd keys="Shift+↑" />                |
+| Move through the categories | <Kbd keys="↑" /> <Kbd keys="↓" /> with the pointer over them |
+| Back to a new block         | <Kbd keys="Backspace" /> in an empty box                     |
+| Close                       | <Kbd keys="Escape" />                                        |
+
+<Planned title="Custom mouse bindings">
+  Bind mouse buttons and modifier-clicks the way you bind keys. Today only **Click to Open the Block
+  Menu** in Settings changes a click.
+</Planned>

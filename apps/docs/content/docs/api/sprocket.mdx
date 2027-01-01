@@ -1,0 +1,115 @@
+---
+title: The Sprocket global
+description: ExtensionApi, the object every extension gets.
+---
+
+`Sprocket` is the same object in a sandboxed extension and a built-in one. Each part needs the permission named in its description; a call without it fails.
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="ExtensionApi" />
+
+## storage
+
+Saved data in this browser, as JSON. Needs `storage`. Other extensions and projects can't see it.
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['storage']"
+/>
+
+## commands, context, and window
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['commands']"
+/>
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['context']"
+/>
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['window']"
+/>
+
+## panels and statusBar
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['panels']"
+/>
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['statusBar']"
+/>
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="StatusBarUpdate" />
+
+## log
+
+`Sprocket.log(text, level?)` writes a line in the Logs tab of Devtools. The level is `info`, `warning`, or `error`. It needs no permission.
+
+## notify
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  name="ExtensionNotification"
+/>
+
+## workspace and sourceControl
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['workspace']"
+/>
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['sourceControl']"
+/>
+
+## app
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" type="ExtensionApi['app']" />
+
+## links
+
+`/x/<extension id>/<path>` opens the studio and calls `onOpen` with `path`.
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['links']"
+/>
+
+## contributions
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['contributions']"
+/>
+
+## variables
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['variables']"
+/>
+
+## account
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  type="ExtensionApi['account']"
+/>
+
+Each extension's part of Sprocket's server exists only when Sprocket runs one for it; today that's the built-in Cloud extension. For other extensions it answers 404.
+
+<Planned title="Server storage for any extension">
+Every extension gets a part of Sprocket's server, to keep data with the signed-in person's account.
+</Planned>
+
+## fetch
+
+With `network`, the global `fetch` works and reaches the sites in `hosts` (or any site without it). It sends no cookies or referrer, can't reach the studio itself, and shows each request on the extension's **Activity** tab. See [Storage, network and links](/extensions/services).

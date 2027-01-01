@@ -1,0 +1,90 @@
+---
+title: Keys and input
+description: React to key presses, check held keys every frame, and handle presses and dragging.
+---
+
+## When a key is pressed
+
+The `when (Space ▾) key pressed` hat runs each time a key or shortcut is pressed while the game runs. Use it for things that happen once per press: jump, shoot, pause.
+
+```ts
+@onKey("Space")
+private onSpaceKey() {
+  this.physics.velocity.y = -500;
+}
+```
+
+In a script that isn't a class, it's `onKey("Space", () => { ... });`.
+
+Pick **released** in the hat to run when the key is let go. In TypeScript it's `@onKeyUp("Space")`, or `onKeyUp("Space", () => { ... });`.
+
+## Is a key held?
+
+`key (ArrowLeft ▾) pressed?` says whether a key is held down right now: `isKeyDown("ArrowLeft")` in TypeScript. Check it in an `every frame` script to move while a key is held:
+
+```ts
+private update(delta: number) {
+  if (isKeyDown("ArrowLeft") || isKeyDown("A")) {
+    this.position.x = this.position.x - 200 * delta;
+  }
+  if (isKeyDown("ArrowRight") || isKeyDown("D")) {
+    this.position.x = this.position.x + 200 * delta;
+  }
+}
+```
+
+Only keys pressed in the running game count, not keys typed in the editor.
+
+## Which keys
+
+Both blocks have a searchable key dropdown: type `left`, `space`, or `cmd s` to find a key.
+
+- Letters <Kbd keys="A" /> to <Kbd keys="Z" /> and digits <Kbd keys="0" /> to <Kbd keys="9" />.
+- <Kbd keys="Space" />, <Kbd keys="Enter" />, <Kbd keys="Escape" />, <Kbd keys="Tab" />,
+  <Kbd keys="Backspace" />, <Kbd keys="Delete" />.
+- The arrow keys: <Kbd keys="ArrowUp" />, <Kbd keys="ArrowDown" />, <Kbd keys="ArrowLeft" />, <Kbd keys="ArrowRight" />.
+- <Kbd keys="F1" /> to <Kbd keys="F12" />.
+- Any of those with **Mod**, **Shift**, **Alt**, or **Mod+Shift**, like <Kbd keys="Mod+S" />. Mod is ⌘ on a Mac and Ctrl everywhere else.
+- **Shift**, **Alt**, **Control**, or **Meta** alone. Alt is Option on a Mac, and Meta is ⌘ or the Windows key.
+
+Held keys are the physical keys: holding <Kbd keys="Shift" /> and <Kbd keys="1" /> still holds `1`, and `W` is held whatever the case. A shortcut like `Mod+S` needs its modifiers. Short names work too: `isKeyDown("up")`, `isKeyDown("space")`.
+
+<Callout>
+  Use `when key pressed` for one action per press and `key pressed?` in `every frame` for anything
+  that lasts while the key is down. A jump that checks `key pressed?` every frame would jump again
+  on every frame the key is held.
+</Callout>
+
+## Presses
+
+Sprites, Text2D, and Shape2D nodes send `pressed` when the player clicks or taps them. With a Collider, the collider's shape is what gets pressed.
+
+```ts
+@on(Coin.pressed)
+private onCoinPressed() {
+  this.visible = false;
+}
+```
+
+A scene's root **Group2D** sends `pressed(x, y)` when the screen is pressed anywhere, with where in game pixels. With a camera, that's where in the world.
+
+## Dragging
+
+Add the **Draggable** modifier and the player can drag the node with the mouse or a finger while the game runs.
+
+- `draggable.enabled`: whether it can be dragged now. Turn it off once it's dropped in the right place.
+- `dragStarted`: sent when the player picks it up.
+- `dropped(x, y)`: sent when the player lets go, with where it is now.
+
+[Physics](/games/physics) leaves a node alone while it's held.
+
+## Inspecting while playing
+
+<Kbd keys="Alt" />
+-click a node in the running game to select it in the Inspector without pressing it.
+
+<Planned title="Gamepads, touch, and an Input Map">
+
+Gamepads, on-screen touch buttons, and named actions bound to keys are planned. See [Input Map and controllers](/games/input-map).
+
+</Planned>

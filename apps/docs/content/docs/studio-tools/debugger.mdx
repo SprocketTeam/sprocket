@@ -1,0 +1,120 @@
+---
+title: Debugger
+description: Pause a script on a block, step through it, and read its variables.
+---
+
+Sprocket runs your blocks with an interpreter, so it can stop on any block, run one block at a time, and show every variable as it is right then. Open the **Debugger** panel from **View › Debugger** or the command palette.
+
+## Add a breakpoint
+
+A breakpoint is a block where the project pauses before running it. The **Basic** workspace has no Debugger, so breakpoints and logpoints are off there. They are kept, and work again in **Advanced**.
+
+- In blocks, right-click a block and choose **Debug: Add Breakpoint**. The block gets a dashed red outline.
+- In the TypeScript view, click the gutter beside a line.
+- Select a block and press <Kbd keys="F9" /> (**Debug: Toggle Breakpoint**).
+
+Do the same again (or choose **Debug: Remove Breakpoint**) to take it off. Breakpoints are kept for each project in this browser.
+
+## Pause and step
+
+<Steps>
+<Step>
+
+Add a breakpoint, then **Run** (<Kbd keys="F5" />). When a script reaches the block, the whole project pauses: nothing moves and no other script runs. The Debugger and the script open, and the block glows yellow.
+
+</Step>
+<Step>
+
+Step through with the Debugger's toolbar or the keys:
+
+| Button        | Keys                     | What it does                                                   |
+| ------------- | ------------------------ | -------------------------------------------------------------- |
+| **Continue**  | <Kbd keys="F8" />        | Runs on until the next breakpoint.                             |
+| **Step Over** | <Kbd keys="F10" />       | Runs one block at this level, including any function it calls. |
+| **Step Into** | <Kbd keys="F11" />       | Runs one block, going into a function it calls.                |
+| **Step Out**  | <Kbd keys="Shift+F11" /> | Finishes the function it's in, then pauses in what called it.  |
+| **Pause**     |                          | Pauses at the next block any script runs.                      |
+| **Stop**      |                          | Stops the project.                                             |
+
+</Step>
+<Step>
+
+Read the **Call Stack** and **Variables** while paused (below), then **Continue** or **Stop**.
+
+</Step>
+</Steps>
+
+**Pause** works without a breakpoint: use it to find out what a running game is doing right now.
+
+## Conditional breakpoints
+
+A condition makes a breakpoint pause only when an expression is true, like pausing on the tenth pass of a loop instead of every pass.
+
+<Steps>
+<Step>
+
+Right-click a block and choose **Debug: Add Conditional Breakpoint…** (or **Debug: Add Condition…** on a block that already has a breakpoint). The Debugger opens with a box under the breakpoint.
+
+</Step>
+<Step>
+
+Type the condition in TypeScript, using the script's variables:
+
+```ts
+score > 10;
+```
+
+</Step>
+<Step>
+
+Press <Kbd keys="Enter" /> to keep it, or <Kbd keys="Escape" /> to leave it. A typo shows its problem under the box and isn't kept.
+
+</Step>
+</Steps>
+
+A block with a condition has a dotted outline, and the Breakpoints list shows `when score > 10` after it. Use **Edit condition** (the pencil) in the list, or **Debug: Edit Condition…** on the block, to change it. An empty condition makes it a plain breakpoint again.
+
+## Logpoints
+
+A logpoint prints a value and carries on instead of pausing. Right-click a block, choose **Debug: Add Logpoint…**, and type an expression in the Debugger, like `score` or `"at " + x`. Every time a script reaches the block, the value goes to the Output. With a condition as well, it prints only when the condition is true. An empty expression makes it a plain breakpoint again.
+
+## The Debugger panel
+
+The status line says where you are: **Paused in Player.ts on Player**, **Running. It pauses at a breakpoint, or press Pause.**, or **Not running.**
+
+While paused, the panel shows:
+
+- **Call Stack**: the functions the paused script is in, innermost first. The bottom is the event that started it, like `when Run clicked`. Click a frame to see its variables. If other event scripts are waiting too, it says how many.
+- **Variables**: the local variables in the chosen frame.
+- **Script Variables**: the variables of the paused node's script.
+- **Watch**: expressions you pin, worked out in the chosen frame.
+
+Blocks and the TypeScript view also show each variable's value next to the blocks and lines that use it, down to where it paused.
+
+Lists, records, and objects open in place: click one to see what's in it. Double-click a number, text, or boolean to change it, then press <Kbd keys="Enter" />. The new value keeps the variable's type, so a number stays a number; <Kbd keys="Escape" /> cancels.
+
+**Breakpoints** lists every breakpoint with its file, line, and the line of TypeScript it's on. Click one to open its block; hover to edit its condition or remove it. **Remove All** clears them.
+
+Below them, [Saved Data](/studio-tools/saved-data) shows what the project has saved.
+
+## Watch a value
+
+Watch shows what an expression is while the project runs, several times a second, and also when it's paused. Right-click a block that has a value, such as `< key (a) pressed and key (b) pressed >`, and choose **Debug: Watch**. Or press **+** next to **Watch** in the Debugger and type an expression, like `score * 2`. Then use the project and look at the value change.
+
+While the project runs, Watch only works out what can't change it. An expression with a function of yours, `random`, or a local variable says **When paused**, because it only shows at a breakpoint. Watches are kept for each project in this browser.
+
+## Inspect a running node
+
+While the project plays, <Kbd keys="Alt" />-click a node in the Game view to select it without using it. The Inspector shows a **Live** badge and the node's script variables as they are now, updated a few times a second. A clone shows its own values.
+
+Change a value there and the running script sees it at once. A value you changed shows a `*`; it turns gray when the game changes it again. Whether these changes outlast the run depends on **When the Game Stops** (see [Play mode](/studio-tools/play-mode#changes-made-while-running)).
+
+## While paused
+
+- Edits to a paused script wait until it carries on.
+- The project's frame loop stops, so timers, tweens, and physics wait too.
+- Stopping clears the pause.
+
+<Planned title="More in the Debugger">
+  - Show conditions in the TypeScript view's gutter, as blocks already do.
+</Planned>

@@ -1,0 +1,101 @@
+---
+title: Animation
+description: Flip through frames, layer small pictures over them, and mark events that scripts react to, with the Animation node and panel.
+---
+
+A Sprite's animations are **Animation** nodes inside it: `idle`, `run`, `jump`. Each holds pictures shown one after another, and events: named moments on its timeline that the Sprite tells its scripts about. Moving the Sprite is a script's job, with [tweens and glides](/games/movement).
+
+## Play one
+
+Set the Sprite's `animation` to the name of one of its Animations. Setting it to another starts that one from its first frame; setting it to the same one keeps it going. Empty shows the Sprite's `image`.
+
+```ts
+this.animation = this.physics.velocity.y < 0 ? "jump" : "fall";
+```
+
+`step` says which frame is showing, from 0. Set it to jump to a frame; the animation carries on from there. An animation that doesn't loop holds its last frame and the Sprite sends `animationFinished`.
+
+## Animation props
+
+| Prop        | Default | What it does                                                                         |
+| ----------- | ------- | ------------------------------------------------------------------------------------ |
+| `frames`    | none    | Its pictures in order.                                                               |
+| `times`     | none    | When each frame starts, set in the Animation panel.                                  |
+| `fps`       | 8       | Frames a second, for frames that haven't been given times in the Animation panel.    |
+| `loop`      | true    | Start over after the end. Off: stop on the last frame and send `animationFinished`.  |
+| `length`    | 0       | How long it runs, in seconds. 0 runs to its last frame, layer key, or event.         |
+| `layers`    | none    | Pictures shown over its frames on keys of their own, like eyes that blink.           |
+| `events`    | none    | Named moments, like `footstep`, sent to scripts as playback passes them.             |
+| `playsOver` | none    | Animations it plays on top of, on its own clock, like a blink over idle and run.     |
+
+To get frames from a sprite sheet, use the [Slicer](/games/slicer).
+
+## Events
+
+An event is a name at a time on an animation's timeline. Each time playback passes it, the Sprite sends `animationEvent` with the event's name and the animation's, once per pass: a looping animation sends it again every loop, and a slow frame that skips over several events still sends each one, in order.
+
+In blocks, **when Hero animationEvent footstep** runs only for that event; its dropdown lists the events in Hero's animations. In TypeScript:
+
+```ts
+@on(Hero.animationEvent, "footstep")
+private onHeroFootstep(event: string, animation: string) {
+  this.audio.play("step");
+}
+```
+
+Leave out the name to hear every event, and read `event` to tell them apart.
+
+## The Animation panel
+
+Open **View › Animation**. It shows the selected Sprite's animations in one bar over a timeline:
+
+- Pick one, or add one with **New Animation**. **Animation Options** has **Play on Start** and **Delete…**.
+- **Back to Start**, **Play**, and **Loop**, then the time and the length. Click either one to type it.
+- **Snap** turns snapping on, and the arrow beside it picks the amount, from 1/60 to 0.25 seconds.
+- **Zoom Out**, **Zoom In**, and **Zoom to Fit**. You can also pinch, or scroll over the ruler.
+- Drag on the ruler to move the playhead. Drag the end of the animation to set its length, or double-click it for automatic.
+- The event row shows each event as a flag. Click **+ Event** to add one at the playhead, drag a flag to move it, and double-click it to rename it.
+- The frames row shows each frame as wide as it lasts. Add frames with **Add Frames**, or drop images from Assets. Double-click a frame to open its picture in the [Sprite Editor](/games/sprite-editor).
+- Beside the timeline, there's a preview of the Sprite, which shows an event's name as playback passes it, and an editor for what's selected.
+
+While the playhead is off the start, the Scene view shows the Sprite posed at that time.
+
+### Selecting and moving
+
+Click a frame, layer key, or event to select it. <Kbd keys="Shift" /> or <Kbd keys="Mod" />-click adds to the selection, and dragging across empty lanes selects everything in the box. Drag selected items to move them together. Near an edge, the timeline scrolls under the drag. Press <Kbd keys="Escape" /> before you let go to put everything back.
+
+While **Snap** is on, a drag lands on the snap steps, which show as lines, and on other items, the playhead, and the end. A blue line shows what it landed on. Hold <Kbd keys="Alt" /> to move freely.
+
+Select two or more frames, or two or more keys next to each other on a layer, and drag either end of the selection to stretch them. **Stretching** in the panel's side picks whether they're spaced evenly or keep their timing.
+
+Cut, copy, and paste work on whatever is selected, also between animations. A paste goes in at the playhead, and frames that are in its way move later. **Duplicate** puts a copy right after the selection.
+
+Right-click the timeline for the same actions, and for **Move Playhead Here**, **Add Event Here**, **End Here**, and **Space Frames Evenly**.
+
+| Key                                                                              | Does                                                                   |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| <Kbd keys="Space" />                                                             | Play or pause                                                          |
+| <Kbd keys="ArrowLeft" /> <Kbd keys="ArrowRight" />                               | Move the playhead, or nudge what's selected (Shift: ten steps)         |
+| <Kbd keys="J" /> <Kbd keys="K" />                                                | Select the item before or after on its row (Shift: add it)             |
+| <Kbd keys="ArrowUp" /> <Kbd keys="ArrowDown" />                                  | Select the nearest item on the row above or below                      |
+| <Kbd keys="Enter" />                                                             | Rename the selected event, or open the selected frame's picture        |
+| <Kbd keys="Home" /> <Kbd keys="End" />                                           | Jump to the start or end                                               |
+| <Kbd keys="Mod+A" />                                                             | Select everything                                                      |
+| <Kbd keys="Mod+X" /> <Kbd keys="Mod+C" /> <Kbd keys="Mod+V" /> <Kbd keys="Mod+D" /> | Cut, copy, paste, and duplicate                                     |
+| <Kbd keys="Delete" />                                                            | Delete what's selected                                                 |
+| <Kbd keys="Shift+1" />                                                           | Zoom to fit                                                            |
+
+## Frame times
+
+Without times, frames run at `fps`. Drag frames along the frames row to change when each one starts, or right-click and pick **Space Frames Evenly**. The last frame lasts as long as the one before it.
+
+## Layers
+
+A layer is a picture shown over every frame on keys of its own, with a name. The Platformer frog blinks this way: one small picture of closed eyes, keyed for a tenth of a second, instead of a second set of frames. A key with no picture shows nothing.
+
+<Planned title="State machines">
+
+- Animation state machines shown as a graph: idle, run, and jump with the rules that move between them.
+- Animated GIF and APNG images playing on their own.
+
+</Planned>

@@ -1,0 +1,132 @@
+---
+title: Your first extension
+description: A block and a command, in one file.
+---
+
+You need a text editor and the studio. An extension is one plain JavaScript or TypeScript file, so there's no project to set up, nothing to install, and nothing to build.
+
+## Write it
+
+Make a file called `shout.js`:
+
+```js title="shout.js"
+Sprocket.register({
+  id: "you.shout",
+  name: "Shout",
+  version: "1.0.0",
+  publisher: "You",
+  description: "Text in capitals.",
+  color: "#ff8c1a",
+  module: "./shout",
+  permissions: ["blocks"],
+  contributes: {
+    blocks: [
+      {
+        opcode: "shout",
+        kind: "reporter",
+        text: "shout [TEXT]",
+        icon: "text",
+        doc: "The text in capital letters.",
+        args: { TEXT: { type: { kind: "text" }, default: "hello" } },
+        returns: { kind: "text" },
+        print: { imports: ["shout"], code: "shout({TEXT})" },
+      },
+    ],
+  },
+  behaviors: {
+    shout: { run: ({ args }) => String(args[0]).toUpperCase() },
+  },
+});
+```
+
+The object is the [manifest](/api/manifest) plus `behaviors`, the code each block runs. The studio checks these on import:
+
+- `id` is reverse-DNS style and unique: lowercase letters, digits, and dashes, with at least one dot (`you.shout`).
+- `version` is `1.2.3` or `1.2.3-beta.1`.
+- `color` looks like `#4C97FF`. Without one, its blocks use the Extensions color.
+- Every kind in `contributes` needs its permission in `permissions` (`blocks` here).
+- Blocks need `module`: the name the printed TypeScript imports from.
+- Every block needs an `icon` from [the list](/extensions/blocks#icon).
+
+## Import it
+
+<Steps>
+  <Step>In the studio, open **Extensions** in the activity bar.</Step>
+  <Step>Pick **Import › From File…** and choose `shout.js`.</Step>
+  <Step>Review what it asks for and press **Install**.</Step>
+  <Step>Add the **shout** block from the block search.</Step>
+</Steps>
+
+In the TypeScript view it prints `shout("hello")`, with `import { shout } from "./shout"` at the top.
+
+## Add a command
+
+Now add a command that shows a notification. Change these two lines of the manifest:
+
+```js
+permissions: ["blocks", "commands", "notifications"],
+contributes: {
+  commands: [{ id: "hello", title: "Say Hello" }],
+  blocks: [/* the block from before */],
+},
+```
+
+Then say what the command does, at the end of the file:
+
+```js
+Sprocket.commands.register("hello", async () => {
+  await Sprocket.notify({ title: "HELLO!", kind: "success" });
+});
+```
+
+Import the file again. The review now shows two more permissions, and its button is **Update**. Then run **Say Hello** from the command palette.
+
+A file import keeps the code it was imported with. To see each save in the studio, [serve it and turn on Auto-Update](/extensions/develop).
+
+## If the import fails
+
+The import dialog says why, in one sentence. The usual ones:
+
+| Message                                                      | Fix                                                                 |
+| ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Its id needs to look like publisher.name.                    | Lowercase, with a dot: `you.shout`                                  |
+| It adds blocks without asking for the `blocks` permission.   | Add the permission to `permissions`                                 |
+| It adds blocks, so it needs a module for the code to import. | Set `module`                                                        |
+| It asks for `…`, which isn't a permission.                   | Check the spelling against [Permissions](/api/manifest#permissions) |
+
+## Use TypeScript
+
+Call the file `shout.ts` instead, and import it the same way. The studio takes the types out itself. It doesn't check them: your editor does.
+
+The `Sprocket` global has the type [`ExtensionApi`](/api/sprocket) from `@sprocket/lang`, which isn't published yet. Until it is, tell your editor that the global exists, in a file beside the extension:
+
+```ts title="sprocket.d.ts"
+declare const Sprocket: any;
+```
+
+If your extension is inside a copy of Sprocket's repository, use the real type:
+
+```ts title="sprocket.d.ts"
+import type { ExtensionApi } from "@sprocket/lang";
+
+declare global {
+  const Sprocket: ExtensionApi;
+}
+```
+
+Type-only imports (`import type { BlockDefinition } from "@sprocket/lang"`) are taken out when the file is imported, so they're safe to use.
+
+## More than one file
+
+The studio imports one file, and other imports in it don't work. For several files, or a package from npm, use any bundler that writes one plain script. With [esbuild](https://esbuild.github.io):
+
+```sh
+npx esbuild src/shout.ts --bundle --format=iife --outfile=shout.js
+```
+
+Then import `shout.js`. Packages that need a page (`document` or `window`) don't work in [the sandbox](/extensions#what-the-sandbox-stops).
+
+<Planned title="A types package">
+  A published package with the `Sprocket` global's types, so extensions outside the repo get the
+  same checking. Add it as a dev dependency and reference it from a `.d.ts` file like the one above.
+</Planned>

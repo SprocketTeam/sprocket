@@ -1,0 +1,46 @@
+---
+title: Draw layers
+description: Decide what shows in front with named layers, an order number, and the Scene tree.
+---
+
+## What shows in front
+
+A 2D scene is ordered by:
+
+1. **Layer**: later layers in the project's list are on top.
+2. **Order**: within a layer, a higher `order` is on top.
+3. **The Scene tree**, read like a layers panel in a drawing app: a node higher in the tree is in front of the ones below it, and a node's children are in front of the node itself.
+
+So a sky at the bottom of the tree is behind everything, and a player near the top is in front.
+
+<Callout>
+This is the other way round from Godot and Unity, where later in the tree is on top. In Sprocket the top of the list is in front, as in Figma or Photoshop.
+</Callout>
+
+## The project's layers
+
+Layers are a list in **File › Project Settings › layers**, bottom first. A new project has Background, Default and Foreground. Add, rename, remove and reorder them on the list page. Renaming a layer moves its nodes with it; a node on a layer that's gone is on Default.
+
+The Platformer uses Background, Default, Player and Foreground: the sky, sun and hills on Background, the frog on Player.
+
+## A node's layer and order
+
+Every 2D node has, under **Rendering** in the Inspector:
+
+- `layer`: picked from a searchable list. Empty uses its parent's layer.
+- `order`: 0 at first. Nodes inside add theirs to their parent's until they pick a layer of their own.
+
+A node with a layer of its own shows its name in the Scene tree.
+
+## From a script
+
+`set [layer ▾] of [Player ▾] to (Foreground ▾)` picks the layer from a dropdown of the project's layers.
+
+```ts
+Player.layer = "Foreground";
+this.order = 2;
+```
+
+## Controls
+
+Controls at the top of a 2D scene always draw over the world, on the screen. That's the HUD.

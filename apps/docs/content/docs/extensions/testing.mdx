@@ -1,0 +1,70 @@
+---
+title: Testing
+description: Test the open app the way a person would use it.
+---
+
+To check your extension itself while you build it, see [Reload while you work](/extensions/develop).
+
+## Run tests
+
+With the `testing` permission, `Sprocket.app.test(tests)` runs tests on the open project. Each test starts the app fresh and runs its steps in order, the way a person would use it:
+
+```ts
+const results = await Sprocket.app.test([
+  {
+    name: "Three presses show 3",
+    steps: [
+      { do: "press", node: "AddButton" },
+      { do: "press", node: "AddButton" },
+      { do: "press", node: "AddButton" },
+      {
+        do: "expect",
+        node: "Count",
+        prop: "text",
+        toBe: "3",
+        message: "After three presses, Count shows “{actual}”, not “3”.",
+      },
+    ],
+  },
+]);
+```
+
+Each result has `name` and `passed`, and when it failed, a `message` and the `expected` and `actual` values. Tests run on a fresh copy of the open project, out of sight: the person's project and Game don't change.
+
+Steps press, type, submit, press keys, wait, and restart the app, then expect a prop, a printed line, the scene that's showing, a number of clones, or the state of Source Control. Every step is listed in [Testing](/api/testing). Up to 50 tests of 50 steps each.
+
+## Show the results
+
+A `results` part shows test rows the way Academy's Checks panel does: a pass or fail mark, and when a row is open, what it does and why it failed.
+
+```ts
+Sprocket.panels.render("tests", [
+  {
+    type: "results",
+    items: results.map((result) => ({
+      title: result.name,
+      status: result.passed ? "passed" : "failed",
+      message: result.message,
+      expected: result.expected,
+      actual: result.actual,
+    })),
+  },
+]);
+```
+
+Add `lines` to show what the test does, one line per step, so people can read the test that judged them (Academy writes "Presses AddButton", "Expects Count's text to be “3”"). A `hint` adds a **Show Hint** button to a failed row, with Markdown behind it. See [`ResultItem`](/api/panels#resultitem).
+
+## Source Control steps
+
+`expectCommits`, `expectBranch`, `expectClean`, and `expectMerged` read the open project's repo as it is now, not a fresh copy, so they pass once the person has made the commits or branches.
+
+## Test saved files
+
+`Sprocket.app.testFiles(tests)` asks the person to pick `.sprocket` files and runs the tests on each, like grading hand-ins. Only the file names and results come back, never what's in the files. A file that couldn't be tested has an `error` and no results.
+
+## Good tests
+
+- Test what the app does, never which blocks it uses. Two different correct programs must both pass.
+- Add a test that a hard-coded answer fails: press three times, submit a second name.
+- Say what's wrong in `message` without giving the fix. `{actual}` is what the app showed.
+- One idea per test, so a failure points at one thing.

@@ -1,0 +1,149 @@
+---
+title: Built-in blocks
+description: Text, math, keys, the screen, the game and sound, as blocks and TypeScript.
+---
+
+Built-in blocks are always there, with no extension to add. Each prints as the TypeScript or runtime call beside it. Lists have their own page: [Lists](/language/lists).
+
+## Output
+
+| Block          | TypeScript          | Does                              |
+| -------------- | ------------------- | --------------------------------- |
+| **print ()**   | `console.log(text)` | Shows a line of text in Output    |
+
+**print** takes text: print a number with **() as text** (`String(n)`).
+
+## Text
+
+| Block                | TypeScript     | Gives                                                  |
+| -------------------- | -------------- | ------------------------------------------------------ |
+| **join () + ()**     | `a + b`        | Two texts joined                                       |
+| **() as text**       | `String(x)`    | A number or boolean as text                            |
+| **() as number**     | `Number(x)`    | Text like `"42"` as a number; `true` is 1, `false` 0   |
+| **() as boolean**    | `Boolean(x)`   | `false` for 0 and empty text; `true` for everything else, even `"false"` |
+| **length of ()**     | `text.length`  | How many characters                                    |
+| **item () of ()**    | `text[i]`      | The character at a position, from 0                    |
+| **() contains ()?**  | `text.includes(part)` | Whether the text has another text in it         |
+| **() in capital letters** | `text.toUpperCase()` | `"HELLO"` from `"Hello"`                    |
+| **() in small letters** | `text.toLowerCase()` | `"hello"` from `"Hello"`                      |
+| **() without spaces around it** | `text.trim()` | The text without spaces at its start and end |
+| **letters of () from () up to ()** | `text.slice(0, 4)` | The characters from one position up to, not including, another |
+| **replace () with () in ()** | `text.replaceAll("a", "b")` | The text with every match replaced    |
+| **split () at ()**   | `text.split(",")` | A list of the parts between a separator             |
+| **join () with () between** | `list.join(", ")` | A list of texts as one text                   |
+
+Comparing texts with `=`, `<` and `>` works too (see [Operators](/language/operators#comparing)). Template strings aren't supported yet: join with `+`.
+
+## Math
+
+| Block                     | TypeScript          | Gives                                          |
+| ------------------------- | ------------------- | ---------------------------------------------- |
+| **round ()**              | `Math.round(n)`     | The nearest whole number                       |
+| **floor ()**              | `Math.floor(n)`     | The whole number at or below                   |
+| **absolute value of ()**  | `Math.abs(n)`       | The number without its minus sign              |
+| **min of () and ()**  | `Math.min(a, b)`    | The smaller of two numbers                     |
+| **max of () and ()**   | `Math.max(a, b)`    | The larger of two numbers                      |
+| **square root of ()**     | `Math.sqrt(n)`      | The square root                                |
+| **sin ()**, **cos ()**    | `Math.sin(n)`       | The sine or cosine of an angle in radians      |
+| **pick random () to ()**  | `randomInt(1, 6)`   | A random whole number from min to max, both included |
+
+<Playground
+  title="Text and math"
+  code={`onStart(async () => {
+  let price = 4.75;
+  console.log(String(Math.round(price)));
+  console.log(String(Math.floor(price)));
+  let roll = randomInt(1, 6);
+  console.log("You rolled " + String(roll));
+  let word = "robot";
+  console.log(word + " has " + String(word.length) + " letters");
+  console.log(String(Number("12") + 30));
+});`}
+/>
+
+## Keys and the screen
+
+| Block                   | TypeScript           | Gives                                               |
+| ----------------------- | -------------------- | --------------------------------------------------- |
+| **key () pressed?**     | `isKeyDown("Space")` | Whether a key is held down right now                |
+| **time key () was pressed** | `keyPressTime("Space")` | When a key was last pressed, in seconds since 1970; 0 before it is |
+| **screen width**        | `screenWidth()`      | The game screen's width, in pixels                  |
+| **screen height**       | `screenHeight()`     | The game screen's height, in pixels                 |
+| **width of ()**         | `widthOf("Player")`  | How wide a node is, with what's inside it     |
+| **height of ()**        | `heightOf("Player")` | How tall a node is                            |
+
+## Scenes and the game
+
+| Block                          | TypeScript                     | Does                                     |
+| ------------------------------ | ------------------------------ | ---------------------------------------- |
+| **scene name**                 | `sceneName()`                  | The name of the page or scene showing    |
+| **subscene number**            | `subscenes.number`             | Which subscene is showing, from 1        |
+| **subscene count**             | `subscenes.count`              | How many subscenes the scene has         |
+| **subscene name**              | `subscenes.name`               | The subscene showing now                 |
+| **pause game**                 | `game.paused = true`           | Stops scripts, timers, physics and sounds, except on nodes set to run while paused |
+| **resume game**                | `game.paused = false`          | Lets the game go on                      |
+| **game paused?**               | `game.paused`                  | Whether the game is paused               |
+| **hide mouse cursor**          | `game.cursorHidden = true`     | Hides the cursor until the mouse moves   |
+| **show mouse cursor**          | `game.cursorHidden = false`    | Shows it again                           |
+| **set mouse cursor to ()**     | `game.cursor = "pointer"`      | A standard cursor, like `pointer`        |
+| **set mouse cursor to image ()** | `game.cursorImage = "asset:…"` | One of the project's images              |
+| **freeze game for () seconds** | `hitStop(0.1)`                 | Holds the whole game still for a moment  |
+| **confirm () and wait**        | `await confirm("Are you sure?")` | Shows the question with a Yes and a No button, waits, and gives true for Yes |
+| **ask () and wait**            | `await ask("What's your name?")` | Shows the question with a box to type in, waits, and gives the text; Cancel gives empty text |
+| **copy () to the clipboard**   | `copyText("Hello!")`           | Copies text to paste elsewhere; browsers only allow it just after a press or a key |
+
+In an app, these blocks say page and subpage where a game says scene and subscene.
+
+**confirm** and **ask** make only their own script wait, and the rest of the game goes on. A script on the server has no screen, so there **confirm** gives false and **ask** gives empty text. Text from **ask** is text that a player typed, so it counts as [free chat](/games/networking#free-chat) when it's sent to other players.
+
+### URL parameters
+
+A URL can end in parameters: `?query=cats&page=2` has `query` and `page`. These blocks are in **URL**.
+
+| Block                             | TypeScript                       | Does                                                  |
+| --------------------------------- | -------------------------------- | ----------------------------------------------------- |
+| **URL parameter ()**              | `urlParams.get("query")`          | A parameter's value, or empty text                    |
+| **URL has parameter ()?**         | `urlParams.has("query")`          | Whether the parameter is there, even when it's empty  |
+| **URL parameter names**           | `urlParams.keys()`               | The names of all of them, as a list                   |
+| **set URL parameter () to ()**    | `urlParams.set("query", "cats")` | Changes one in the address, without loading the page again |
+| **delete URL parameter ()**       | `urlParams.delete("query")`       | Takes one out of the address                          |
+| **project URL**                   | `projectLink()`                  | The URL that opens the project, without parameters    |
+| **project URL with () set to ()** | `linkWith("query", "cats")`      | That URL with a parameter in it, for someone to open  |
+
+The address changes on a [shared page](/support/sharing) and an [exported page](/studio-tools/exporting). In the studio, in an [embed](/studio-tools/embedding) on another site, in a file on your computer, and in a desktop app, a parameter you set can be read back until the project stops or its page closes, but no address shows it. The project URL is empty in the studio, in a file, and in a desktop app:
+
+```ts
+let link: string = linkWith("room", roomCode());
+copyText(link === "" ? roomCode() : link);
+```
+
+Anyone can change a URL, so treat its parameters like something a person typed, and don't put anything secret in one. A project can have 20 parameters and 2,000 characters. A page with [Sign in with Sprocket](/studio-tools/exporting) uses `code` and `state` itself, so a script there can't read or set those.
+
+## Sound
+
+| Block                          | TypeScript                     | Does                                                |
+| ------------------------------ | ------------------------------ | --------------------------------------------------- |
+| **seconds played of sound ()** | `soundTime("music")`           | How long one of the node's sounds has played, or 0  |
+| **stop all sounds**            | `stopAllSounds()`              | Stops every sound that's playing                    |
+| **set () volume to () %**      | `setVolume("Music", 50)`       | Sets an audio bus's volume until the game stops     |
+| **change () volume by () %**   | `changeVolume("Music", -10)`   | Changes it by some percent                          |
+| **() volume**                  | `volumeOf("Music")`            | A bus's volume, in percent                          |
+| **mute ()**                    | `muteBus("Music")`             | Silences a bus and every bus that plays into it     |
+| **unmute ()**                  | `unmuteBus("Music")`           | Lets it be heard again                              |
+| **() muted?**                  | `busMuted("Music")`            | Whether a bus is muted                              |
+
+Audio buses are set up in the Mixer.
+
+## Time
+
+| Block                  | TypeScript        | Does                                  |
+| ---------------------- | ----------------- | ------------------------------------- |
+| **wait () seconds**    | `await wait(1)`   | Pauses this handler for some seconds  |
+| **wait for the next frame** | `await nextFrame()` | Pauses this handler for one frame |
+| **seconds since 1970** | `Date.now() / 1000` | The time now, in seconds. Subtract two of them to measure how long something took, even while the page was hidden |
+
+See [Events and concurrency](/language/events#wait).
+
+## Inputs are checked
+
+Each built-in checks its inputs like any function, and the message names its call: `` `push(list, item)` expects a number here, but got a text. `` or `` `toText` converts a number or boolean, but got a text. ``

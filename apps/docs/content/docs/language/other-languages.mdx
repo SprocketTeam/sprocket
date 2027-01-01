@@ -1,0 +1,26 @@
+---
+title: Other languages
+description: Editable Python, and languages with their own machine, like assembly.
+status: planned
+---
+
+Languages register with Sprocket in one of two ways: as a view of the program tree, like TypeScript, or as a machine with its own runtime. Both are picked in a script tab's header, and both keep the debugger.
+
+## View languages
+
+A view language prints and reads the shared program tree, so its scripts have blocks, live edits and lesson checks.
+
+- **Python, editable.** Python is read-only today. It becomes editable the way TypeScript did: typed Python reads back into the tree, and the blocks follow.
+- **AP CSP's reference language.** Blocks and text in the College Board's exam language (`←`, `REPEAT UNTIL`, `PROCEDURE`, lists from 1), printed from the same tree.
+- **Java** for AP CSA: classes, `ArrayList`, 2D arrays and inheritance, as a text view.
+
+## Machine languages
+
+A machine language has its own runtime instead of the program tree, and each step is a place the debugger can pause.
+
+- **Assembly** for a small made-up CPU: 8 registers, 256 bytes of memory and a few instructions (`LOAD`, `ADD`, `JUMP`, `CMP`), a block for each, a memory grid that lights up, and stepping one instruction at a time. It's part of Under the Hood, with a `Memory` node that shows memory in hex.
+- **C** on WebAssembly may come much later.
+
+## Extensions add languages
+
+Later, `languages` becomes an extension contribution point, so an extension can register a view or a machine.

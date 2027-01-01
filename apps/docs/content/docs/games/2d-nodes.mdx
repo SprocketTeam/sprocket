@@ -1,0 +1,86 @@
+---
+title: 2D nodes
+description: The nodes games are made of, and the props every 2D node shares.
+---
+
+Add a node with **Create Node** in the Scene tree. Game nodes are under **Node2D**; search by name or by what you'd call it elsewhere (`sprite2d`, `label2d`, `colorrect`).
+
+## Every 2D node
+
+Every 2D node extends **Node2D**. The nodes inside a 2D node move, turn, scale, and fade with it.
+
+| Prop       | Default | What it does                                                                                                             |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `position` | 0, 0    | Where it is: x across and y down from the top left, in game pixels. See [Position and scale](/games/position-and-scale). |
+| `rotation` | 0       | Turned clockwise, in degrees.                                                                                            |
+| `scale`    | 1, 1    | How big it is across and down. Below 0 flips it.                                                                    |
+| `visible`  | true    | Whether it's shown. Hidden nodes don't touch anything.                                                                   |
+| `enabled`  | true    | Whether it's in the game. Off: like hidden, and its scripts and the nodes inside it don't run either.                    |
+| `opacity`  | 1       | 1 is solid, 0 is invisible but still there.                                                                              |
+| `layer`    | empty   | The draw layer it's on. Empty uses its parent's. See [Draw layers](/games/draw-layers).                                  |
+| `order`    | 0       | Within its layer, higher is on top.                                                                                   |
+| `scroll`   | 1       | How much it moves when the camera does. See [Parallax](/games/camera#parallax).                                          |
+| `process`  | inherit | When its scripts, timers, animations, and sounds run. See [Pausing](/games/pausing).                                      |
+
+## The nodes
+
+### Group2D
+
+Holds other 2D nodes and moves them together. A new 2D scene's root is one. As a scene's root, it sends `pressed(x, y)` when the screen is pressed, with where in game pixels.
+
+### Sprite
+
+A picture. Its **image** is an uploaded image (PNG, JPEG, GIF, WebP, or SVG) or a web address.
+
+- `size`: how big it is, in game pixels. 48 at first.
+- `anchor`: which point of it sits on its position, and what it turns and scales around. `center` at first.
+- `flipX`: mirror it left to right, like a character turning around.
+- `smoothing`: smooth its picture when it's scaled up. Turn it off for pixel art.
+- `animation` and `step`: which [animation](/games/animation) plays and which of its frames shows.
+
+It sends `pressed`, `animationEvent` as its animation passes one of its events, and, for an animation that doesn't loop, `animationFinished`.
+
+### Text2D
+
+Text on the game screen, like a score. Set its `text`, and in **Font** its `font`, `size`, `color`, `fontWeight`, `lineHeight`, and `letterSpacing`. An outline (`outlineWidth`, `outlineColor`) or a shadow (`shadowX`, `shadowY`, `shadowColor`) keeps it readable over a busy scene. Turn on `wrap` to break lines at `maxWidth`. It has an `anchor` and sends `pressed`.
+
+### Shape2D
+
+A filled rectangle or circle, for walls, platforms, and placeholders. Set `shape`, `width`, `height`, and `color`. `borderRadius` rounds a rectangle's corners. An `image` repeats across it, scaled to its height, like grass along a platform. It has an `anchor` and `smoothing`, and sends `pressed`.
+
+### Mask2D
+
+Shows the nodes inside it only where its shape is, for health bars, windows, and spotlights. Set `shape`, `width`, and `height`; `borderRadius` rounds a rectangle's corners. For a health bar, put the full bar inside a Mask2D anchored at its `left`, and change the mask's `width`. In the Scene view its shape has a dashed outline.
+
+### Camera2D
+
+Where the screen looks while the game runs. Put it inside the player and the view follows them. See [Camera](/games/camera).
+
+### Subscenes
+
+Shows one of its scene's subscenes at a time, like levels. See [Subscenes and levels](/games/subscenes).
+
+### Animation
+
+One of a Sprite's animations, kept inside it. See [Animation](/games/animation).
+
+## Other nodes games use
+
+These aren't 2D nodes, but games use them often:
+
+- **Audio**: a plain node with the Audio modifier built in, for music. See [Sound](/games/sound).
+- **Timer**: counts down `seconds`, then sends `timeout`. Turn on `repeat` to start again.
+- Controls such as **Label**, **Button**, and **Container**, for menus and the HUD.
+
+## Modifiers
+
+A modifier adds behavior to a node. Add one with **Modifier…** in the Inspector.
+
+- **Collider**: a shape that touches other colliders and can be solid. See [Collisions](/games/collisions).
+- **Physics**: velocity, gravity, and screen edges. See [Physics](/games/physics).
+- **Audio**: sounds the node plays by name. See [Sound](/games/sound).
+- **Draggable**: the player can drag it while the game runs. See [Keys and input](/games/input#dragging).
+
+## Measuring a node
+
+`width of (node)` and `height of (node)`, `widthOf("Levels")` and `heightOf("Levels")` in TypeScript, say how big a node is with everything inside it. Use them to set a camera's limits from a level's real size instead of typing it in.

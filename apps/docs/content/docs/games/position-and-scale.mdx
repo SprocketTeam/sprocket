@@ -1,0 +1,41 @@
+---
+title: Position and scale
+description: Where a 2D node is and how big it is, as Vector2 values.
+---
+
+A 2D node's `position` and `scale` are each a `Vector2`: a record with an `x` and a `y`. This is how real engines do it, so `position.x` in Sprocket is `position.x` in Godot.
+
+## Position
+
+`position.x` is how far across, and `position.y` how far down, in game pixels. A node's position is measured from its parent: a sword inside the player at `{ x: 20, y: 0 }` stays 20 pixels to the player's right wherever the player goes. A node at the top of the scene is measured from the top left of the screen.
+
+y grows downward, as on every screen: to move up, make `position.y` smaller.
+
+## Scale
+
+`scale.x` is how wide a node is and `scale.y` how tall: 1 is its normal size, 2 is twice as big, 0.5 is half. A negative scale flips it.
+
+## In the Inspector
+
+**Position** is one row with x and y side by side. Drag an axis letter to scrub it. **Scale** is one number while the link button is on; turn the link off to set x and y apart.
+
+## In scripts
+
+In blocks, each axis is a prop of its own: `set [position.x ▾] of [Player ▾] to (100)`, and the reporter `[position.y ▾] of [Player ▾]`. Tweens work the same way: `tween [scale.x ▾] of [Coin ▾] to (2) in (0.3) secs`.
+
+In TypeScript, the same props:
+
+```ts
+Player.position.x = 100;
+this.position.y = this.position.y - 4;
+this.scale = { x: 2, y: 1 };
+```
+
+Reading `position` gives a copy, so changing a copy doesn't move the node. Set the node's own `position.x` or `position.y`, or set `position` to a new `Vector2`.
+
+A whole vector doesn't tween in one block yet: use one tween per axis.
+
+```ts
+tween(this.scale, { x: 1.6 }, 0.12, "easeOut");
+tween(this.scale, { y: 1.6 }, 0.12, "easeOut");
+```

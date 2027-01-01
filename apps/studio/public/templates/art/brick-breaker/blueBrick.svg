@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+<defs>
+<linearGradient id="g1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.0 0.010803223 -0.01083374 0.0 520.0 268.85)" x1="-819.2" y1="0" x2="819.2" y2="0"><stop offset="0.0" stop-color="#FFFFFF" stop-opacity="0.0"/><stop offset="1.0" stop-color="#FFFFFF" stop-opacity="0.2"/></linearGradient>
+</defs>
+<g transform="matrix(2 0 0 2 -976 -516)">
+<path fill="#107DAB" stroke-linecap="round" stroke-linejoin="round" d="M 551.45 258.6 C 551.81665 258.96667 552.0 259.43335 552.0 260.0 L 552.0 288.0 C 552.0 288.56668 551.81665 289.05002 551.45 289.45 C 551.05 289.81668 550.56665 290.0 550.0 290.0 L 490.0 290.0 C 489.43332 290.0 488.96664 289.81668 488.6 289.45 C 488.2 289.05002 488.0 288.56668 488.0 288.0 L 488.0 260.0 C 488.0 259.43332 488.2 258.96664 488.6 258.6 C 488.96667 258.2 489.43335 258.0 490.0 258.0 L 550.0 258.0 C 550.56665 258.0 551.05 258.2 551.45 258.6 Z M 550.0 288.0 L 550.0 260.0 L 490.0 260.0 L 490.0 288.0 L 550.0 288.0 Z"/>
+<path fill="#34B6ED" stroke-linecap="round" stroke-linejoin="round" d="M 550.0 260.0 L 550.0 288.0 L 544.0 282.0 L 544.0 266.0 L 550.0 260.0 Z M 490.0 288.0 L 490.0 260.0 L 496.0 266.0 L 496.0 282.0 L 490.0 288.0 Z"/>
+<path fill="#7ACFF3" stroke-linecap="round" stroke-linejoin="round" d="M 550.0 260.0 L 544.0 266.0 L 496.0 266.0 L 490.0 260.0 L 550.0 260.0 Z"/>
+<path fill="#4ABFF0" stroke-linecap="round" stroke-linejoin="round" d="M 544.0 266.0 L 544.0 282.0 L 496.0 282.0 L 496.0 266.0 L 544.0 266.0 Z"/>
+<path fill="#14A5E2" stroke-linecap="round" stroke-linejoin="round" d="M 544.0 282.0 L 550.0 288.0 L 490.0 288.0 L 496.0 282.0 L 544.0 282.0 Z"/>
+<path fill="url(#g1)" stroke-linecap="round" stroke-linejoin="round" d="M 490.0 260.0 L 550.0 260.0 L 550.0 277.75 L 544.0 274.0 L 496.0 274.0 L 490.0 277.75 L 490.0 260.0 Z"/>
+</g>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "title": "Support",
+  "root": true,
+  "description": "Your account, saving, and sharing",
+  "icon": "support",
+  "pages": ["index", "missing-features", "(account)", "(projects)", "(together)", "organizations"]
+}

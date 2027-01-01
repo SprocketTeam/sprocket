@@ -1,0 +1,31 @@
+{
+  "title": "Language",
+  "root": true,
+  "description": "Blocks and TypeScript, from values to signals",
+  "icon": "language",
+  "pages": [
+    "index",
+    "---Values---",
+    "values-and-types",
+    "variables",
+    "operators",
+    "vectors",
+    "lists",
+    "records",
+    "more-types",
+    "---Code---",
+    "control-flow",
+    "functions",
+    "classes",
+    "modules",
+    "errors",
+    "---While it runs---",
+    "events",
+    "signals",
+    "storage",
+    "tweens",
+    "builtins",
+    "---Other languages---",
+    "other-languages"
+  ]
+}

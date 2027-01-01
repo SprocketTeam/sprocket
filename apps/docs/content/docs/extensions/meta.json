@@ -1,0 +1,17 @@
+{
+  "title": "Extensions",
+  "pages": [
+    "index",
+    "first-extension",
+    "develop",
+    "blocks",
+    "studio-interface",
+    "themes",
+    "variables",
+    "contribution-points",
+    "services",
+    "permissions",
+    "testing",
+    "publishing"
+  ]
+}

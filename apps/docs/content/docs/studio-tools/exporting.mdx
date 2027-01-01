@@ -1,0 +1,125 @@
+---
+title: Exporting
+description: Turn a project into a web page, a website, an itch.io game, an app, or a Void project.
+---
+
+**File › Export…** makes a copy of the project that runs without Sprocket. Sprocket saves your work first, so the copy has your latest changes.
+
+| Platform | What you get | Good for |
+| --- | --- | --- |
+| **Web Page** | One `.html` file | Sending to someone, or opening without internet |
+| **Website** | A `.zip` of files | Any web host, and apps people install from the browser |
+| **itch.io** | A `.zip` to upload | Games on itch.io |
+| **Desktop and Phone App** | A `.zip` with a Tauri project | Mac, Windows, Linux, Android, and iPhone apps you build yourself |
+| **Void App** | A `.zip` with a Void project | A website with its own server and database |
+
+## Export a project
+
+<Steps>
+<Step>
+
+Open the project and choose **File › Export…**. In **File › Open Project…**, **Export…** in a project's menu opens that project and then the same dialog.
+
+</Step>
+<Step>
+
+Pick a platform and set its options. The dialog lists what's wrong. You can export with warnings, but an error has to be fixed first.
+
+</Step>
+<Step>
+
+Choose **Export**, and pick where to save the file. In browsers that can't show a save dialog, it downloads instead.
+
+</Step>
+</Steps>
+
+The project remembers the platform and its options. **Export as HTML…** in the command palette makes a web page without the dialog.
+
+## App details
+
+These are in **Scene › Project Settings**, and every export uses them.
+
+| Setting | What it does |
+| --- | --- |
+| `appName` | The name people see. Empty uses the project's name. |
+| `description` | A sentence or two for search engines, link previews, and installers. |
+| `author` | Who made it. |
+| `version` | Three numbers, like `1.0.0`. |
+| `icon` | A square image from Assets, best at 512 × 512 or bigger. Exports make every size from it. |
+| `backgroundColor` | The color around the game or page, and behind the loading screen. |
+| `themeColor` | The color of the browser's bar on phones and of an installed app's title bar. |
+| `orientation` | `any`, `landscape`, or `portrait`, for phones. It works when the app is installed or full screen. |
+| `fullscreen` | `button` shows a full screen button. `start` goes full screen at the first click or key, because browsers don't allow it sooner. |
+| `loadingScreen` | Shows the icon and the name until the project is ready. |
+
+A project that sets none of these exports the same page as before.
+
+## Web page
+
+The file holds the project, its images and sounds, and the player that runs it. It loads nothing from the internet, so it opens from a folder, without a connection, and years from now.
+
+**Smaller file** compresses what's inside. Someone with a browser from before 2023 may not be able to open it.
+
+## Website
+
+Unzip the file and put everything in it on a web host, such as GitHub Pages or Netlify. It works from any folder of a site. It doesn't open from a folder on your computer, because browsers don't let a page read the files beside it.
+
+It loads faster than a web page, because each image and sound is its own file.
+
+- **Installable and offline** keeps the files on the person's device after the first visit, so the site opens without a connection. In most browsers, people can install it like an app. This needs `https://`. After you put up a new version, people get it the second time they open the site.
+- **Share picture** is the image in link previews. Link previews need the **Web address** too.
+
+## itch.io
+
+<Steps>
+<Step>
+
+On itch.io, make a new project and set **Kind of project** to **HTML**.
+
+</Step>
+<Step>
+
+Upload the `.zip`, and turn on **This file will be played in the browser**.
+
+</Step>
+<Step>
+
+Set the viewport dimensions to the size that the Export dialog shows.
+
+</Step>
+</Steps>
+
+The export stops if the game is over [itch.io's limits](https://itch.io/docs/creators/html5): 1,000 files, 500 MB in all, and 200 MB for one file.
+
+## Desktop and phone app
+
+This is a [Tauri](https://tauri.app) project, not a finished app. You build the apps from it in one of two ways:
+
+- **On GitHub.** Put the project in a GitHub repository and run the workflow in it. It builds the Mac, Windows, and Linux apps, so you don't need those computers.
+- **On your computer.** Install Rust and Node.js. A computer builds only its own kind of app. Android needs Android Studio, and iPhone needs a Mac with Xcode.
+
+The project's `README.md` has every command.
+
+The apps aren't signed, so macOS and Windows warn the people who open them. Signing takes the warnings away, and it needs a certificate that costs money.
+
+**App identifier** names the app to computers and phones, like `com.name.game`. Set it before your first release, and don't change it after. A new identifier makes a new app, without what people saved in the old one.
+
+## Void app
+
+A project with a server and a database of its own. See [Export to Void](/apps/export-to-void).
+
+## Saved data in an exported project
+
+Saved variables and Storage blocks work in exports. Their data stays in the browser or app that runs the project, separate from the data the project has in the studio. If the browser blocks storage (some sandboxed pages do), the data lasts until the page closes.
+
+Cloud variables stay on the device too, unless people can [sign in with Sprocket](/apps/sign-in-with-sprocket). They can do that in a web page on a website, a website, and a Void app. They can't on itch.io, in a desktop or phone app, or in a file opened from a folder.
+
+## What doesn't work in exports
+
+- Blocks from extensions that don't come with Sprocket.
+- Matches, which need the project to be shared by link.
+
+<Planned title="A finished app, without building it">
+  Sprocket will make a real `.app` or `.exe` of a game from a player that ships inside it, with no
+  build tools.
+</Planned>

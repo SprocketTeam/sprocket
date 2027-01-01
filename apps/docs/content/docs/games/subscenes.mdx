@@ -1,0 +1,82 @@
+---
+title: Subscenes and levels
+description: Swap levels, menus and intros inside one scene while the player, HUD and music stay.
+---
+
+A game changes state all the time: an intro into a menu, level 1 into level 2, the last level into a boss. Changing the whole scene would lose what should last, like the player, the HUD and the music. Subscenes swap only part of the scene.
+
+## How it works
+
+- A **subscene** is a scene that belongs to another scene. A level is a subscene that holds only layout: platforms, stars, hazards and a spawn point.
+- A **Subscenes** node in the parent scene shows one of them at a time, placed fresh, so its scripts start over. Put it beside what lasts.
+
+The Platformer's Game scene holds the Player with its Camera, the HUD, the pause menu, the level music and a Subscenes node called `Levels`. Its subscenes are Level1 to Level6 and Boss.
+
+## Make subscenes
+
+1. Add a **Subscenes** node to the scene.
+2. Right-click the scene and pick **New Subscene**. Subscenes are shown in the order they're listed under the scene.
+3. Lay out each subscene. Add a node named `Spawn` where the player should start.
+
+Files and **Go › Go to Scene** show a scene with subscenes as a row that opens to them. Editing a subscene shows `Game › Level2` on its scene's tab.
+
+## The Subscenes node
+
+| Prop               | What it does                                                                     |
+| ------------------ | -------------------------------------------------------------------------------- |
+| `start`            | Which subscene it starts on, from 1. The editor shows it too.                    |
+| `spawn`            | Where the showing subscene's `Spawn` node is, from where the Subscenes node sits. |
+| `transition`       | How one subscene turns into the next. See [Transitions](/games/transitions).     |
+
+## Blocks
+
+| Block                                 | TypeScript                     |
+| ------------------------------------- | ------------------------------ |
+| `next subscene`                       | `subscenes.next()`             |
+| `restart subscene`                    | `subscenes.restart()`          |
+| `switch to subscene (Boss ▾)`         | `subscenes.switchTo("Boss")`   |
+| `subscene number`                     | `subscenes.number`             |
+| `subscene count`                      | `subscenes.count`              |
+| `subscene name`                       | `subscenes.name`               |
+| `when subscene starts`                | `@on(subscenes.started)`       |
+
+`switch to subscene` takes a name from the dropdown or a number from 1. A name that isn't one of the scene's subscenes is a problem before Run. `next subscene` on the last one does nothing: your last subscene decides what comes next, like changing scene to Win.
+
+They act on the showing scene's Subscenes node, so any script can use them, a prefab's or a level's too. A subscene runs inside its scene, so its scripts can use the scene's nodes.
+
+## Moving the player to the spawn
+
+`when subscene starts` runs each time a subscene shows, before you see it, and the camera snaps, so the player never shows a frame in the old place.
+
+```ts
+@on(subscenes.started)
+private onSubsceneStart() {
+  Player.position.x = Levels.spawn.x;
+  Player.position.y = Levels.spawn.y;
+  Player.physics.velocity.x = 0;
+  Player.physics.velocity.y = 0;
+}
+```
+
+## Finishing a level
+
+Each star counts itself and the last one moves on:
+
+```ts
+@on(Star.touched)
+private onStarTouched(other: string) {
+  if (isPrefabOf(other, Player)) {
+    this.visible = false;
+    Stats.left = Stats.left - 1;
+    if (Stats.left === 0) {
+      subscenes.next();
+    }
+  }
+}
+```
+
+A subscene's own variables start over with it, so keep what lasts (lives, score, which level) on the scene's nodes or in an Autoload like the Platformer's `Stats`.
+
+## Changing the whole scene
+
+For screens that share nothing, like a title and a game over screen, change the scene instead: `change scene to (GameOver ▾)`, `loadScene("GameOver")` in TypeScript. Its `when Run clicked` scripts run. `scene name` (`sceneName()`) says which one is showing.

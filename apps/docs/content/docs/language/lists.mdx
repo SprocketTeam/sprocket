@@ -1,0 +1,98 @@
+---
+title: Lists
+description: Ordered items of one type, counted from 0.
+---
+
+A list holds items in order, all of one type: a `list of text`, a `list of number`, a `list of Goal`. Positions start at 0, as in TypeScript and Python.
+
+| Block                             | TypeScript              | Does                           |
+| --------------------------------- | ----------------------- | ------------------------------ |
+| **list of** (type) [items]        | `["a", "b"]`            | A new list                     |
+| **item () of ()**                 | `list[i]`               | The item at a position         |
+| **replace item () of () with ()** | `list[i] = value`       | Changes the item at a position |
+| **add () to ()**                  | `list.push(item)`       | Adds an item to the end        |
+| **delete item () of ()**          | `list.splice(i, 1)`     | Removes the item at a position |
+| **length of ()**                  | `list.length`           | How many items there are       |
+| **() contains ()?**               | `list.includes(item)`   | Whether the list has the item  |
+| **for each () in ()**             | `for (const x of list)` | Runs blocks once per item      |
+
+Right-click a new list block to add or remove its items.
+
+<Playground
+  title="A shopping list"
+  code={`onStart(async () => {
+  let shopping = ["milk", "eggs"];
+  shopping.push("bread");
+  console.log(String(shopping.length) + " items");
+  console.log("First: " + shopping[0]);
+  shopping[1] = "butter";
+  shopping.splice(0, 1);
+  for (const item of shopping) {
+    console.log(item);
+  }
+  console.log(String(shopping.includes("eggs")));
+});`}
+/>
+
+## Empty lists need a type
+
+A list's item type comes from its items. An empty list has none, so say it:
+
+```ts
+let names: string[] = [];
+```
+
+In blocks, pick the type in the **list of** dropdown. A list with items of different types gets a union type: `[1, "two"]` is a list of `number or text`.
+
+## Positions out of range
+
+Reading or changing a position the list doesn't have stops the script:
+
+> Tried to use item 5, but the list only has positions 0 to 1.
+
+A position must be a whole number.
+
+## Lists are shared, not copied
+
+Setting a variable to a list doesn't copy it: both names point at the same list, so a change through one shows through the other. Functions that change a list they're given change the caller's list too.
+
+<Playground
+  title="One list, two names"
+  code={`onStart(async () => {
+  let scores = [10, 20];
+  let same = scores;
+  same.push(30);
+  console.log(String(scores.length));
+});`}
+/>
+
+## Lists of lists
+
+An item can be a list, for a grid:
+
+<Playground
+  title="A grid"
+  code={`onStart(async () => {
+  let grid: number[][] = [[1, 2, 3], [4, 5, 6]];
+  console.log(String(grid[1][2]));
+  for (const row of grid) {
+    console.log(String(row.length) + " in this row");
+  }
+});`}
+/>
+
+## Text has positions too
+
+**length of ()** and **item () of ()** also work on text: `"hello".length` is 5 and `"hello"[0]` is `"h"`. Text can't be changed by position.
+
+<Playground
+  title="Letters"
+  code={`onStart(async () => {
+  let word = "Sprocket";
+  console.log(String(word.length) + " letters, starting with " + word[0]);
+});`}
+/>
+
+## Limits
+
+A loop that keeps adding to a list without end is stopped once the list passes a million items, with a message saying so.

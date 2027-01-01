@@ -1,0 +1,31 @@
+---
+title: Single sign-on
+description: Let people sign in with the account they already have at your organization.
+status: planned
+---
+
+Sprocket works with Google Workspace, Microsoft Entra ID, Clever, ClassLink, and other identity providers that use SAML. You need to be an owner or admin, and able to change your domain's DNS.
+
+## Connect it
+
+1. In your identity provider, add Sprocket as a SAML app with the values in **Single Sign-On**: **ACS URL**, **Entity ID**, and **Name ID format**.
+2. In Sprocket, enter the **Email domain**, the part after @ in your members' emails.
+3. Paste your provider's **Metadata XML**. If it has none, choose **Enter Manually**, and enter its entity ID, sign-in URL, and signing certificate.
+4. Choose **Connect**.
+5. Add the TXT record that Sprocket shows to your domain's DNS, then choose **Check Domain**. DNS changes can take a while, so try again later if it isn't found.
+
+It starts working when the domain is verified and the organization is [approved](/support/organizations#approval).
+
+## How people sign in
+
+They enter their email at **Sign In** and choose **Continue**, and Sprocket sends them to your provider. The first time, they get an account that the organization manages, and join as a member. They aren't asked for their age, because your organization has the consent for its members. It only works for emails on your verified domain.
+
+If someone made an account of their own with that email before, single sign-on doesn't open it. They sign in to it the way they always did, and you can [invite them](/support/organizations/people#invite-someone-who-has-an-account).
+
+Sprocket doesn't ask for its own two-factor code after single sign-on. Turn that on in your provider.
+
+## Disconnect it
+
+Choose **Disconnect…**. People can't sign in with it until you connect it again. Their accounts and projects stay.
+
+Remove people in Sprocket too when they leave, not only in your provider. After you remove someone, single sign-on doesn't add them again.

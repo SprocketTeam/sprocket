@@ -1,0 +1,15 @@
+{
+  "title": "Desktop app",
+  "pages": [
+    "index",
+    "install",
+    "offline",
+    "menus",
+    "files",
+    "sign-in",
+    "updates",
+    "desktop-only",
+    "code-editor",
+    "troubleshooting"
+  ]
+}

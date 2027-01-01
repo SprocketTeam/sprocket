@@ -1,0 +1,7 @@
+{
+  "title": "Games and apps",
+  "root": true,
+  "description": "Scenes, nodes, and what you build with them",
+  "icon": "build",
+  "pages": ["../scenes", "../games", "../apps"]
+}

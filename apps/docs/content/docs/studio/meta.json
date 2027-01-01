@@ -1,0 +1,21 @@
+{
+  "title": "Editor",
+  "pages": [
+    "index",
+    "layout",
+    "explorer",
+    "scene-tree",
+    "inspector",
+    "assets",
+    "scene-and-game",
+    "blocks-editor",
+    "typescript-view",
+    "python-view",
+    "search",
+    "backpack",
+    "command-palette",
+    "settings",
+    "themes",
+    "refactoring"
+  ]
+}

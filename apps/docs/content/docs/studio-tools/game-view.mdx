@@ -1,0 +1,37 @@
+---
+title: Game and App views
+description: Where a project plays, and how to run it fullscreen.
+---
+
+The **Game** view (**App** in an app project) shows the screen at its size, through the camera, as it looks at start. Nothing in it selects or moves nodes: editing happens in the Scene view. While the project plays, clicks and keys go to the project.
+
+To inspect a node while playing, <Kbd keys="Alt" />-click it. It's selected in the Inspector without being pressed, even if it's a copy that a script spawned. See [Inspect a running node](/studio-tools/debugger#inspect-a-running-node).
+
+## Toolbar
+
+In a game, the toolbar has:
+
+- **Master volume** and **Mute Master**.
+- **Show FPS**: see [Performance](/studio-tools/performance).
+- **Zoom**: **Fit**, **Fill**, or a percentage. Type a number (`150`) or `2x` in the box.
+
+Right-click the view for **Run**, **Fullscreen**, and in a game **Zoom to Fit**, **Zoom to Fill**, and **Actual Size**.
+
+## Fullscreen
+
+Click **Fullscreen project** in the title bar (or run **Fullscreen** from the command palette) to run the project over the whole screen. The browser goes fullscreen when it allows it; the desktop app makes its window fullscreen.
+
+The bar along the top (along the bottom on a phone) has:
+
+- **Run** or **Stop** (**Reload** in an app), and **Restart** in a game, which stops and runs again.
+- **Console**, which opens what the project printed below it, with a count.
+- For pages, the screen size: **Responsive**, **Phone** (390 × 844), **Tablet** (820 × 1180) or **Desktop** (1280 × 800). Drag the handles at the edges to pick any size, or focus one and use the arrow keys (<Kbd keys="Shift" /> for bigger steps).
+- **Running** or **Stopped**, and **Exit**.
+
+Press <Kbd keys="Escape" /> or click **Exit** to leave.
+
+<Planned title="More ways to view">
+  - Device frames, sizes, and a light or dark toggle in the docked App view, not only fullscreen. -
+  Play on your phone: a QR code runs the project on a phone while you edit, for touch and tilt. -
+  Record the Game view to a video.
+</Planned>

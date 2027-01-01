@@ -1,0 +1,58 @@
+---
+title: Physics
+description: Move a node by its velocity, pull it down with gravity, keep it on the screen and stand it on solid ground.
+---
+
+Add **Modifier… › Physics** to a 2D node and Sprocket moves it every frame by its velocity. You set the speed; Physics does the arithmetic.
+
+## Props
+
+Scripts reach these under `physics`, as in `this.physics.velocity.y = -540`.
+
+| Prop                 | Default | What it does                                                                             |
+| -------------------- | ------- | ---------------------------------------------------------------------------------------- |
+| `physics.velocity`   | 0, 0    | How fast it moves, in game pixels per second: `x` across and `y` down (negative is up).  |
+| `physics.gravity`    | 0       | How much faster it falls every second. 0 floats; try 600.                                |
+| `physics.edges`      | none    | What happens at the screen's edge: `bounce`, `stop`, `wrap` or `none`.                   |
+| `physics.bounciness` | 1       | How much speed it keeps when it bounces: 1 all of it, 0.5 half.                          |
+| `physics.onGround`   | false   | Set by Physics every frame: whether it's standing on something solid or the bottom edge. |
+
+It sends `hitEdge(edge)` when it reaches an edge of the screen, with `left`, `top`, `right` or `bottom`.
+
+With a [camera](/games/camera) whose limits are set, the edges are the world's limits instead of the first screen.
+
+## Standing and jumping
+
+Give the ground a [Collider](/games/collisions) with `solid` on, and the player a Collider and Physics with some gravity. The player lands on the ground and `physics.onGround` turns on. Check it before jumping:
+
+```ts
+@onKey("Space")
+private onSpaceKey() {
+  if (this.physics.onGround) {
+    this.physics.velocity.y = -540;
+  }
+}
+```
+
+Walking is setting `physics.velocity.x` from the keys every frame:
+
+```ts
+private update(delta: number) {
+  let direction: number = 0;
+  if (isKeyDown("ArrowLeft")) {
+    direction = direction - 1;
+  }
+  if (isKeyDown("ArrowRight")) {
+    direction = direction + 1;
+  }
+  this.physics.velocity.x = direction * 230;
+}
+```
+
+Solid shapes can be boxes, circles or polygons, so slopes work: being pushed up by any solid counts as standing on it.
+
+The Platformer's frog adds acceleration, friction, coyote time, a jump buffer, a variable jump height and a double jump on top of this. Open its `Player` script to see each one.
+
+## While dragging
+
+A node with [Draggable](/games/input#dragging) isn't moved by Physics while the player holds it.

@@ -1,0 +1,56 @@
+---
+title: The Tasks app
+description: A finished to-do app, built like a real one, to read and take apart.
+---
+
+**File › New Project…** › **Tasks** makes a finished to-do app: lists you can add to, priorities, filters, an editor, undo for deletes, stats, settings, and tasks that are still there next time. It's built the way a real app is, so it shows how the parts of Sprocket fit together.
+
+## How it's laid out
+
+<Files>
+  <Folder name="Pages" defaultOpen>
+    <Folder name="App" defaultOpen>
+      <File name="Tasks" />
+      <File name="Stats" />
+      <File name="Settings" />
+    </Folder>
+    <File name="Edit" />
+  </Folder>
+  <Folder name="Components" defaultOpen>
+    <File name="TaskRow" />
+    <File name="ListPicker" />
+    <File name="ListDialog" />
+    <File name="Swatch" />
+    <File name="ListFilter" />
+    <File name="ListRow" />
+    <File name="ListCount" />
+    <File name="Filter" />
+    <File name="Tab" />
+  </Folder>
+  <Folder name="Scripts">
+    <File name="Store" />
+  </Folder>
+  <Folder name="Styles">
+    <File name="Buttons, Primary, Ghost, Danger, Card, Row, Bar, Text, Note" />
+  </Folder>
+</Files>
+
+| Part                  | What it shows                                                                                |
+| --------------------- | -------------------------------------------------------------------------------------------- |
+| **App** page          | A header, a `Subpages` node named Views, and a tab bar pinned to the bottom. It's the main page. |
+| **Tasks**, **Stats**, **Settings** | Subpages of App. A Tab goes to its subpage and colors itself while that shows.  |
+| **Edit** page         | Changes or deletes one task.                                                                 |
+| `Store`               | An autoload with the shared data. `tasks` and `lists` are Cloud variables, `highFirst` and `confirmDelete` are saved on the device, and the rest lasts until the app closes. |
+| **TaskRow**           | One task, spawned for each. An Icon beside the title fades in under the mouse or with the keyboard focus. |
+| **ListPicker**        | A Combobox for the lists. When nothing matches, its EmptyState offers to create what you typed, and an Option at the bottom says “New list…”. |
+| **ListDialog**        | A Dialog with a Form for a list's name and color. It makes a new list, or changes one.        |
+
+## Things to look at
+
+- **Pages share data through an autoload.** Every page reads and sets `Store.tasks`, `Store.lists`, and the rest. See [Scripts](/scenes/scripts#autoloads).
+- **A component asks for something through the Store.** ListPicker sets `Store.askList`, the page's ListDialog sees it and opens, and the new list comes back in `Store.listMade`. The picker works on any page that has a ListDialog.
+- **A list is data.** The filters, the picker, Stats, and Settings each spawn or fill from `Store.lists`, so a new list shows in all of them. Settings renames and deletes lists, and their tasks go with them.
+- **Each tone of button is a variant and a style.** `variant` gives the shape, and Primary, Ghost, and Danger add the app's colors.
+- **Data that follows you.** Signed in, your tasks and lists come back on another device. See [Saved data](/apps/storage).
+
+**Try changing:** the lists it starts with in `Store`, the ListDialog's colors, or a TaskRow's icon.

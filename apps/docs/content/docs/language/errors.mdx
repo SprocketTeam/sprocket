@@ -1,0 +1,95 @@
+---
+title: Errors and problems
+description: What Sprocket tells you while you edit, and when a script stops.
+---
+
+Sprocket finds most mistakes while you edit, before anything runs, and says what's wrong in plain words. Problems show in the Problems panel and on the block or line they're about.
+
+| Kind                 | When                                  | Example                                                       |
+| -------------------- | ------------------------------------- | ------------------------------------------------------------- |
+| Text that doesn't read | Typing in the TypeScript view      | ``Sprocket doesn't support `switch` yet.``                    |
+| Type problem         | While editing, blocks or text         | `` `score` has type number, but this is a text. ``            |
+| Error while running  | When the project runs                 | `Tried to use item 3, but the list only has positions 0 to 2.` |
+
+## Text that doesn't read
+
+In the TypeScript view, text the program tree can't hold is a problem that names the construct and points at it. While it's there, the blocks keep the last version that read, and a bar under the text says why.
+
+```ts
+console.log("hi");
+// Put this inside an event, like `onStart(async () => { … })`, or a function.
+
+let message = `Hi ${name}`;
+// Sprocket doesn't support template strings yet: join text with `+`.
+
+for (let i = 0; i < 3; i++) {
+  console.log(String(i));
+}
+// Sprocket's `repeat` doesn't have a counter: use `i` from a variable you set.
+
+function half(n) {
+  return n / 2;
+}
+// Give `n` a type, like `n: number`.
+
+wait(1);
+// `wait(…)` returns a Promise, add `await` before it to wait for its call.
+```
+
+Not supported yet: `enum`, `interface`, `switch`, `do … while`, `try`, `throw`, `break`, `continue`, `var`, `namespace`, `delete`, `null` and `undefined`, `typeof`, `as`, `?.`, `**`, `~`, `...`, destructuring, generics, getters and setters, and arrow functions anywhere but an event's code.
+
+## Type problems
+
+The checker reads the whole program each time it changes, in blocks or text. A few of its messages:
+
+```ts
+let x = "abc" + 1;
+// Can't add text and a number. Join them as text with `toText`, or add them as numbers with `toNumber`.
+
+score = 10;
+// There's no variable called `score`.
+
+jump();
+// There's no function called `jump`.
+
+let goal: Goal = { name: "Run" };
+// A new `Goal` needs `streak`.
+
+if (5) { … }
+// "if" needs a boolean, but this is a number.
+
+let x = 1;
+let x = 2;
+// `x` already exists here. Use "set" to change it.
+
+lives;
+// This value isn't used. Store it in a variable or remove it.
+```
+
+In blocks, an empty slot is a problem too: `This slot is empty. Pick a block to put in it.`
+
+## Errors while running
+
+Some mistakes only show up with real values. The script that hit one stops, and the error shows in Output with the block or line it came from. Other scripts keep going.
+
+<Playground
+  title="This one runs fine; change 2 to 5 to see an error"
+  code={`onStart(async () => {
+  let colors = ["red", "green", "blue"];
+  console.log(colors[2]);
+});`}
+/>
+
+| Message                                                                                 | Cause                                     |
+| --------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `Tried to use item 5, but the list only has positions 0 to 2.`                          | A position the list doesn't have          |
+| `Tried to use item 0, but the list is empty.`                                           | Any position of an empty list             |
+| `A position must be a whole number, but got 1.5.`                                       | A position with decimals                  |
+| ``Can't turn "abc" into a number.``                                                     | **() as number** on text that isn't one   |
+| `This script ran 100,000 steps without pausing, so it was stopped.`                     | A loop that never waits                   |
+| `"f" called itself 500 times without finishing, so the script was stopped.`             | Recursion that never stops                |
+| `This list grew past 1,000,000 items, so the script was stopped.`                       | A loop that keeps adding                  |
+
+## Finding the cause
+
+The Debugger pauses a running project at a breakpoint, steps through it one block at a time (Step Over, Into and Out), and shows every variable, with objects opening in place. A breakpoint can have a condition, so it only pauses on the pass you care about.

@@ -1,0 +1,82 @@
+---
+title: Subscenes and subpages
+description: Show one part of a scene at a time, like a game's levels or an app's tabs, while the rest stays.
+---
+
+A scene can have **subscenes**: scenes that belong to it and show inside it, one at a time. A game's levels are subscenes of the Game scene, so the player, the HUD, and the music stay while the level changes. In an app they're **subpages**: an app's tabs are subpages of a shell page, so the header and tab bar stay while the content changes, like nested routes in React Router.
+
+## Where they show
+
+A scene's subscenes show in one node inside it:
+
+- **Subscenes** (a 2D node) in a game. It places each subscene where it sits, and moves its `Spawn` point.
+- **Subpages** (a layout control) on a page. It fills its place in the page's column, so it expands into the space between a header and a tab bar.
+
+Each starts on its `start` subscene (counting from 1), and the editor shows that one too. A subscene is placed fresh each time it shows.
+
+## Making one
+
+Right-click a scene that has a Subscenes or Subpages node › **New Subscene** (**New Subpage**). It's added after the scene's others, empty, ready for a root node.
+
+Files shows a scene with subscenes as a row that opens to them. The scene tabs show only top-level scenes: a scene's dropdown lists its subscenes, and editing one shows `Game › Level2` on its scene's tab. Subscenes get the stack icon.
+
+The order of subscenes is the order they're listed under their scene.
+
+## Switching
+
+<Tabs items={["Blocks", "TypeScript"]}>
+  <Tab value="Blocks">
+    | Block                                    | Does                                            |
+    | ---------------------------------------- | ----------------------------------------------- |
+    | next subscene                            | Shows the next one. On the last, does nothing but say so. |
+    | restart subscene                         | Places the showing one again, fresh.            |
+    | switch to subscene (Menu ▾)              | Shows one by name, or by number from 1.         |
+    | subscene number                          | Which one is showing, from 1.                   |
+    | subscene count                           | How many there are.                             |
+    | subscene name                            | The showing one's name.                         |
+    | when subscene starts                     | Runs each time one starts.                      |
+
+    In an app the blocks say subpage: "switch to subpage (Stats ▾)", "when subpage starts".
+
+  </Tab>
+  <Tab value="TypeScript">
+    ```ts
+    import { subscenes } from "@sprocket/runtime";
+
+    subscenes.next();
+    subscenes.restart();
+    subscenes.switchTo("Menu");
+    subscenes.switchTo(2);
+    subscenes.switchTo("Menu", { transition: "iris" });
+
+    subscenes.started.listen(() => {
+      Title.text = subscenes.name;
+    });
+    ```
+
+    `subscenes.number`, `subscenes.count` and `subscenes.name` read where you are.
+
+  </Tab>
+</Tabs>
+
+Switching by a name that isn't one of the scene's subscenes is a problem before Run.
+
+Subscenes aren't ordered like levels, so there's no "last one finished" event: the last subscene decides what comes next itself, as the Platformer's boss changes scene to Win.
+
+"change scene to" also lists each scene's subscenes. Going to one starts its scene showing that subscene, with no frame of the start one first.
+
+## What a subscene sees
+
+A subscene runs inside its scene, so its scripts can use the scene's nodes [near the Subscenes node](/scenes/scripts#which-nodes-a-script-can-use) and its public ones: a menu subscene can set the title's music volume. Prefabs placed inside it still see only their own nodes.
+
+A subscene's "when subscene starts" scripts run before it's shown, and the camera snaps, so moving the player to the new spawn point never shows a frame in the old place. Use `spawn` on the Subscenes node (`Levels.spawn.x`, `Levels.spawn.y`) to place the player.
+
+## Examples
+
+- **Platformer:** Title has Intro, Menu, and Help as subscenes; Game has the player, HUD, pause menu, and level music, with Level1–6 and Boss as subscenes. Adding a level is making a subscene of Game.
+- **Tasks:** the App page has a header, a Subpages node named Views, and a tab bar; Tasks, Stats, and Settings are its subpages. See [The Tasks app](/apps/tasks).
+
+<Planned title="Subpage transitions">
+  Transitions only show on game screens, so Subpages and page scenes switch at once for now.
+  Subpages will take the same transitions as Subscenes.
+</Planned>

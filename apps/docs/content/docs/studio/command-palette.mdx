@@ -1,0 +1,45 @@
+---
+title: Command palette
+description: Find anything in a project, run commands, and search text from one box.
+---
+
+The command palette is one box for going anywhere and doing anything. Open it with:
+
+- <Kbd keys="Mod+P" />, or a click on the command center in the title bar, to **go to anything**.
+- <Kbd keys="Mod+Shift+P" /> or <Kbd keys="Mod+K" /> to **run a command**.
+
+## Modes
+
+What you type first picks the mode:
+
+| Type | Mode | Lists |
+| --- | --- | --- |
+| Nothing | Go to anything | Scripts, scenes, nodes, assets, styles, commands, and settings by name |
+| `>` | Show and run commands | Every command, with its group and shortcut |
+| `%` | Search for text | Lines in every script that match |
+
+With the box empty, the palette lists the three modes, so you can pick one with the arrow keys.
+
+## Go to anything
+
+Type part of a name. Results are in groups, with the best match first, and the part that matched is marked. Names that are the same as what you typed come first, then names that start with it. The first letters of each word work too: `nf` finds **New Folder**.
+
+Picking a result goes there: a script or an asset opens in a tab, a scene opens for editing, a node is selected in its scene, and a setting opens in Settings.
+
+## Commands
+
+Every item in the menu bar is a command, and so is much that isn't there: layouts, themes, block colors, panels, script views, Source Control, GitHub, the selected nodes, the open script, scene overlays, tabs, and extension commands. Each row shows its group (View, Run, Blocks…) and its shortcut.
+
+Type the words in any order. Other names work too: "link repo" finds **Choose Repo…**. With nothing typed, the last five commands you ran are at the top.
+
+A command that doesn't apply right now is hidden, or grayed with the reason, like "No repo chosen". A command that takes time, like **Save Project** or **Sign Out**, shows a spinner in the palette until it's done. <Kbd keys="Escape" /> closes the palette, and the command goes on.
+
+Running **Stop** from the palette always asks what to do with changes made while running.
+
+Shortcuts shown here are the ones you've set. Change them in **Settings › Keyboard Shortcuts**; see [Keyboard shortcuts](/get-started/keyboard-shortcuts).
+
+## Pickers
+
+Some commands open a list in the palette: **Theme…**, **Block Colors…**, **Recent Places…**, **Recently Closed Tabs…** **Go to Scene…**, **Go to Symbol…**, **Go to Line…**, **Switch Branch…**, **Commit…**, and **Choose Repo…**. Extensions can open lists of their own the same way.
+
+<Kbd keys="Backspace" /> in an empty box goes back a step, with what you had typed there. In **Theme…** and **Block Colors…**, the studio shows the highlighted choice at once, and <Kbd keys="Escape" /> goes back to yours.

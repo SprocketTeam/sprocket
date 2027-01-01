@@ -1,0 +1,1098 @@
+---
+title: Controls
+description: Every user interface node, with its properties, signals, and methods.
+---
+
+Controls are the user interface. On a page they render as real HTML elements, so text can be selected, boxes take real typing, and screen readers read them. Their look and placement come from [style properties](/apps/styles); this page lists what each class has on its own.
+
+For how to build with them, see [Apps](/apps).
+
+## Control
+
+<Accordions type="multiple">
+<Accordion title="Control" id="control">
+
+The base of every user interface node. Controls show up as part of the app's page.
+
+Extends `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds no child nodes.
+
+<TypeTable
+  type={{
+    visible: {
+      type: "boolean",
+      default: "true",
+      description: "Whether it's shown.",
+    },
+    hasFocus: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Whether it has the keyboard focus, so Enter or Space presses it and the arrow keys move to the next one. On at the start, it's focused first. Setting it moves the focus here, like grabFocus.",
+    },
+    expand: {
+      type: "boolean",
+      default: "false",
+      description: "Take up the spare room in the row or column it's in.",
+    },
+    opacity: {
+      type: "number",
+      default: "1",
+      description: "How see-through it is: 1 is solid, 0 is invisible (but still there).",
+    },
+  }}
+/>
+
+**Signals**
+
+- `focused()`: Sent when it gets the keyboard focus.
+- `unfocused()`: Sent when it loses the keyboard focus.
+- `hovered()`: Sent when the mouse moves onto it. Touch never sends it.
+- `unhovered()`: Sent when the mouse moves off it.
+
+**Methods**
+
+- `grabFocus()`: Give it the keyboard focus, like a menu's first button when the menu opens.
+
+</Accordion>
+
+</Accordions>
+
+## Layouts
+
+Layouts hold other controls and arrange them.
+
+<Accordions type="multiple">
+<Accordion title="Layout" id="layout">
+
+The base of controls that arrange the nodes inside them.
+
+Extends `Control` › `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds child nodes.
+
+<TypeTable
+  type={{
+    maxWidth: {
+      type: "number",
+      default: "empty",
+      description: "The widest it gets, in pixels, staying centered. Empty means no limit.",
+    },
+  }}
+/>
+
+**Methods**
+
+- `clear()`: Remove every copy that `spawn` put inside it. What you placed in the editor stays.
+
+</Accordion>
+
+<Accordion title="Container" id="container">
+
+Lays out the nodes inside it in a row or a column.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    direction: {
+      type: '"column" | "row"',
+      default: '"column"',
+      description: "Stack children top to bottom, or left to right.",
+    },
+    gap: {
+      type: "number",
+      default: "8",
+      description: "Space between children, in pixels.",
+    },
+    align: {
+      type: '"stretch" | "start" | "center" | "end"',
+      default: '"stretch"',
+      description: "Where children line up across the direction.",
+    },
+    justify: {
+      type: '"start" | "center" | "end" | "space-between" | "space-around" | "space-evenly"',
+      default: '"start"',
+      description:
+        "Where children sit along the direction, and how spare room is shared between them.",
+    },
+    wrap: {
+      type: "boolean",
+      default: "false",
+      description: "Start a new line when children don't fit, instead of squeezing them.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the container is pressed.
+
+</Accordion>
+
+<Accordion title="Grid" id="grid">
+
+Lays out the nodes inside it in rows of equal columns.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    columns: {
+      type: "number",
+      default: "2",
+      description: "How many columns.",
+    },
+    gap: {
+      type: "number",
+      default: "8",
+      description: "Space between cells, in pixels.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the grid is pressed.
+
+</Accordion>
+
+<Accordion title="Center" id="center">
+
+Centers the nodes inside it.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+**Signals**
+
+- `pressed()`: Sent when it's pressed.
+
+</Accordion>
+
+<Accordion title="Scroll" id="scroll">
+
+Scrolls the nodes inside it when they don't fit.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+**Signals**
+
+- `pressed()`: Sent when it's pressed.
+
+</Accordion>
+
+<Accordion title="Panel" id="panel">
+
+A card with a border and padding around the nodes inside it.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+**Signals**
+
+- `pressed()`: Sent when the panel is pressed.
+
+</Accordion>
+
+<Accordion title="Form" id="form">
+
+Groups the boxes someone fills in. Enter in a box inside it, or its SubmitButton, submits it once every required box is filled in.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    gap: {
+      type: "number",
+      default: "8",
+      description: "Space between children, in pixels.",
+    },
+    clearOnSubmit: {
+      type: "boolean",
+      default: "false",
+      description: "Empty its boxes after it submits.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `submitted()`: Sent when it's submitted with every required box filled in.
+
+**Methods**
+
+- `submit()`: Check every box inside it, then send submitted if they all pass, like pressing its SubmitButton.
+- `reset()`: Put its boxes back how they were designed and clear their errors.
+
+</Accordion>
+
+<Accordion title="Field" id="field">
+
+Puts a label above the box inside it, with an optional hint, and says when a required box is empty.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    label: {
+      type: "text",
+      default: '"Label"',
+      description: "What the box is for.",
+    },
+    hint: {
+      type: "text",
+      default: "empty",
+      description: "Extra help shown under the box.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="List" id="list">
+
+Shows a row for each of its items, then one per node inside it.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    items: {
+      type: "list of text",
+      default: "empty",
+      description: "The text of each row.",
+    },
+    checkable: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Give each row a box to check, like a to-do list. A checked row's text is crossed out.",
+    },
+    checked: {
+      type: "list of boolean (scripts only)",
+      default: "empty",
+      description:
+        "Whether each row is checked, in the same order as items. Rows past its end aren't.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the list is pressed.
+- `itemPressed(index)`: Sent when a row is pressed.
+- `itemToggled(index, checked)`: Sent when a row's box is checked or unchecked, after checked changes.
+
+</Accordion>
+
+<Accordion title="Dialog" id="dialog">
+
+A window over the whole app that waits for an answer, like “Delete this task?”. Show it by making it visible; while it's open, nothing behind it can be used and Tab stays inside it.
+
+Extends `Layout` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    gap: {
+      type: "number",
+      default: "12",
+      description: "Space between children, in pixels.",
+    },
+    dismissible: {
+      type: "boolean",
+      default: "true",
+      description: "Escape, or a click on the dimmed app behind it, closes it and sends closed.",
+    },
+    backdrop: {
+      type: "color",
+      default: '"#18181b80"',
+      description: "The color laid over the app behind it.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `closed()`: Sent when Escape or a click outside closes it, not when a script hides it.
+
+</Accordion>
+
+<Accordion title="Subpages" id="subpages">
+
+Shows one of its page's subpages at a time, like the tabs of an app. Keep what lasts, like a header and a tab bar, beside it, and go to another with change subpage. Each is set up fresh when it shows.
+
+Extends `Layout` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    start: {
+      type: "number",
+      default: "1",
+      description: "The subpage it starts on, counting from 1. The editor shows it too.",
+    },
+  }}
+/>
+
+</Accordion>
+
+</Accordions>
+
+## Text and pictures
+
+<Accordions type="multiple">
+<Accordion title="Label" id="label">
+
+Shows text, as tall as its content. Blank lines between others count. An empty text, and an empty line at the end, take no height unless `reserve` is on, which is for text that a script fills in later. In the Scene view, a dashed box shows where an empty text is.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    text: {
+      type: "text",
+      default: '"Label"',
+      description: "The text to show.",
+    },
+    reserve: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Reserve the room of an empty line: with no text it stays one line tall, and a new line at the end of its text keeps its line.",
+    },
+    horizontalAlign: {
+      type: '"left" | "center" | "right"',
+      default: '"left"',
+      description: "Which side the text lines up on.",
+    },
+    verticalAlign: {
+      type: '"top" | "center" | "bottom"',
+      default: '"top"',
+      description: "Where the text sits when the box is taller than the text, like with a height set.",
+    },
+    wrap: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Break long lines to fit. Off: each line stays whole and is cut off with … when it doesn't fit.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the label is pressed.
+
+</Accordion>
+
+<Accordion title="Paragraph" id="paragraph">
+
+One text made of the nodes inside it: Labels, Links, Icons, and small Images. They follow each other and wrap together, like a sentence with a link in it. See [Text with a link in it](/apps/controls#text-with-a-link-in-it).
+
+A Label or a Link in a Paragraph keeps its font, colors, and signals. It has no box of its own, so its width, its height, and how it lines up do nothing there.
+
+Extends `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    spaces: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Put a space between its parts where a sentence has one, so not before a period or a comma. Off: only the spaces typed in their text.",
+    },
+    horizontalAlign: {
+      type: '"auto" | "left" | "center" | "right"',
+      default: '"auto"',
+      description:
+        "Which side the text lines up on. auto is the side its language starts from: the right for Arabic or Hebrew.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the paragraph is pressed.
+
+</Accordion>
+
+<Accordion title="Heading" id="heading">
+
+A title for a page or a section. An empty one takes no height, unless `reserve` is on.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    text: {
+      type: "text",
+      default: '"Heading"',
+      description: "The text to show.",
+    },
+    reserve: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Reserve the room of an empty line: with no text it stays one line tall, and a new line at the end of its text keeps its line.",
+    },
+    level: {
+      type: '"1" | "2" | "3"',
+      default: '"1"',
+      description: "1 is the biggest, for the page's title.",
+    },
+    horizontalAlign: {
+      type: '"left" | "center" | "right"',
+      default: '"left"',
+      description: "Which side the text lines up on.",
+    },
+    verticalAlign: {
+      type: '"top" | "center" | "bottom"',
+      default: '"top"',
+      description: "Where the text sits when the box is taller than the text, like with a height set.",
+    },
+    wrap: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Break long lines to fit. Off: each line stays whole and is cut off with … when it doesn't fit.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the heading is pressed.
+
+</Accordion>
+
+<Accordion title="Link" id="link">
+
+Text that opens a web page when pressed. What happens first depends on who presses it: see [Links to other sites](/apps/controls#links-to-other-sites).
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    text: {
+      type: "text",
+      default: '"Link"',
+      description: "The text to show.",
+    },
+    reserve: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Reserve the room of an empty line: with no text it stays one line tall, and a new line at the end of its text keeps its line.",
+    },
+    url: {
+      type: "text",
+      default: '"https://"',
+      description:
+        "The page it opens, starting with https://, or # and a node's name to scroll to that node.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the link is pressed.
+
+</Accordion>
+
+<Accordion title="Image" id="image">
+
+Shows a picture: an uploaded image, or one from the web.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    url: {
+      type: "text (picture)",
+      default: "empty",
+      description: "Its picture: an uploaded image, or where one is on the web.",
+    },
+    alt: {
+      type: "text",
+      default: "empty",
+      description: "Describes the picture for screen readers.",
+    },
+    fit: {
+      type: '"contain" | "cover" | "fill"',
+      default: '"contain"',
+      description:
+        "How the picture fills its box: contain shows all of it, cover fills the box and crops, fill stretches it.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the image is pressed.
+
+</Accordion>
+
+<Accordion title="Icon" id="icon">
+
+One of [Remix Icon](https://remixicon.com)'s simple pictures, like a pencil or a star, in any size and color. Pick one in the Inspector, or set its name in a script: `Mark.icon = "star-fill"`.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    icon: {
+      type: "text (icon)",
+      default: '"star-line"',
+      description: "Which icon.",
+    },
+    size: {
+      type: "number",
+      default: "20",
+      description: "How big it is, in pixels.",
+    },
+    color: {
+      type: "color",
+      default: "empty",
+      description: "Its color. Empty uses the text color around it.",
+    },
+    alt: {
+      type: "text",
+      default: "empty",
+      description: "Describes it for screen readers. Leave it empty when it's only there to look nice.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the icon is pressed.
+
+</Accordion>
+
+<Accordion title="Separator" id="separator">
+
+A thin line between things.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+</Accordion>
+
+<Accordion title="ProgressBar" id="progressbar">
+
+Shows how far along something is.
+
+Extends `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    value: {
+      type: "number",
+      default: "50",
+      description: "How far along it is.",
+    },
+    max: {
+      type: "number",
+      default: "100",
+      description: "The value when it's full.",
+    },
+    fillColor: {
+      type: "color",
+      default: "empty (#18181b)",
+      description: "The color of the filled part. Empty is near-black. The background is the rest.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the progress bar is pressed.
+
+</Accordion>
+
+</Accordions>
+
+## Buttons and toggles
+
+<Accordions type="multiple">
+<Accordion title="Clickable" id="clickable">
+
+The base of controls that are pressed or toggled.
+
+Extends `Control` › `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds no child nodes.
+
+<TypeTable
+  type={{
+    text: {
+      type: "text",
+      default: '"Button"',
+      description: "The text on it or beside it.",
+    },
+    disabled: {
+      type: "boolean",
+      default: "false",
+      description: "Whether it can't be used.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `down()`: Sent when a pointer presses it down, before it's let go.
+- `up()`: Sent when the pointer that pressed it is let go, or slides off it.
+
+</Accordion>
+
+<Accordion title="Button" id="button">
+
+Something to press.
+
+Extends `Clickable` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    variant: {
+      type: '"primary" | "secondary" | "outline" | "ghost" | "destructive" | "plain"',
+      default: '"primary"',
+      description: "Its look before any styles. destructive is for deleting something, ghost has no background until the mouse is over it, and plain is only its text and icon.",
+    },
+    icon: {
+      type: "text (icon)",
+      default: "empty",
+      description: "An icon beside its text, or on its own when the text is empty.",
+    },
+    iconPosition: {
+      type: '"start" | "end"',
+      default: '"start"',
+      description: "Whether the icon comes before or after the text.",
+    },
+    iconSize: {
+      type: "number",
+      default: "empty (auto)",
+      description: "How big the icon is, in pixels. Empty is a little bigger than the text.",
+    },
+    alt: {
+      type: "text",
+      default: "empty",
+      description: "What screen readers call it. A button with only an icon needs one.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the button is pressed.
+
+</Accordion>
+
+<Accordion title="SubmitButton" id="submitbutton">
+
+A button that submits the Form it's in.
+
+Extends `Button` › `Clickable` › `Control` › `Node`. Holds no child nodes.
+
+</Accordion>
+
+<Accordion title="CheckBox" id="checkbox">
+
+A box that's checked or not.
+
+Extends `Clickable` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    checked: {
+      type: "boolean",
+      default: "false",
+      description: "Whether it's checked.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `toggled(checked)`: Sent when it's checked or unchecked.
+
+**Methods**
+
+- `validate()`: Run its checks now and show the first problem in its error.
+
+</Accordion>
+
+<Accordion title="Switch" id="switch">
+
+A switch that's on or off.
+
+Extends `Clickable` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    on: {
+      type: "boolean",
+      default: "false",
+      description: "Whether it's on.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `toggled(on)`: Sent when it's turned on or off.
+
+**Methods**
+
+- `validate()`: Run its checks now and show the first problem in its error.
+
+</Accordion>
+
+</Accordions>
+
+## Inputs
+
+<Accordions type="multiple">
+<Accordion title="TextField" id="textfield">
+
+The base of boxes to type text into.
+
+Extends `Control` › `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds no child nodes.
+
+<TypeTable
+  type={{
+    value: {
+      type: "text",
+      default: "empty",
+      description: "The text in the box.",
+    },
+    placeholder: {
+      type: "text",
+      default: "empty",
+      description: "Hint shown while the box is empty.",
+    },
+    required: {
+      type: "boolean",
+      default: "false",
+      description: "Its Form won't submit while it's empty.",
+    },
+    error: {
+      type: "text",
+      default: "empty",
+      description:
+        "The problem shown under it, or empty when it's fine. Its Field's Validator sets it; scripts can too.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `changed(text)`: Sent on every edit.
+
+**Methods**
+
+- `validate()`: Run its checks now and show the first problem in its error.
+
+</Accordion>
+
+<Accordion title="TextInput" id="textinput">
+
+A box to type a line of text into.
+
+Extends `TextField` › `Control` › `Node`. Holds no child nodes.
+
+**Signals**
+
+- `submitted(text)`: Sent when Enter is pressed.
+
+</Accordion>
+
+<Accordion title="TextArea" id="textarea">
+
+A box to type several lines of text into.
+
+Extends `TextField` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    rows: {
+      type: "number",
+      default: "4",
+      description: "How many lines tall it is.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="Picker" id="picker">
+
+The base of boxes that open a list to pick from. The nodes inside it show in the list, under its options.
+
+Extends `Control` › `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds child nodes.
+
+<TypeTable
+  type={{
+    options: {
+      type: "list of text",
+      default: '["One", "Two", "Three"]',
+      description: "The options, in order. For one with an icon, or one that does something else, put an Option inside it.",
+    },
+    value: {
+      type: "text",
+      default: "empty",
+      description: "The option that's picked.",
+    },
+    placeholder: {
+      type: "text",
+      default: "empty",
+      description: "Hint shown while nothing is picked.",
+    },
+    disabled: {
+      type: "boolean",
+      default: "false",
+      description: "Whether it can't be used.",
+    },
+    required: {
+      type: "boolean",
+      default: "false",
+      description: "Its Form won't submit while nothing is picked.",
+    },
+    error: {
+      type: "text",
+      default: "empty",
+      description: "The problem shown under it, or empty when it's fine.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `changed(text)`: Sent when another option is picked.
+
+**Methods**
+
+- `validate()`: Checks it now, and says whether it's fine.
+- `clear()`: Empties it.
+
+</Accordion>
+
+<Accordion title="Dropdown" id="dropdown">
+
+Pick one option from a list. See [Lists you build](/apps/controls#lists-you-build).
+
+Extends `Picker` › `Control` › `Node`. Holds child nodes.
+
+</Accordion>
+
+<Accordion title="Combobox" id="combobox">
+
+A Dropdown you type in to find an option. See [Lists you build](/apps/controls#lists-you-build).
+
+Extends `Picker` › `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    search: {
+      type: "text",
+      default: "empty",
+      description: "What was typed last to find an option. Only scripts have it.",
+    },
+    anyText: {
+      type: "boolean",
+      default: "false",
+      description: "Take whatever is typed as its value, even when no option matches.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `searched(text)`: Sent on every edit, with what's typed.
+
+</Accordion>
+
+<Accordion title="Option" id="option">
+
+A row in a Dropdown's or a Combobox's list. Picking it makes its text the value, or with `action` on, only sends `pressed`.
+
+Extends `Clickable` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    icon: {
+      type: "text (icon)",
+      default: "empty",
+      description: "An icon before its text.",
+    },
+    action: {
+      type: "boolean",
+      default: "false",
+      description: "It does something else, like “New list…”: picking it only sends pressed, and searching doesn't hide it.",
+    },
+    noMatches: {
+      type: "boolean",
+      default: "false",
+      description: "Show it only when nothing in the list matches. Anything it's inside of, like a Container with a Label, waits with it.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when it's picked, by a press or Enter.
+
+</Accordion>
+
+<Accordion title="Range" id="range">
+
+The base of controls that pick a number between a minimum and a maximum.
+
+Extends `Control` › `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds no child nodes.
+
+<TypeTable
+  type={{
+    value: {
+      type: "number",
+      default: "0",
+      description: "The number that's picked.",
+    },
+    min: {
+      type: "number",
+      default: "0",
+      description: "The smallest it can be.",
+    },
+    max: {
+      type: "number",
+      default: "100",
+      description: "The biggest it can be.",
+    },
+    step: {
+      type: "number",
+      default: "1",
+      description: "How far apart the choices are.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `changed(value)`: Sent when the number changes.
+
+**Methods**
+
+- `validate()`: Run its checks now and show the first problem in its error.
+
+</Accordion>
+
+<Accordion title="Slider" id="slider">
+
+Drag to pick a number.
+
+Extends `Range` › `Control` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    trackHeight: {
+      type: "number",
+      default: "6",
+      description: "How thick the bar is, in pixels.",
+    },
+    trackRadius: {
+      type: "number",
+      default: "empty (Round)",
+      description: "How rounded the bar's ends are, in pixels. Empty is fully round.",
+    },
+    fillColor: {
+      type: "color",
+      default: "empty (#18181b)",
+      description: "The color of the bar up to the handle. Empty is near-black.",
+    },
+    trackColor: {
+      type: "color",
+      default: "empty (#e4e4e7)",
+      description: "The color of the bar past the handle. Empty is light gray.",
+    },
+    thumbWidth: {
+      type: "number",
+      default: "28",
+      description: "How wide the handle you drag is, in pixels.",
+    },
+    thumbHeight: {
+      type: "number",
+      default: "18",
+      description: "How tall the handle is, in pixels.",
+    },
+    thumbRadius: {
+      type: "number",
+      default: "empty (Round)",
+      description: "How rounded the handle's corners are, in pixels. Empty is fully round.",
+    },
+    thumbColor: {
+      type: "color",
+      default: "empty (#ffffff)",
+      description: "The handle's color. Empty is white.",
+    },
+    thumbImage: {
+      type: "text (picture)",
+      default: "empty",
+      description: "A picture shown on the handle, filling it.",
+    },
+    thumbBorderWidth: {
+      type: "number",
+      default: "0",
+      description: "How thick the handle's border is, in pixels. 0 is a faint outline.",
+    },
+    thumbBorderColor: {
+      type: "color",
+      default: "empty (#18181b)",
+      description: "The color of the handle's border. Empty is near-black.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="NumberInput" id="numberinput">
+
+A box to type a number into, with arrows to step it.
+
+Extends `Range` › `Control` › `Node`. Holds no child nodes.
+
+</Accordion>
+
+</Accordions>
+
+## Canvas
+
+<Accordions type="multiple">
+<Accordion title="Canvas" id="canvas">
+
+A small game inside an app's page, with a separate screen size, scaled to fit. Sprites go inside it.
+
+Extends `Control` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    width: {
+      type: "number",
+      default: "480",
+      description: "Its width in game pixels.",
+    },
+    height: {
+      type: "number",
+      default: "360",
+      description: "Its height in game pixels.",
+    },
+    stretch: {
+      type: '"keep" | "expand"',
+      default: '"keep"',
+      description:
+        "How it fills a screen of another shape. keep: the same size, scaled to fit, with bars around it. expand: it grows to fill the screen, and width and height change to what's shown.",
+    },
+    background: {
+      type: "color",
+      default: '"#1e293b"',
+      description: "The color behind sprites.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed(x, y)`: Sent when the screen is pressed, with where, in game pixels.
+
+</Accordion>
+
+</Accordions>

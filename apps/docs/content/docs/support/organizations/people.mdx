@@ -1,0 +1,83 @@
+---
+title: People and roles
+description: Add people, change what they can do, and end their time.
+status: planned
+---
+
+Open the organization from [Organizations](https://sprocket.ethen.net/dashboard/organizations).
+
+## Roles
+
+|                                                      | Owner | Admin | Instructor              | Member             |
+| ---------------------------------------------------- | ----- | ----- | ----------------------- | ------------------ |
+| Gets the plan                                        | Yes   | Yes   | Yes                     | Yes                |
+| Sees names and emails in **People**                  | Yes   | Yes   | Yes                     | No                 |
+| Makes teams and puts people in them                  | Yes   | Yes   | Yes                     | Only if you let them |
+| Can share projects                                   | Yes   | Yes   | Yes                     | No                 |
+| Answers requests to keep an account                  | Yes   | Yes   | Only if you let them    | No                 |
+| Adds people, changes roles, and ends someone's time  | Yes   | Yes   | No                      | No                 |
+| Sees who's online, and who's leaving                 | Yes   | Yes   | No                      | No                 |
+| Sets up the domain, single sign-on, and settings     | Yes   | Yes   | No                      | No                 |
+| Makes another owner, or deletes the organization     | Yes   | No    | No                      | No                 |
+
+You can't open a member's own projects or lesson progress on Sprocket yet. For accounts that the organization made, ask us. Nobody sees a password. See [What the organization sees](/support/organizations/members#what-the-organization-sees).
+
+## Create accounts
+
+The organization manages an account that you create, from the start. You need to be [approved](/support/organizations#approval) and have a verified domain.
+
+1. In **Settings**, under **Domain**, enter your email domain and choose **Continue**.
+2. Add the TXT record to your domain's DNS, then choose **Check Domain**. If you use [single sign-on](/support/organizations/single-sign-on), its verified domain works too.
+3. In **Add People**, enter the emails, one on each line, pick a role, and choose **Create Accounts**. You can create 100 at a time.
+4. Copy each person's link and give it to them. They set a password with it.
+
+A link works once, for 7 days. If someone loses theirs, choose **New Link** beside them. That works until they set a password. After that, they reset it themselves.
+
+People who sign in through [single sign-on](/support/organizations/single-sign-on) get an account by themselves.
+
+## Invite someone who has an account
+
+1. In **Add People**, enter their emails, one on each line, pick a role, and choose **Invite**.
+2. Under **Waiting to join**, choose **Copy Link**, and send it to them. Sprocket doesn't email it.
+3. They sign in with that same email, read what the organization can see and do, and choose **Join**.
+
+Their account stays theirs, and the organization manages it while they're a member. An owner's account isn't managed. An invitation lasts 7 days, and **Cancel** ends it sooner.
+
+## Change a role
+
+In **People**, pick another role beside the person. You can't change your own role or an owner's there. To add an owner, an owner invites them as one.
+
+## End someone's time
+
+In **People**, select one person or many. Then:
+
+- Pick a **Last day** and choose **Set End Date**. Their time ends after that day. **No End Date** takes it back.
+- Or choose **Remove…** to end it now.
+
+They stop being members, leave the organization's teams, and are signed out. What they made in teams stays there. Then:
+
+- An account that was someone's own is theirs alone again.
+- An account that the organization made is deleted after 90 days, unless the person [makes it a personal one](/support/organizations/members#keep-your-account). Under **Leaving**, choose **Put Back** if it was a mistake.
+
+If you use single sign-on, also remove them in your identity provider.
+
+## Let people keep their accounts
+
+In **Settings**, pick one for **When someone leaves, can they keep their account?**:
+
+| Choice         | What happens after someone's time ends                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Yes**    | They have 90 days to make the account a personal one                                                                                 |
+| **With Approval** | The same, after someone approves it. Pick who sees and answers requests: **Admins**, or **Admins and Instructors**. They show in **People** |
+| **No**        | The account is deleted after 90 days. People can download their own projects until then                                              |
+
+If you change it later, people who already left keep the better of the two.
+
+## Teams
+
+Instructors and admins make teams on the [Teams](https://sprocket.ethen.net/dashboard/teams) page. See [Teams in an organization](/support/teams#teams-in-an-organization). To let members make their own, turn on **Members can make teams with other people in the organization** in **Settings**.
+
+## Still to come
+
+- Lesson solutions in the studio for owners, admins, and instructors.
+- Invitation emails, instead of copying the link.

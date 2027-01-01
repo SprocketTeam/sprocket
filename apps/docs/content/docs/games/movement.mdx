@@ -1,0 +1,107 @@
+---
+title: Moving every frame
+description: Move nodes smoothly with the every frame hat and delta, loop with forever, and animate props with tweens.
+---
+
+A game redraws about 60 times a second. Code that runs once per frame moves things smoothly.
+
+## Every frame
+
+The `every frame with (delta)` hat runs once every frame while the game runs. `delta` is the seconds since the last frame, about 0.016. Multiply a speed by it and a node moves the same distance each second on any screen, fast or slow.
+
+In a node's class it's the `update` method:
+
+```ts
+import { Sprite } from "@sprocket/runtime";
+
+export default class Ball extends Sprite {
+  public speed: number = 120;
+
+  private update(delta: number) {
+    this.position.x = this.position.x + this.speed * delta;
+  }
+}
+```
+
+In a script that isn't a class, it's `onFrame((delta: number) => { ... });`. Drag the `delta` chip out of the hat to use it in a block.
+
+## When Run clicked
+
+`when Run clicked` runs once when the scene starts. In a class it's the `start` method. Set things up there: a starting score, a hidden cursor, where the player stands.
+
+## Forever
+
+`forever` runs the blocks inside every frame, forever. It prints as a loop that waits a frame each time round:
+
+```ts
+while (true) {
+  this.rotation = this.rotation + 2;
+  await nextFrame();
+}
+```
+
+`every frame` is the better habit: one update loop per node, as real engines have.
+
+## Speed, acceleration, and wrapping
+
+Movement is arithmetic on numbers. This is the math the Platformer uses to speed up toward a running speed, and a wrap that brings something back on the other side of the screen. Edit it and press Run.
+
+<Playground
+  title="Speeding up and wrapping"
+  code={`function moveToward(from: number, to: number, step: number): number {
+  if (from < to) {
+    return from + step > to ? to : from + step;
+  }
+  return from - step < to ? to : from - step;
+}
+
+function wrap(x: number, width: number): number {
+  return ((x % width) + width) % width;
+}
+
+onStart(async () => {
+  let speed = 0;
+  let x = 400;
+  let frame = 0;
+  for (let i = 0; i < 6; i++) {
+    frame = frame + 1;
+    speed = moveToward(speed, 230, 2400 * 0.016);
+    x = wrap(x + speed * 0.016 * 10, 480);
+    console.log("Frame " + String(frame) + ": speed " + String(Math.round(speed)) + ", x " + String(Math.round(x)));
+  }
+});`}
+/>
+
+[Physics](/games/physics) does velocity and gravity for you, and its `wrap` edge does the wrapping.
+
+## Tweens
+
+A tween changes a number prop smoothly over some seconds: fade with `opacity`, slide with `position.x` and `position.y`, grow with `scale.x` and `scale.y`.
+
+- `tween [position.y ▾] of [Logo ▾] to (100) in (1) secs (ease out ▾)` starts it and goes straight on.
+- `tween … and wait` waits until it's done.
+
+```ts
+tween(Logo.position, { y: 100 }, 1, "easeOut");
+await tween(this, { opacity: 0 }, 0.4, "linear");
+```
+
+A newer tween of the same prop takes over from where the older one got to. Only number props tween; use `set` for the rest.
+
+### Eases
+
+| Ease            | In TypeScript | Feels like                          |
+| --------------- | ------------- | ----------------------------------- |
+| linear          | `linear`      | The same speed all the way.         |
+| ease in         | `easeIn`      | Starts slow and speeds up.          |
+| ease out        | `easeOut`     | Starts fast and slows to a stop.    |
+| ease in and out | `easeInOut`   | Starts and ends slow.               |
+| back out        | `backOut`     | Goes a little past, then settles.   |
+| bounce out      | `bounceOut`   | Bounces as it lands.                |
+| elastic out     | `elasticOut`  | Springs past and wobbles to a stop. |
+
+For movement that loops, put tweens in a `forever` loop. To move in time with an [Animation](/games/animation), add an event to it and start the tween from `animationEvent`.
+
+## Waiting
+
+`wait (1) seconds` (`await wait(1)`) pauses one script without stopping the rest of the game.

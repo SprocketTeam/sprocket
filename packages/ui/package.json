@@ -1,0 +1,49 @@
+{
+  "name": "@sprocket/ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sprocket's design system: shadcn/ui components on ui-sdk, theme, and motion.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./globals.css": "./src/styles/globals.css",
+    "./blockly": "./src/blockly/index.tsx",
+    "./blockly.css": "./src/blockly/blockly.css",
+    "./chrome/*": "./src/chrome/*.tsx",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./lib/*": "./src/lib/*.ts",
+    "./form": "./src/lib/form.tsx",
+    "./value-input": "./src/lib/value-input.tsx",
+    "./vite": "./src/vite.ts"
+  },
+  "scripts": {
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/public-sans": "catalog:",
+    "@remixicon/react": "catalog:",
+    "@tanstack/react-form": "catalog:",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "react-resizable-panels": "catalog:",
+    "shadcn": "catalog:",
+    "shiki": "catalog:",
+    "tw-animate-css": "catalog:"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "blockly": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "blockly": "*",
+    "react": "*",
+    "react-dom": "*"
+  }
+}

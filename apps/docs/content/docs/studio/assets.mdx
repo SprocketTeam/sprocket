@@ -1,0 +1,53 @@
+---
+title: Assets
+description: Browse a project's scenes, scripts, images, sounds, and fonts in folders.
+---
+
+**Assets** is in the Panel at the bottom (**View › Open View › Assets**). It's open at first only in a game. In other projects, it shows once you open it there. It shows the same project as the Files tree, one folder at a time, with previews.
+
+## Toolbar
+
+The bar at the top holds the breadcrumb, which starts with the project's name and goes back up to any folder, then the filter and the buttons. Drag items onto a crumb or a folder to move them into it. Files and assets can go into a scene too: drag them onto it, here or in Files.
+
+- **Filter:** type to narrow the folder.
+- **Show as list** or **Show as grid**.
+- **Sort:** by **Name** or **Kind**.
+- **New:** **New File** (a script, a script of the other kind, a scene or page, or a style), **New Folder**, or **Upload Files** into the folder you're in.
+- **Project settings** opens Project Settings in the Inspector.
+
+Right-click empty space for the same New items as the Files tree, then **Cut**, **Copy** (the selected items), and **Paste** into the folder you're in, **View** (Grid or List), **Sort By** (Name or Kind), and **Project Settings**.
+
+## Select items
+
+- Click an item to select it, and <Kbd keys="Shift" /> or <Kbd keys="Mod" />-click to select more than one.
+- Drag from empty space to draw a box around several. Hold <Kbd keys="Shift" /> or <Kbd keys="Mod" /> to add them to the selection. On a touch screen, dragging scrolls instead.
+- The arrow keys move between items, and typing the start of a name goes to it. <Kbd keys="Enter" /> opens the item, and <Kbd keys="Alt+↑" /> goes up a folder.
+
+## Item menus
+
+Right-click an item for what it can do:
+
+- **Scenes:** Open, Rename, Duplicate, **Set as Main Scene**, **Make Prefab** (or **Move Out of Prefabs**), **Place in …** the scene you're editing, **Save to Backpack**, Reveal in Assets, Delete.
+- **Images:** Preview, **Edit in Sprite Editor**, **Slice into Frames**, **Use on …** the selected sprite, Download, Delete.
+- **Sounds:** Preview, Download, Delete.
+- **Fonts:** Rename, Download, Delete. Each one shows in its own letters.
+- **Scripts:** Open, Rename, **Set as Main File**, Delete.
+
+**Reveal in Assets** on a scene in the Scene menu, the Files tree or the scene tree opens the folder it's in and selects it.
+
+## The Backpack folder
+
+Assets has a **Backpack** folder beside the project's own. It holds copies kept in this browser for every project. Drop a scene or node on it to keep a copy; open it to add an item to your project, either as a prefab or into the scene you're editing. See [Backpack](/studio/backpack).
+
+## Upload files
+
+Drop images, sounds, or fonts onto Assets or use **Upload Files**. You can also drop an image straight onto a 2D scene in the Scene view.
+
+## Fonts
+
+A font can be a WOFF2, WOFF, TTF, or OTF file of up to 5 MB. Once it's in the project:
+
+- Set **font** in Project Settings to use it for all the project's text.
+- Set **font** on a style, or on one Text2D or control, to use it only there. Drag the font from Assets onto the box, or pick it from the list. **Upload Font…** in that list adds one.
+
+An exported page carries its fonts, so it looks the same on a computer that doesn't have them. Only add fonts whose license lets you share them. Those with the SIL Open Font License do, like the fonts in the templates.

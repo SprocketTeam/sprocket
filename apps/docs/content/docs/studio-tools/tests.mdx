@@ -1,0 +1,23 @@
+---
+title: Your own tests
+description: Write tests for your own functions and run them from a panel.
+status: planned
+---
+
+Lesson checks are tests: they run your real project, press its buttons, and read what it shows. By the middle of the course you'll write tests like them yourself, because testing is part of real software engineering.
+
+## The Tests panel
+
+- Write a test for a function you made, in blocks or TypeScript:
+
+  ```txt
+  test "adds tax" expect total(10) = 11
+  ```
+
+- Run every test from a **Tests** panel and see pass or fail for each one.
+- A failing test says what it expected and what it got, and links to its block.
+- Tests run on the same engine as the preview and lesson checks, so they see the same app you do.
+
+Academy's checks could show in the same panel, so a lesson's tests and your own read the same way.
+
+See [Testing](/api/testing) for the steps lesson checks use today.

@@ -1,0 +1,84 @@
+---
+title: The .sprocket file
+description: What's inside a saved project, the same files that Source Control tracks.
+---
+
+Projects live in the browser (or the desktop app) and save to `.sprocket` files on disk with **File › Save As…**, and open with **File › Open…**.
+
+A project is a set of small files: one for the project's settings, and one for each scene, node, script, style, folder, and uploaded file. Source Control tracks these files, and a `.sprocket` file is a zip of them.
+
+## The files
+
+<Files>
+  <File name="sprocket.json" />
+  <Folder name="scenes" defaultOpen>
+    <Folder name="Main" defaultOpen>
+      <File name="scene.json" />
+      <File name="Main.node.json" />
+      <File name="Player.node.json" />
+      <File name="Score.node.json" />
+    </Folder>
+  </Folder>
+  <Folder name="files" defaultOpen>
+    <Folder name="Scripts" defaultOpen>
+      <File name="folder.json" />
+      <File name="Player.blocks.json" />
+    </Folder>
+    <Folder name="Styles" defaultOpen>
+      <File name="folder.json" />
+      <File name="Buttons.style.json" />
+    </Folder>
+  </Folder>
+  <Folder name="bases" defaultOpen>
+    <Folder name="Sprite">
+      <File name="base.json" />
+      <File name="Move.blocks.json" />
+    </Folder>
+  </Folder>
+  <Folder name="assets" defaultOpen>
+    <File name="cat.png" />
+    <File name="cat.png.asset.json" />
+  </Folder>
+</Files>
+
+| File                                      | What it holds                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------- |
+| `sprocket.json`                           | The project's `name`, `type` (`"app"` or `"game"`, see [Project types](/scenes/project-types)), `settings`, `extensions`, and `main` (the id of the scene or script that runs first). `created` is when it was made, `template` is what it started from, and `remixOf` is the shared project it's a copy of. `schema` is the format's version, 1. |
+| `scenes/<scene>/scene.json`               | A scene's settings, its `folder`, and its `parent` when it's a subscene. |
+| `scenes/<scene>/<node>.node.json`         | One node: its `type`, `props`, and `parent` node, the ids of its `scripts` and `styles`, and its `modifiers`. `public` is there when every script in the scene can use it. A placed prefab also has `instance` (the prefab's id) and `overrides` (the props set on the copy). |
+| `files/<folders>/<name>.blocks.json`      | A script: its program, and whether it's `code`, an `autoload`, and which class it `extends`. |
+| `files/<folders>/<name>.style.json`       | A style: its props and the node `types` it styles.                   |
+| `files/<folders>/folder.json`             | A folder in Files.                                                   |
+| `bases/<class>/`                          | Scripts that run on every node of a class.                           |
+| `assets/<name>` and `<name>.asset.json`   | An uploaded image, sound, or font, and its id, name, type, and size. |
+
+Nothing lists the files: Sprocket finds them by their paths, so two people can each add a scene, a node, or a script without changing the same file. Files refer to each other by `id`, so renaming one doesn't change the others.
+
+### Order
+
+Nodes, scenes, scripts, and the rest have an `order`, a short text like `a0`. Things show sorted by it. Between two orders there's always room for another (`a0V` is between `a0` and `a1`), so adding or moving one node changes only that node's file.
+
+### Names
+
+A path uses the item's name. Characters that some systems don't allow become `-`, and a second file with the same name gets a number (`Coin 2.node.json`). The `name` inside the file is the real one.
+
+## A .sprocket file
+
+A `.sprocket` file is a zip of the files above. Images, sounds, and fonts come with it. A file can also have `timeline.json`, the Timeline it was made with. **Save** doesn't include it.
+
+Sprocket ignores other files in the zip, and doesn't open one that unpacks to more than 256 MB.
+
+## When a project opens
+
+Props added since the project was saved start at their defaults, and missing settings are filled in. Files that a merge or an edit by hand left odd still open:
+
+- A node whose parent is gone goes at the end of the scene's root.
+- Two nodes inside each other come out into the root.
+- A second node with the same name gets a number, and one with the same id gets a new id.
+- Items with the same `order` are sorted by id.
+
+Only a missing `sprocket.json` or a file that isn't JSON stops a project from opening.
+
+<Planned title="Projects as real folders">
+  **Open Folder** and **Save as Folder** will write this tree as real files, and Sprocket will reload edits made outside it, in VS Code or Finder. The web can do this only in Chromium.
+</Planned>

@@ -1,0 +1,106 @@
+---
+title: Lessons for a class
+description: Who can make lessons, and how a course is built as an extension.
+---
+
+<Callout title="Only for organizations on a plan">
+  Making your own lessons for a class is only for organizations on a [plan](/support/plans), for the people who teach there. A lesson editor for them isn't ready yet.
+</Callout>
+
+These pages are for developers. They explain how a course works as an extension, which is what lessons for a class will use.
+
+Academy, Sprocket's own course, is a built-in extension. Its lessons live on Sprocket's server, which sends them one at a time to signed-in learners and grades them itself, so outside lessons can't be added to it.
+
+A course is built the same way as Academy: an extension that opens a starter project, shows steps in a panel, and checks the learner's app by using it. Every API Academy uses is open to every extension.
+
+## What a lesson is
+
+A lesson is data, not code:
+
+- A **[starter project](/lessons/starters)**: the app the learner begins from, already running.
+- **[Steps](/lessons/steps)**: numbered instructions in Markdown, with an optional video or multiple-choice question.
+- **[Checks](/lessons/checks)**: tests made of steps that use the learner's app the way a person would.
+- A **layout**: which studio views and blocks it shows.
+
+Your extension decides the format. [Academy's format](/lessons/format) is a good one to start from.
+
+## The pieces
+
+| You need                              | API                                                                          | Permission               |
+| ------------------------------------- | ---------------------------------------------------------------------------- | ------------------------ |
+| The learner's own copy of the starter | `Sprocket.workspace.open`                                                    | `workspaces`             |
+| The steps and results                 | `Sprocket.panels.render` with `title`, `steps`, `results`, and `choice` parts | `panels`                 |
+| A **Check My Work** command           | `Sprocket.commands.register`, with a `when` clause                           | `commands`               |
+| Running the checks                    | `Sprocket.app.test`                                                          | `testing`                |
+| Progress                              | `Sprocket.storage`                                                           | `storage`                |
+| A link to each lesson                 | `Sprocket.links.onOpen`: `/x/<extension id>/<path>`                          | `workspaces` to open one |
+
+## A course extension
+
+<Files>
+  <Folder name="my-course" defaultOpen>
+    <File name="course.ts" />
+  </Folder>
+</Files>
+
+An extension is one file, so the lessons go in it as data:
+
+```ts title="course.ts"
+const LESSONS = [
+  {
+    id: "greet",
+    title: "Say hello",
+    starter: {/* from Copy Project as JSON */},
+    steps: [
+      { title: "Find the button", body: "Select `HelloButton` in the Explorer." },
+      {
+        title: "Try it, then check",
+        body: "Press **Run**, press the button, then **Check My Work**.",
+      },
+    ],
+    checks: [
+      {
+        name: "Pressing the button greets you",
+        steps: [
+          { do: "press", node: "HelloButton" },
+          { do: "expect", node: "Greeting", prop: "text", toBe: "Hello!" },
+        ],
+      },
+    ],
+  },
+];
+
+Sprocket.register({
+  id: "you.my-course",
+  name: "My Course",
+  version: "1.0.0",
+  publisher: "You",
+  description: "A short course on events.",
+  permissions: ["commands", "panels", "workspaces", "testing", "storage"],
+  contributes: {
+    commands: [
+      {
+        id: "check",
+        title: "Check My Work",
+        icon: "flask",
+        menu: "Run",
+        when: "lessonOpen",
+        disabledWhy: "Open a lesson first.",
+      },
+    ],
+    panels: [{ id: "lesson", title: "Lesson", icon: "book", location: "side", when: "lessonOpen" }],
+  },
+});
+```
+
+Open `/x/you.my-course/greet` to start the first lesson. [Starter projects](/lessons/starters) opens it, [Steps](/lessons/steps) shows it, and [Checks](/lessons/checks) runs **Check My Work**.
+
+## How Academy differs
+
+Academy keeps its lessons on Sprocket's server so learners can't read the answers: the server sends a lesson without its solution, question answers, or hidden checks, and runs every check itself on the project `Sprocket.workspace.read()` returns. Your extension can do the same with `network` and a server of yours, or run checks in the browser with `Sprocket.app.test`, which anyone can read.
+
+<Planned title="Classes and course packs">
+  - Class packs: a course extension a teacher shares, with due dates as data. - Teacher notes and
+  standards (CSTA) for each lesson. - Classes, join codes, and assignments, with hand-ins graded on
+  the server and results in a gradebook.
+</Planned>

@@ -1,0 +1,62 @@
+---
+title: Working on Sprocket
+description: Run Sprocket from source, find your way around, and check a change.
+---
+
+These pages are for people who change Sprocket itself: the studio, the site, the language, and these docs. To add something to the studio without changing its code, write an [extension](/extensions).
+
+Sprocket is open source under the MIT license.
+
+## Run it
+
+Install [Vite+](https://viteplus.dev/guide/). It brings the right versions of Node.js and pnpm. Then run this in the repository's root folder:
+
+```sh
+vp install
+vp run dev
+```
+
+| Address | What runs there |
+| ------- | --------------- |
+| `localhost:3000` | The site, with accounts |
+| `localhost:3001` | The studio |
+| `localhost:3002` | These docs |
+| `localhost:3003` | The rooms server, for multiplayer |
+
+You don't need any keys. Accounts, sharing, and multiplayer use local databases, and emails are written to `logs/dev.log` with the output of every server.
+
+Academy's lessons aren't in the repository, because their answers aren't public. The rest of the studio works without them.
+
+## Where things are
+
+| Folder | What it is |
+| ------ | ---------- |
+| `apps/studio` | The studio: TanStack Start, React, Blockly, and dockview |
+| `apps/site` | The site, accounts, and Academy's course pages |
+| `apps/docs` | These docs, on Fumadocs |
+| `apps/rooms` | The multiplayer rooms server |
+| `apps/desktop` | The desktop app, on Tauri |
+| `packages/lang` | The program tree, type checker, interpreter, printers, and the extension API |
+| `packages/ui` | The studio's components, colors, and lists |
+| `packages/multiplayer` | What rooms and matches say, and their rules |
+| `packages/course` | The course outline, the lesson format, and links between the apps |
+
+`AGENTS.md`, in the root folder, has the conventions in full.
+
+## Check a change
+
+```sh
+vp check        # format, lint, and types
+vp run -r test  # every test
+```
+
+Run one app's tests with `vp test` in its folder, or with a file's name after it. [Testing](/development/testing) says which kind of test to write.
+
+## Change these docs
+
+A page is an MDX file in `apps/docs/content/docs`, listed in the `meta.json` beside it. In development, **Open in Editor** at the top of a page opens its file.
+
+- The `Playground` component shows an example that runs. The docs' tests run each one too.
+- `<Planned>` holds a section about something that isn't built, and `status: planned` marks a whole page. Only `vp dev` shows them.
+- The [API reference](/api) is made from the types in `packages/lang`, so a changed comment there changes the page.
+- When a page moves, add its old address to `src/lib/moved.ts`.

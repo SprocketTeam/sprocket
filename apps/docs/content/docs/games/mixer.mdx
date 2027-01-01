@@ -1,0 +1,63 @@
+---
+title: Audio buses and the Mixer
+description: Group sounds into buses with their own volume, mute and solo, and change them from scripts.
+---
+
+Every sound plays through an audio bus. Buses let the player turn the music down without touching the effects, and let you mute footsteps while you test.
+
+## Buses
+
+A new project has three buses: **Master**, **Music** and **Effects**. Each bus has a volume (0 to 200 percent), mute, solo, and an output: the bus it plays into. Every bus ends in Master, which plays to the speakers.
+
+- Master is always first and can't be renamed, moved or removed.
+- A bus can't play into a bus that already plays into it.
+- A muted bus is silent, and so is everything that plays into it.
+- While any bus is soloed, you only hear soloed buses and what they pass through. Mute wins over solo: a muted bus stays silent even when soloed, and its **S** shows as an outline.
+
+Pick a sound's bus from a dropdown on its row in the Audio modifier. A sound on a bus that's gone plays through Master.
+
+## Effects
+
+A bus can change the sound that goes through it, after its volume and before its output. **Effects** on its strip in the Mixer has:
+
+| Effect       | What it does                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| `lowPass`    | Cuts sounds higher than this many Hz. 800 sounds muffled, like through a wall or underwater. |
+| `reverb`     | How much it echoes, in percent, like in a cave or a big room.                              |
+| `compressor` | Makes loud sounds quieter, so many at once don't distort.                                  |
+
+They're all off at first, and you can change them while the game runs. An effect also applies to every bus that plays into this one, so effects on Master change the whole game.
+
+## The Mixer panel
+
+Open **View › Mixer**, or run **Mixer** from the command palette. Each bus is a strip with its name (double-click it, or choose **Rename** from its menu, to rename it), a fader, a live level meter while the game runs, **Mute** and **Solo** toggles, **Effects**, its **Output**, and a menu with **Rename**, **Move Left**, **Move Right**, and **Remove**. **Add Bus** adds one.
+
+The mark on a fader is 100%. Double-click the fader to go back to it, and click the number to type a volume. Drag a bus by the dots beside its name to move it. With the keyboard, press <Kbd keys="Space" /> on the dots, then the arrow keys, then <Kbd keys="Space" /> again.
+
+The Mixer edits **File › Project Settings › buses**, so changes are heard in a running game. Renaming a bus renames it in every sound, output and block that names it as text. Removing one moves its sounds to Master; the Mixer asks first if anything uses it.
+
+The Game view's toolbar has Master's volume and **Mute Master**.
+
+## From scripts
+
+These blocks are in Sound › Volume. The bus is a searchable dropdown, and any text works too.
+
+| Block                             | TypeScript                     |
+| --------------------------------- | ------------------------------ |
+| `set (Music ▾) volume to (50) %`  | `setVolume("Music", 50)`       |
+| `change (Music ▾) volume by (-10) %` | `changeVolume("Music", -10)` |
+| `(Music ▾) volume`                | `volumeOf("Music")`            |
+| `mute (Effects ▾)`                | `muteBus("Effects")`           |
+| `unmute (Effects ▾)`              | `unmuteBus("Effects")`         |
+| `(Effects ▾) muted?`              | `busMuted("Effects")`          |
+
+What scripts change lasts until the game stops; the project's settings stay as they are. Naming a bus that isn't there stops the script with an error that lists the buses.
+
+A volume slider in a settings menu is one line:
+
+```ts
+@on(MusicSlider.changed)
+private onMusicSliderChanged(value: number) {
+  setVolume("Music", value);
+}
+```

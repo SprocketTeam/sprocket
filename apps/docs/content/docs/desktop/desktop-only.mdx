@@ -1,0 +1,32 @@
+---
+title: What only the desktop app can do
+description: Features that need a desktop app, because a web page can't do them.
+status: planned
+---
+
+A web page can't open network sockets, start programs, reach any server without CORS, or keep storage the browser won't clear. These features use what a desktop app can do. They're extras on top of the web studio: a lesson never needs one, and projects run the same way in both.
+
+The desktop app isn't faster at drawing your game: it uses the same system web view. The gains come from Rust and the operating system.
+
+## 0.x
+
+| Feature                         | What it does                                                                                                                  | Why the web can't                                                                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Projects as real folders        | **Open Folder** and **Save as Folder** write a project as plain files, and Sprocket reloads them when another app edits them. | Only Chromium has folder access, and only while the tab keeps permission.                                         |
+| Storage the system can't clear  | Projects, images, the Timeline, and the Backpack live in the app's data folder, with free space and sizes in **Settings**.     | Safari clears a site's storage after 7 days without a visit, and every browser can clear it when the disk is low. |
+| `.sprocket` files open Sprocket | Double-click a file in Finder or Explorer, or drop one on the app's icon.                                                     | A web page can't be the app for a file type.                                                                      |
+| Git remotes                     | Push, pull, and clone from GitHub, with the token kept in your keychain.                                                       | Remotes need a proxy server on the web.                                                                           |
+| Network without CORS            | An extension's `fetch` and the Web Tools blocks reach any API, within the extension's permissions.                            | The web has to send them through a studio proxy.                                                                  |
+| Export as a desktop app         | Package a game as a real `.app` or `.exe`, without installing Rust.                                                           | The web can only export HTML.                                                                                     |
+
+## 1.x
+
+| Feature                                | What it does                                                                                                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Real npm packages                      | A bundled Node or Bun runs `pnpm install` in the project folder, so a project or extension can use any package, offline once cached. |
+| Run the exported app                   | `vp dev` and `void deploy` from inside Sprocket, with output in the Output panel.                                                    |
+| Server code on your computer           | Crew's backend, Storage as a real API, and scheduled jobs run in a local Workers runtime with a local database.                       |
+| LAN multiplayer and offline classrooms | A local server lets classmates on the same Wi-Fi play one game or join a class with no internet.                                     |
+| Local AI                               | AI blocks talk to a model running on your computer (Ollama or llama.cpp), with no key or limits, and nothing leaves the computer.    |
+| Hardware                               | micro:bit, Arduino, and other USB serial boards, and MIDI.                                                                            |
+| Heavy work in Rust                     | Zipping big projects, slicing sprite sheets, resizing images, and recording gameplay to MP4.                                          |

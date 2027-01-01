@@ -1,0 +1,7 @@
+{
+  "title": "Extensions and API",
+  "root": true,
+  "description": "Add to the studio, and the API reference",
+  "icon": "extensions",
+  "pages": ["../extensions", "../api"]
+}

@@ -1,0 +1,38 @@
+---
+title: Vectors
+description: Vector2 holds an x and a y, like a node's position and scale.
+---
+
+`Vector2` is a record every program has, with two numbers: `{ x: number; y: number }`. A 2D node's `position` and `scale` are Vector2s, as in Godot and Unity, and so are a control's `padding` and `margin`.
+
+<Playground
+  title="Vector2"
+  code={`function add(a: Vector2, b: Vector2): Vector2 {
+  return { x: a.x + b.x, y: a.y + b.y };
+}
+
+onStart(async () => {
+  let start: Vector2 = { x: 10, y: 20 };
+  let step: Vector2 = { x: 5, y: -2 };
+  let next = add(start, step);
+  console.log(String(next.x) + ", " + String(next.y));
+});`}
+/>
+
+Your own record can't be called `Vector2`, since that name is taken.
+
+## A node's position and scale
+
+Read or set a whole vector, or one number of it. One number is a property of its own, named with a dot, so **set** `position.x` **of** `Player` **to** () and **tween** `scale.y` work like any number property.
+
+```ts
+Player.position.x = Player.position.x + 5;
+Player.position = { x: 100, y: 200 };
+Player.scale = { x: 2, y: 1 };
+```
+
+In a game script the node is `this`: `this.position.x += 5`.
+
+Reading `position` gives a fresh copy: changing the copy doesn't move the node. Set the property to move it. A negative scale flips a node.
+
+A whole vector can't tween in one block yet: tween `position.x` and `position.y` with one block each. See [Tweens](/language/tweens).

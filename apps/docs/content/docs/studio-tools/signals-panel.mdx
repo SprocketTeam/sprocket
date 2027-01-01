@@ -1,0 +1,16 @@
+---
+title: Signals panel
+description: See the signals a node sends and add a script for one.
+---
+
+Nodes tell scripts that something happened by sending a signal: a `Button` sends `pressed`, a `Timer` sends `timeout`. The **Signals** panel lists the signals of the selected node. Open it from **View › Signals**.
+
+Each row shows the signal as TypeScript, with what it carries and their types, and a line about when it's sent:
+
+```ts
+pressed();
+```
+
+Click **Add** beside a signal to make a `when Button pressed` script on the node and open it. If the script needs the signal's values, they arrive as its inputs.
+
+If nothing is selected, the panel asks you to select a node. A node type that sends no signals says so.

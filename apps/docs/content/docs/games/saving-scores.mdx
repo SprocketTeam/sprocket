@@ -1,0 +1,50 @@
+---
+title: Saving scores
+description: Keep a personal best between runs with a saved variable, and on every device with a Cloud variable.
+---
+
+## Saved variables
+
+A saved variable keeps its value the next time the game runs, in this browser or this desktop app. Right-click a script variable and pick **Save Between Runs**, or pick **Saved variable** when you make one. Its blocks show a database icon.
+
+It loads when the game starts (a saved value of the wrong kind is ignored) and saves each time it's set. In TypeScript it prints as the real Web Storage calls:
+
+```ts
+export default class Player extends Sprite {
+  private best: number = 0;
+
+  constructor() {
+    super();
+    const savedBest = JSON.parse(localStorage.getItem("$saved:Player.best") ?? "null");
+    if (typeof savedBest === "number") this.best = savedBest;
+  }
+
+  private beat(score: number): void {
+    if (score > this.best) {
+      this.best = score;
+      localStorage.setItem("$saved:Player.best", JSON.stringify(this.best));
+    }
+  }
+}
+```
+
+Saved variables hold numbers, text, true or false, lists and records. Only script variables can be saved, not local ones.
+
+**View › Saved Data** lists what's saved, and you can change or clear values there while testing.
+
+## Cloud variables
+
+A Cloud variable is a saved variable that's also kept with your Sprocket account, so the game starts with the same values on every device you sign in on. Pick **Cloud variable** when you make a variable. It comes from the built-in **Sprocket Cloud** extension.
+
+- Changes go up shortly after the game makes them, and wait while you're offline.
+- Before the game runs, it brings down what another device saved.
+- Signed out or offline, Cloud variables work like saved variables on this device.
+- If two devices change the same value offline, the last one sent wins.
+
+Each player's Cloud variables are their own: they're for a personal best that follows you, not a table everyone shares. Exported pages keep them on the device, unless players can sign in to the page. See [Sign in with Sprocket](/apps/sign-in-with-sprocket).
+
+<Planned title="Shared high scores">
+
+A global high score table: a cloud store shared by everyone who plays, next to saved variables, with the same blocks and a cloud icon. A lesson will turn the personal best into a high score.
+
+</Planned>

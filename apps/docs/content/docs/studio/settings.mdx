@@ -1,0 +1,124 @@
+---
+title: Settings
+description: Every setting in the studio, and how to move them to another computer.
+---
+
+**Settings** (<Kbd keys="Mod+," />) opens as a tab in the editor area. Search at the top finds a setting by its name, description or id. The list on the left jumps to a category.
+
+Settings are kept in this browser (or the desktop app) and apply to every project. A change shows in the studio's other tabs right away.
+
+## For one project
+
+**User** at the top has your settings. **Project** has the ones that can be different in this project, like **Always Separate Scene and Game** or the grid. A setting you change there is saved in the project, goes over everyone's own, and has a bar beside it. Its reset button, or **Clear All**, gives each person's own setting back.
+
+In **User**, a setting that the project changes says **Set by This Project**.
+
+A project can only set the settings listed under **Project**. Settings for privacy, security, your account, and keyboard shortcuts are never in one.
+
+## Editor
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Workspace | Basic | [Basic, Advanced, one you saved, or an extension's](/studio/layout#workspaces) |
+| Term Buttons on Operators | Off | + and − buttons on operators like `+` and `and` |
+| Add Block Button | Add Block | What the canvas's + button does: Add Block or Insert Block |
+| Click to Open the Block Menu | Command-Click (Ctrl-Click) | The click that opens the block menu at a block or a spot on the canvas |
+| Show Backpack | On | The Backpack button on the block canvas |
+| Show Minimap | Off | A script overview in Blocks, Code, or both |
+| Space Out Code | On | An empty line around each block with code inside, in [code made from blocks](/studio/typescript-view#your-formatting-stays) |
+| Short If Statements | Braces | How an `if` that does one thing looks in code made from blocks |
+| Semicolons in Code | On | Semicolons in code made from blocks |
+| Single Quotes in Code | Off | `'text'` instead of `"text"` in code made from blocks |
+| Show Icons on All Blocks | Off | An icon at the start of every block, not only the ones that have one |
+| Confirm Before Deleting | Off | Ask before deleting scenes, files, and folders |
+| Show Welcome | On | Open Welcome in a project with no scenes or files |
+| Keep Studio Tabs Open | On | Settings and extension tabs stay open across projects |
+| Always Separate Scene and Game | Off | Edit in Scene and play in Game, always as two tabs |
+| Prevent Accidental Shortcuts | On | Blocks Back, Forward, Reload, and in the desktop app Close Window when no tab is open |
+| Prevent Page Zoom on Mobile | Double-Tap and Input Focus | Which touches can't zoom the page on a phone or tablet: Double-Tap, Input Focus, or Pinch. Not in the desktop app |
+
+## Scene
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Show Move Arrows | Off | Arrows on the selected node that move it along one axis |
+| Corners Resize Shapes | On | A shape's corners change its width and height, and Shift scales. Off swaps them |
+| Snap to Grid | Off | Moving and resizing nodes goes in steps of the grid size |
+| Grid Size | 10 | How far apart the snapping steps are, in game pixels |
+| Snap to Nodes | Off | A node you move lines up with the edges and middles of the nodes around it |
+| Show Grid | On | The dotted grid behind nodes while editing |
+| Opaque Hidden Nodes | On | Hidden nodes show at full opacity with a marker. When it's off, they're faded |
+
+## Files
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Auto Save | Never | Write to the project's file after 1 second, or every 30 seconds, 1 minute or 5 minutes |
+| Show as Unsaved | Code only | Which changes to a script put a dot on its tab and ask to be saved: Code only, or Code and block positions. Moved blocks are kept either way |
+| Open Images In | Sprite Editor | Where an image, or a sprite with one, opens: the Sprite Editor or Preview |
+| Open Animations In | Animation | Where a double-click on an Animation opens it: Animation or Preview |
+| Show Hidden Files | Off | Show `sprocket.json` and `bases` in Files |
+| New Scripts Open As | Blocks | Whether New Script makes Blocks or Code |
+
+## Run
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| When the Game Stops | Always ask | Keep or discard changes made while a game ran, or ask |
+| Open Game on Run | On | Run opens Game if it's closed |
+| Show FPS | Off | Frames per second and the slowest frame while a game runs |
+| Stop Runaway Scripts | On | Stop a script that runs 100,000 steps without pausing or nests 500 calls deep, allow at most 300 clones and 100 sounds, and pause when a frame takes seconds |
+
+## Notifications
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Show Pop-ups | On | New notifications pop up above the status bar before moving to the tray |
+
+## Appearance
+
+**Theme** holds the mode (System, Light, or Dark), a large preview of the Light and Dark themes with a picker under each, Block Colors, and whether the scene and Image Background (the checkerboard behind pictures in the image editor) follow the mode. **Accent Color** and **Custom Themes** come after it. See [Themes](/studio/themes).
+
+**Show Title Bar**, **Show Activity Bar**, and **Show Status Bar** are on by default. Phones always show all three.
+
+The desktop app adds **Interface Size** (90% to 150%), **Native Context Menus** and **Native Selects**.
+
+## Accessibility
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Reduce motion | Off | Changes happen at once, without fades or animations. With it off, your system's reduce motion setting still applies |
+| Always animate | Off | Animates even when your system is set to reduce motion |
+| Instant highlights | Off | Hover, focus and pressed highlights show at once. Always on while Reduce motion is on |
+
+## Account
+
+- **Sync Settings** (on): while you're signed in, your settings, themes, and keyboard shortcuts follow your account to every device you sign in on. The last change wins. Allow Outside Extensions and Sync Settings itself stay on each device. While it's on, the line under it says whether settings are syncing, offline, or couldn't sync, and when this device last synced ("Last synced 2 minutes ago"). **Sync Now** syncs straight away. The account menu shows the same status.
+- **Upload Projects to Sprocket Cloud**: **Automatically** uploads a project each time you save it while you're signed in. **Manually** (the default) uploads only when you choose Upload, and the first save of a project offers to. A new account is asked which once. See [Sprocket Cloud](/support/cloud).
+
+## Keyboard Shortcuts
+
+Every command and its keys. Click a shortcut to change it. See [Keyboard shortcuts](/get-started/keyboard-shortcuts).
+
+## Danger Zone
+
+**Allow Outside Extensions** lets you import extensions from any URL. Sprocket hasn't checked them, so it asks before turning on.
+
+## Export and import
+
+**Export Settings…** (in the **More** menu at the top of Settings, in Quick Settings, or the command palette) saves a `sprocket-settings-<date>.json` file. Pick what goes in:
+
+- **General:** editor, run and accessibility settings.
+- **Theme:** color themes and block colors, including custom ones.
+- **Workspaces:** saved workspaces and panel layouts.
+- **Keybindings:** shortcuts you changed.
+- **Extensions:** which extensions are on and what they're allowed, never their code.
+
+**Import Settings…** reads such a file, shows what's in it, and applies the parts you include. You can also drop the file anywhere on the studio. Some layouts take effect after you reload.
+
+<Planned title="More to sync and a settings file">
+- **More in settings sync:** saved workspaces, panel layouts, and extensions follow your account too.
+- **Interface text size** apart from zoom: menus, panels and the Inspector get bigger while the canvas zoom stays its own.
+- **Settings as a JSON file** beside the Settings page, as in VS Code.
+- **Translations** of the studio and its blocks.
+</Planned>

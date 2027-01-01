@@ -1,0 +1,139 @@
+packages:
+  - apps/*
+  - packages/*
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+  better-sqlite3: false
+
+catalogMode: prefer
+
+catalog:
+  "@playwright/test": 1.65.0
+  "@ui-sdk/core": 0.1.0-beta.26
+  "@ui-sdk/react": 0.1.0-beta.26
+  "@fontsource-variable/geist": 5.3.0
+  "@fontsource-variable/public-sans": 5.3.0
+  "@remixicon/react": 4.9.0
+  "@sprocket/course": workspace:*
+  "@sprocket/devtools": workspace:*
+  "@sprocket/lang": workspace:*
+  "@sprocket/multiplayer": workspace:*
+  "@sprocket/safety": workspace:*
+  "@sprocket/ui": workspace:*
+  "@tailwindcss/vite": 4.3.3
+  better-auth: 1.7.14
+  "@tanstack/devtools-utils": 0.7.2
+  "@tanstack/devtools-vite": 0.8.6
+  "@tanstack/highlight": 1.2.11
+  "@tanstack/markdown": 1.2.0
+  "@tanstack/pacer": 0.23.1
+  "@tanstack/react-devtools": 0.10.14
+  "@tanstack/react-form": 2.0.0-alpha.3
+  "@tanstack/react-form-devtools": 0.2.34
+  "@tanstack/react-pacer": 0.24.1
+  "@tanstack/react-pacer-devtools": 0.9.1
+  "@tanstack/react-router": 1.170.46
+  "@tanstack/react-router-devtools": 1.167.2
+  "@tanstack/react-start": 1.169.4
+  "@tauri-apps/api": 2.12.4
+  "@tauri-apps/cli": 2.12.4
+  "@tauri-apps/plugin-deep-link": 2.6.3
+  "@tauri-apps/plugin-dialog": 2.8.4
+  "@tauri-apps/plugin-fs": 2.7.1
+  "@types/node": ^24
+  "@types/ws": ^8.18.1
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  "@vitejs/plugin-react": 6.2.1
+  "@blockly/field-angle": 13.4.0
+  "@blockly/field-colour": 13.4.0
+  "@blockly/field-multilineinput": 13.4.0
+  "@blockly/field-slider": 13.4.0
+  "@blockly/plugin-cross-tab-copy-paste": 13.4.0
+  "@blockly/workspace-minimap": 13.4.0
+  blockly: 13.4.0
+  class-variance-authority: 0.7.1
+  clsx: 2.1.1
+  cn: ^0.5.0
+  dockview-react: 8.5.1
+  fflate: 0.8.3
+  oxc-transform-react: 0.157.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  react-resizable-panels: ^4.15.3
+  shadcn: 4.24.1
+  sucrase: 3.35.1
+  tailwind-merge: 3.7.0
+  tailwindcss: 4.3.3
+  tw-animate-css: 1.4.0
+  typescript: ~7.0.2
+  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
+  vite-plus: 1.4.0
+  void: 1.3.0
+  "@types/mdx": 2.0.14
+  fumadocs-core: 16.20.4
+  fumadocs-mdx: 16.1.1
+  fumadocs-typescript: 5.6.5
+  ws: ^8.23.3
+  zod: 4.6.7
+  fumadocs-ui: npm:@fumadocs/base-ui@16.20.4
+  "@isomorphic-git/lightning-fs": ^4.10.5
+  isomorphic-git: ^1.44.13
+  buffer: ^6.0.3
+  "@codemirror/autocomplete": 6.20.4
+  "@codemirror/commands": 6.11.1
+  "@codemirror/language": 6.13.1
+  "@codemirror/search": 6.7.3
+  "@codemirror/state": 6.7.6
+  "@codemirror/view": 6.44.2
+  "@tauri-apps/plugin-opener": 2.7.3
+  "@replit/codemirror-minimap": ^0.5.2
+  "@better-auth/sso": 1.7.14
+  "@better-auth/oauth-provider": 1.7.14
+  "@better-auth/passkey": 1.7.14
+  "@tanstack/oracles": ^0.0.7
+  fast-check: ^4.11.1
+  vitest: 5.0.5
+  uqr: 0.1.3
+  shiki: ^4.6.1
+  reflect-metadata: 0.2.2
+overrides:
+  vite@*: "catalog:"
+  # Keep the layout engine in step with dockview-react.
+  dockview-core: 8.5.1
+peerDependencyRules:
+  allowAny:
+    - vite
+  allowedVersions:
+    vite: "*"
+
+# Void's local runtime needs these native builds; it bundles its own SQLite.
+minimumReleaseAgeExclude:
+  - "@tanstack/highlight@1.2.11"
+  - "@tanstack/markdown@1.2.0"
+  - "@oxc-transform-react/binding-android-arm-eabi@0.157.0"
+  - "@oxc-transform-react/binding-android-arm64@0.157.0"
+  - "@oxc-transform-react/binding-darwin-arm64@0.157.0"
+  - "@oxc-transform-react/binding-darwin-x64@0.157.0"
+  - "@oxc-transform-react/binding-freebsd-x64@0.157.0"
+  - "@oxc-transform-react/binding-linux-arm-gnueabihf@0.157.0"
+  - "@oxc-transform-react/binding-linux-arm-musleabihf@0.157.0"
+  - "@oxc-transform-react/binding-linux-arm64-gnu@0.157.0"
+  - "@oxc-transform-react/binding-linux-arm64-musl@0.157.0"
+  - "@oxc-transform-react/binding-linux-ppc64-gnu@0.157.0"
+  - "@oxc-transform-react/binding-linux-riscv64-gnu@0.157.0"
+  - "@oxc-transform-react/binding-linux-riscv64-musl@0.157.0"
+  - "@oxc-transform-react/binding-linux-s390x-gnu@0.157.0"
+  - "@oxc-transform-react/binding-linux-x64-gnu@0.157.0"
+  - "@oxc-transform-react/binding-linux-x64-musl@0.157.0"
+  - "@oxc-transform-react/binding-openharmony-arm64@0.157.0"
+  - "@oxc-transform-react/binding-win32-arm64-msvc@0.157.0"
+  - "@oxc-transform-react/binding-win32-ia32-msvc@0.157.0"
+  - "@oxc-transform-react/binding-win32-x64-msvc@0.157.0"
+  - oxc-transform-react@0.157.0
+  - "@fumadocs/base-ui@16.20.4"
+  - fumadocs-core@16.20.4
+  - fumadocs-mdx@16.1.1

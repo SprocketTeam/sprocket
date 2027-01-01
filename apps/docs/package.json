@@ -1,0 +1,50 @@
+{
+  "name": "@sprocket/docs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sprocket's developer docs: extensions, custom lessons, and the API reference.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "test": "vp test",
+    "deploy": "void deploy"
+  },
+  "dependencies": {
+    "@remixicon/react": "catalog:",
+    "@sprocket/course": "catalog:",
+    "@sprocket/devtools": "catalog:",
+    "@sprocket/lang": "catalog:",
+    "@sprocket/ui": "catalog:",
+    "@tanstack/highlight": "catalog:",
+    "@tanstack/react-devtools": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-router-devtools": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "cn": "catalog:",
+    "fumadocs-core": "catalog:",
+    "fumadocs-mdx": "catalog:",
+    "fumadocs-ui": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/devtools-vite": "catalog:",
+    "@types/mdx": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "blockly": "catalog:",
+    "fumadocs-typescript": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "void": "catalog:"
+  }
+}

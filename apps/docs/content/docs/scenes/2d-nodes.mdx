@@ -1,0 +1,543 @@
+---
+title: 2D nodes
+description: Every node that shows on the game screen, with its properties and signals.
+---
+
+2D nodes show on the game screen. Each has a position measured from the top left of the screen, in game pixels, and the nodes inside it move, turn, and scale with it. Scripts see `x` and `y` as one value, `position` (`Player.position.x`), and `scaleX` and `scaleY` as `scale`.
+
+For the Collider, Physics, and Draggable modifiers, see [Modifiers](/scenes/modifiers).
+
+<Accordions type="multiple">
+<Accordion title="Node2D" id="node2d">
+
+The base of game nodes. It has a position, measured from the top left of the game screen (or its Canvas), and the nodes inside it move with it.
+
+Extends `Node`. You can't add one: it's the base of the classes below it, which all have its properties and signals. Holds child nodes.
+
+<TypeTable
+  type={{
+    x: {
+      type: "number",
+      default: "0",
+      description: "Across, in game pixels.",
+    },
+    y: {
+      type: "number",
+      default: "0",
+      description: "Down, in game pixels.",
+    },
+    rotation: {
+      type: "number",
+      default: "0",
+      description: "Turned clockwise, in degrees.",
+    },
+    scaleX: {
+      type: "number",
+      default: "1",
+      description:
+        "How wide it is: 1 is its normal size, 2 twice as wide, and below 0 flips it.",
+    },
+    scaleY: {
+      type: "number",
+      default: "1",
+      description:
+        "How tall it is: 1 is its normal size, 2 twice as tall, and below 0 flips it.",
+    },
+    uniformScale: {
+      type: "boolean",
+      default: "true",
+      description: "Whether the Inspector keeps its scale the same across and down.",
+    },
+    opacity: {
+      type: "number",
+      default: "1",
+      description:
+        "How see-through it is: 1 is solid, 0 is invisible (but still there). The nodes inside it fade with it.",
+    },
+    visible: {
+      type: "boolean",
+      default: "true",
+      description: "Whether it's shown.",
+    },
+    layer: {
+      type: "text",
+      default: "empty",
+      description:
+        "The draw layer it's on, from the project's layers: later layers are on top. Empty uses its parent's layer.",
+    },
+    order: {
+      type: "number",
+      default: "0",
+      description: "Within its layer, higher is on top. Nodes inside it add theirs to it.",
+    },
+    scroll: {
+      type: "number",
+      default: "1",
+      description:
+        "How much it moves when the camera does: 1 moves with the world, 0 stays put on the screen like a sun in the sky, and 0.3 drifts slowly like faraway hills.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="Group2D" id="group2d">
+
+Moves, turns, and scales the game nodes inside it together. A new scene's root is one.
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+**Signals**
+
+- `pressed(x, y)`: As a scene's root: sent when the screen is pressed, with where, in game pixels.
+
+**Methods**
+
+- `clear()`: Remove every copy that `spawn` put inside it. What you placed in the editor stays.
+
+</Accordion>
+
+<Accordion title="Camera2D" id="camera2d">
+
+Where the game screen looks while the game runs: its position is the middle of the view, and turning it turns the view. Put it inside the player and the view follows them. Its limits are the world's edges: the view stops there, and Physics keeps nodes inside them instead of the first screen.
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    current: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Whether this camera is the one the screen uses. With several, the first current one wins.",
+    },
+    zoom: {
+      type: "number",
+      default: "1",
+      description: "How close it looks: 2 shows things twice as big, 0.5 shows twice as much.",
+    },
+    "offset.x": {
+      type: "number",
+      default: "0",
+      description: "Moves the view across from the camera, in game pixels, past its limits too.",
+    },
+    "offset.y": {
+      type: "number",
+      default: "0",
+      description: "Moves the view down from the camera, in game pixels, past its limits too.",
+    },
+    smoothing: {
+      type: "number",
+      default: "empty (off)",
+      description:
+        "Lets the view catch up to the camera gently instead of jumping with it: how quickly, where 5 is gentle and 20 is quick.",
+    },
+    limitLeft: {
+      type: "number",
+      default: "empty (off)",
+      description: "The world's left edge, in game pixels: the view doesn't go past it.",
+    },
+    limitTop: {
+      type: "number",
+      default: "empty (off)",
+      description: "The world's top edge, in game pixels.",
+    },
+    limitRight: {
+      type: "number",
+      default: "empty (off)",
+      description: "The world's right edge, in game pixels.",
+    },
+    limitBottom: {
+      type: "number",
+      default: "empty (off)",
+      description: "The world's bottom edge, in game pixels.",
+    },
+  }}
+/>
+
+**Methods**
+
+- `shake(strength, seconds)`: Shake what it shows for some seconds, less and less, like when something explodes. The strength is how many pixels it moves at first. It stays still for people who turned on Reduce Motion.
+
+</Accordion>
+
+<Accordion title="Sprite" id="sprite">
+
+A picture in a game, placed by its anchor (its center, unless you change it).
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    image: {
+      type: "text (picture)",
+      default: "empty",
+      description: "Its picture: an uploaded image, or where one is on the web.",
+    },
+    size: {
+      type: "number",
+      default: "48",
+      description: "How big it is, in game pixels.",
+    },
+    animation: {
+      type: "text",
+      default: "empty",
+      description:
+        "The name of the Animation inside it to play; empty shows its image. Setting it to another starts that one from its first frame.",
+    },
+    step: {
+      type: "number",
+      default: "0",
+      description:
+        "Which frame of its animation shows, from 0. The game moves it on; set it to jump to a frame.",
+    },
+    flipX: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Show it mirrored left to right, like a character turning to face the other way.",
+    },
+    smoothing: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Smooth its pictures when they're scaled up. Off keeps their pixels sharp.",
+    },
+    anchor: {
+      type: '"top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right"',
+      default: '"center"',
+      description: "Which point of it sits on its x and y. It turns and scales around that point.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the sprite is pressed.
+- `animationFinished()`: Sent when an animation that doesn't loop shows its last frame.
+
+</Accordion>
+
+<Accordion title="Text2D" id="text2d">
+
+Text in a game, like a score, as tall as its content. An empty text, and an empty line at the end, take no height unless `reserve` is on. In the Scene view, a dashed box shows where an empty text is.
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    text: {
+      type: "text",
+      default: '"Text"',
+      description: "The text to show.",
+    },
+    reserve: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Reserve the room of an empty line: with no text it stays one line tall, and a new line at the end of its text keeps its line.",
+    },
+    size: {
+      type: "number",
+      default: "24",
+      description: "Its font size, in game pixels.",
+    },
+    color: {
+      type: "color",
+      default: '"#ffffff"',
+      description: "The text color.",
+    },
+    fontWeight: {
+      type: '"normal" | "medium" | "semibold" | "bold"',
+      default: '"semibold"',
+      description: "How thick the letters are.",
+    },
+    lineHeight: {
+      type: "number",
+      default: "auto",
+      description:
+        "How far apart its lines are, times the font size: 1.5 is roomy. auto uses the font's own spacing.",
+    },
+    font: {
+      type: "text (font)",
+      default: "empty",
+      description:
+        "Its font: one added to the project. Empty uses the project's font.",
+    },
+    letterSpacing: {
+      type: "number",
+      default: "0",
+      description:
+        "Space added between letters, in game pixels. Below 0 pulls them together.",
+    },
+    outlineWidth: {
+      type: "number",
+      default: "0",
+      description:
+        "How thick the line around its letters is, in game pixels.",
+    },
+    outlineColor: {
+      type: "color",
+      default: '"#000000"',
+      description:
+        "The color of the line around its letters.",
+    },
+    shadowX: {
+      type: "number",
+      default: "0",
+      description:
+        "How far right its shadow falls, in game pixels.",
+    },
+    shadowY: {
+      type: "number",
+      default: "0",
+      description:
+        "How far down its shadow falls, in game pixels. With both at 0, there's no shadow.",
+    },
+    shadowColor: {
+      type: "color",
+      default: '"#000000"',
+      description:
+        "The color of its shadow.",
+    },
+    horizontalAlign: {
+      type: '"left" | "center" | "right"',
+      default: '"left"',
+      description: "Which side its lines line up on, when there's more than one.",
+    },
+    wrap: {
+      type: "boolean",
+      default: "false",
+      description:
+        "Break long lines at maxWidth. Off: lines only break where the text has a new line.",
+    },
+    maxWidth: {
+      type: "number",
+      default: "200",
+      description: "How wide it gets before a line breaks, in game pixels, when wrap is on.",
+    },
+    anchor: {
+      type: '"top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right"',
+      default: '"center"',
+      description: "Which point of it sits on its x and y. It turns and scales around that point.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the text is pressed.
+
+</Accordion>
+
+<Accordion title="Shape2D" id="shape2d">
+
+A filled rectangle or circle, placed by its anchor (its center, unless you change it).
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    shape: {
+      type: '"rectangle" | "circle"',
+      default: '"rectangle"',
+      description: "Which shape.",
+    },
+    width: {
+      type: "number",
+      default: "32",
+      description: "Its width, in game pixels.",
+    },
+    height: {
+      type: "number",
+      default: "32",
+      description: "Its height, in game pixels.",
+    },
+    color: {
+      type: "color",
+      default: '"#38bdf8"',
+      description: "The fill color.",
+    },
+    borderRadius: {
+      type: "number",
+      default: "0",
+      description: "How round a rectangle's corners are, in game pixels.",
+    },
+    image: {
+      type: "text (picture)",
+      default: "empty",
+      description:
+        "A picture repeated across it, scaled to its height, like grass along a platform. The color shows behind it.",
+    },
+    smoothing: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Smooth its pictures when they're scaled up. Off keeps their pixels sharp.",
+    },
+    anchor: {
+      type: '"top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right"',
+      default: '"center"',
+      description: "Which point of it sits on its x and y. It turns and scales around that point.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `pressed()`: Sent when the shape is pressed.
+
+</Accordion>
+
+<Accordion title="Mask2D" id="mask2d">
+
+Shows the nodes inside it only where its shape is, for health bars, windows, and spotlights.
+
+Extends `Node2D` › `Node`. Holds child nodes.
+
+<TypeTable
+  type={{
+    shape: {
+      type: '"rectangle" | "circle"',
+      default: '"rectangle"',
+      description: "Which shape.",
+    },
+    width: {
+      type: "number",
+      default: "96",
+      description: "Its width, in game pixels.",
+    },
+    height: {
+      type: "number",
+      default: "96",
+      description: "Its height, in game pixels.",
+    },
+    borderRadius: {
+      type: "number",
+      default: "0",
+      description: "How round a rectangle's corners are, in game pixels.",
+    },
+    anchor: {
+      type: '"top-left" | "top" | "top-right" | "left" | "center" | "right" | "bottom-left" | "bottom" | "bottom-right"',
+      default: '"center"',
+      description: "Which point of it sits on its x and y. It turns and scales around that point.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="Subscenes" id="subscenes">
+
+Shows one of its scene's subscenes at a time, like the levels of a game or the parts of a menu. Each is placed fresh when it starts. Put it beside what lasts, like the player. Go on with next subscene.
+
+Extends `Node2D` › `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    start: {
+      type: "number",
+      default: "1",
+      description: "The subscene it starts on, counting from 1. The editor shows it too.",
+    },
+    spawnX: {
+      type: "number",
+      default: "0",
+      description:
+        "Across from where the Subscenes node sits to its subscene's Spawn node, plus its x. Scripts read it as spawn.x.",
+    },
+    spawnY: {
+      type: "number",
+      default: "0",
+      description:
+        "Down from where the Subscenes node sits to its subscene's Spawn node, plus its y. Scripts read it as spawn.y.",
+    },
+    transition: {
+      type: '"none" | "fade" | "dip" | "morph" | "slide" | "cascade" | "wipe" | "iris" | "dots" | "blinds" | "zoom" | "door"',
+      default: '"none"',
+      description:
+        "How one subscene turns into the next. fade: the old one fades into the new one. dip: fades to a color, then into the new one. morph: what has the same name in both glides from its old place and size to its new one while the rest fades. slide: the new one pushes the old one off the screen. cascade: like a game menu: the old pieces slide out one after another and the new ones slide in after them, while what has the same name in both glides. wipe: a soft edge sweeps across the screen, uncovering the new one. iris: opens in a circle from the middle of the screen, or from where transitionOrigin says. dots: holes open in a grid of dots until the new one shows through. blinds: the old one splits into strips that fold away one after another. zoom: the old one rushes toward you, blurring as it fades. door: the old one opens in the middle like a pair of doors.",
+    },
+    transitionTime: {
+      type: "number",
+      default: "0.5",
+      description: "How long the transition takes, in seconds.",
+    },
+    transitionEase: {
+      type: '"auto" | "linear" | "easeIn" | "easeOut" | "easeInOut" | "backOut" | "bounceOut" | "elasticOut"',
+      default: '"auto"',
+      description: "How the transition speeds up and slows down. auto: the transition's own curve.",
+    },
+    transitionDirection: {
+      type: '"left" | "right" | "up" | "down"',
+      default: '"left"',
+      description:
+        "Which way things move going to a later subscene, or to a scene; going back to an earlier subscene, they move the other way. For a door, which way it opens.",
+    },
+    transitionStagger: {
+      type: "number",
+      default: "0.06",
+      description:
+        "Seconds between one piece of a cascade (or strip of blinds) and the next. Long cascades space them closer to fit the time.",
+    },
+    transitionOrder: {
+      type: '"top-down" | "bottom-up"',
+      default: '"top-down"',
+      description: "Which pieces of a cascade move first: the top ones or the bottom ones.",
+    },
+    transitionColor: {
+      type: "color",
+      default: '"#000000"',
+      description: "The color a dip fades through.",
+    },
+    transitionOrigin: {
+      type: '"center" | "press" | "node" | "point"',
+      default: '"center"',
+      description:
+        "Where an iris opens from. center: the middle of the screen. press: where the player last pressed. node: the middle of the node they last pressed. point: transitionOriginX and transitionOriginY.",
+    },
+    transitionOriginX: {
+      type: "number",
+      default: "50",
+      description: "How far across the screen an iris opens from, in percent: 0 is the left edge.",
+    },
+    transitionOriginY: {
+      type: "number",
+      default: "50",
+      description: "How far down the screen an iris opens from, in percent: 0 is the top edge.",
+    },
+    transitionZoom: {
+      type: "number",
+      default: "1.35",
+      description:
+        "How big a zoom grows the old one before it's gone: 1 stays the same size, less than 1 shrinks it.",
+    },
+    transitionBlur: {
+      type: "number",
+      default: "6",
+      description: "How much a zoom blurs the old one by the end, in pixels.",
+    },
+    transitionMode: {
+      type: '"automatic" | "advanced"',
+      default: '"automatic"',
+      description:
+        "automatic: the transition decides what every node does. advanced: nodes in transitionNodes do what their line says, and the rest follow the transition.",
+    },
+    transitionNodes: {
+      type: "list of text",
+      default: "empty",
+      description:
+        "In advanced mode, one line per node that does something different, by name: morph (into a node of another name), fade, slide left, scale, clip, cut, or stay, then delay, time, and ease if they differ. Like Heading: morph Logo, delay 0.1, time 0.4, ease easeOut.",
+    },
+    transitionTextLines: {
+      type: "boolean",
+      default: "false",
+      description:
+        "In advanced mode, a Text node's lines each take its part one after another, instead of the whole text at once.",
+    },
+  }}
+/>
+
+</Accordion>
+
+</Accordions>

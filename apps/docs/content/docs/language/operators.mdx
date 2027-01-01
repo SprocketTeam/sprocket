@@ -1,0 +1,143 @@
+---
+title: Operators
+description: Math, comparisons, true/false logic, joining text, and bits.
+---
+
+Operator blocks are round (they give a number or text) or hexagons (they give `true` or `false`). Each one's dropdown switches between the operators of its group, so a **+** block can become **−** without rebuilding it.
+
+## Math
+
+| Block     | TypeScript | Gives                                         |
+| --------- | ---------- | --------------------------------------------- |
+| () + ()   | `a + b`    | The sum                                       |
+| () − ()   | `a - b`    | The difference                                |
+| () × ()   | `a * b`    | The product                                   |
+| () / ()   | `a / b`    | The quotient, with decimals: `7 / 2` is `3.5` |
+| () mod () | `a % b`    | The remainder: `7 % 3` is `1`                 |
+| − ()      | `-a`       | The number with its sign flipped              |
+
+<Playground
+  title="Math"
+  code={`onStart(async () => {
+  console.log(String(7 + 2));
+  console.log(String(7 - 2));
+  console.log(String(7 * 2));
+  console.log(String(7 / 2));
+  console.log(String(7 % 2));
+  console.log(String(2 + 3 * 4));
+  console.log(String((2 + 3) * 4));
+});`}
+/>
+
+Math works on numbers only. Order follows TypeScript: `×`, `/`, and `mod` before `+` and `−`, and brackets first. In blocks, the nesting is the order.
+
+A remainder keeps the sign of the left number (`-7 % 3` is `-1`), and dividing by zero gives `Infinity`, as in TypeScript. Decimals are binary floating point, so `0.1 + 0.2` is `0.30000000000000004`: round a result you show with **round** (`Math.round`).
+
+## Joining text
+
+**join () + ()** joins two texts: `"Hello, " + name`. `+` only joins text with text; turn a number into text first with **() as text** (`String`):
+
+<Playground
+  title="Join"
+  code={`onStart(async () => {
+  let name = "Ada";
+  let level = 3;
+  console.log("Hi " + name + ", you're on level " + String(level));
+});`}
+/>
+
+## Comparing
+
+| Block   | TypeScript | True when                  |
+| ------- | ---------- | -------------------------- |
+| () = () | `a === b`  | Both are the same          |
+| () ≠ () | `a !== b`  | They differ                |
+| () < () | `a < b`    | `a` is less                |
+| () > () | `a > b`    | `a` is greater             |
+| () ≤ () | `a <= b`   | `a` is less or the same    |
+| () ≥ () | `a >= b`   | `a` is greater or the same |
+
+`==` and `!=` read the same as `===` and `!==`, and print back as `===` and `!==`. `<`, `>`, `<=`, and `>=` compare two numbers, or two texts in dictionary order (`"apple" < "banana"`). Comparing values of different types is a problem, since they're never equal.
+
+## True and false
+
+| Block       | TypeScript | True when      |
+| ----------- | ---------- | -------------- |
+| \<> and \<> | `a && b`   | Both are true  |
+| \<> or \<>  | `a \|\| b` | Either is true |
+| not \<>     | `!a`       | `a` is false   |
+
+**not** also takes a number or text, as `!` does: `!0` and `!""` are `true`.
+
+<Playground
+  title="Logic"
+  code={`onStart(async () => {
+  let age = 15;
+  let member = true;
+  console.log(String(age >= 13 && member));
+  console.log(String(age < 13 || !member));
+});`}
+/>
+
+### With other values
+
+**and** and **or** also take two values of any one type, like two texts or two numbers. The blocks are round then, and they give one of the two values, as in TypeScript:
+
+| Block     | TypeScript | Gives                                                     |
+| --------- | ---------- | --------------------------------------------------------- |
+| () or ()  | `a \|\| b` | The first value, or the second when the first counts as false |
+| () and () | `a && b`   | The second value, or the first when the first counts as false |
+
+Empty text, `0`, and `NaN` count as false. Lists and objects always count as true, even an empty list. **or** is handy for a value to use when there isn't one:
+
+<Playground
+  title="A value to fall back on"
+  code={`onStart(async () => {
+  let name = "";
+  let lives = 0;
+  console.log(name || "Player");
+  console.log(String(lives || 3));
+  console.log("Ada" && "Grace");
+});`}
+/>
+
+Two values of different types, like a text and a number, are a problem. A condition, like the one in **if**, still needs `true` or `false`, so compare the value instead: `name !== ""`.
+
+An empty list counts as false in Python, so the Python view writes these a longer way for lists.
+
+## One of two values
+
+**if \<> then () else ()** gives the first value when the condition is true and the second otherwise. In TypeScript it's `condition ? a : b`.
+
+<Playground
+  title="if then else"
+  code={`onStart(async () => {
+  let score = 72;
+  console.log(score >= 50 ? "Pass" : "Try again");
+});`}
+/>
+
+## Bits
+
+These work on the bits of whole numbers.
+
+| Block             | TypeScript |
+| ----------------- | ---------- |
+| () bit and ()     | `a & b`    |
+| () bit or ()      | `a \| b`   |
+| () bit xor ()     | `a ^ b`    |
+| () bit shift left () | `a << b`   |
+| () bit shift right () | `a >> b`   |
+
+<Playground
+  title="Bits"
+  code={`onStart(async () => {
+  console.log(String(12 & 10));
+  console.log(String(12 | 10));
+  console.log(String(12 ^ 10));
+  console.log(String(1 << 4));
+  console.log(String(32 >> 2));
+});`}
+/>
+
+Sprocket doesn't support `**` or `~` yet.

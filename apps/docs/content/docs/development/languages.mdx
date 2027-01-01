@@ -1,0 +1,43 @@
+---
+title: Languages
+description: How text becomes a program tree and back, and what a new block or language needs.
+---
+
+## Two kinds of language
+
+Each language is a `Language` in `packages/lang/src/language.ts`: an id, a name, a file extension, and highlighting.
+
+- **A view language** prints the program tree (`print`), and can read it back (`parse`). TypeScript does both. Python only prints, so its view is read-only.
+- **A machine language** would have a runtime of its own (`run`) and not share the tree. There are none yet.
+
+## Reading TypeScript
+
+Sprocket reads a real part of TypeScript with a parser of its own. `typescript/syntax.ts` reads the text into a syntax tree, and `typescript/parse.ts` turns that into the program tree.
+
+- **Nothing is dropped.** Text that the tree can't hold is a problem that names it, like "Sprocket doesn't support `enum` yet." Everything that does read has a block.
+- **Ids are kept.** `reconcile.ts` matches the new tree with the old one, so breakpoints, comments, and places on the canvas stay with their blocks.
+- **Typed text stays as typed.** When its blocks change, `typescript/reformat.ts` puts back each statement that didn't change exactly as it was, and prints only the others. The result has to read back as the same program, or the script is printed fresh.
+- **A missing `await` is a problem**, as in TypeScript. The parser doesn't add it.
+
+## Add something to the language
+
+A new kind of statement or expression needs all of these:
+
+1. A node in `packages/lang/src/ast.ts`.
+2. Its types in `check.ts`, and how it runs in `interpreter.ts`.
+3. A case in the TypeScript printer and in the parser, and one in the Python printer.
+4. A block, and how it's saved and loaded, in `apps/studio/src/blocks`.
+
+A new built-in function needs less, because the parser finds built-ins by printing each one with placeholders and matching the result.
+
+`apps/studio/tests/typescriptRoundTrip.test.ts` prints the scripts of every template, reads them back, and expects the same tree with the same ids. So a change to a printer without one to the parser fails.
+
+## Names
+
+- Names in the language say exactly what they mean: `isPrefabOf`, not `isA`.
+- Types have their real names (`boolean`, `string`), and the search also finds them by plain words.
+- A block reads as a sentence, and the TypeScript is real code: **add () to ()** is `goals.push(…)`.
+
+## Values from the project
+
+Some text has to come from a known set: an image, a font, a sound, a scene, or a key. `packages/lang/src/values.ts` describes each set once, and says what's wrong with a value that isn't in it. Block menus, completion, and Problems all read that, so a new set needs a kind in `values.ts` and a slot that asks for it.

@@ -1,0 +1,32 @@
+{
+  "title": "Games",
+  "pages": [
+    "index",
+    "game-screen",
+    "2d-nodes",
+    "position-and-scale",
+    "camera",
+    "input",
+    "cursor",
+    "movement",
+    "collisions",
+    "physics",
+    "clones",
+    "draw-layers",
+    "animation",
+    "slicer",
+    "sprite-editor",
+    "sound",
+    "mixer",
+    "pausing",
+    "subscenes",
+    "transitions",
+    "saving-scores",
+    "project-templates",
+    "tilemaps",
+    "input-map",
+    "networking",
+    "matches",
+    "engine-roadmap"
+  ]
+}

@@ -1,0 +1,18 @@
+---
+title: Tilemaps
+description: Paint levels from a grid of tiles instead of placing every platform by hand.
+status: planned
+---
+
+A **TileMap** node shows a level from a grid of tiles cut from one tile sheet. Today, levels are built from Shape2D platforms with a repeating `image`; a TileMap makes big levels quicker to paint and cheaper to render.
+
+## What's planned
+
+- **A TileMap node** with a tile size and a tile sheet, painted in the Scene view: pick a tile and paint, erase, fill and pick tiles from the map.
+- **Collision from tiles**: tiles marked solid act like a solid Collider, so the ground and walls come with the art.
+- **Terrain autotiling**: paint grass and the edges and corners pick themselves.
+- **Scripts read and change tiles** while the game runs, for breakable blocks and doors.
+- **Navigation and pathfinding** over a tilemap, so enemies can find their way to the player.
+- Snap, grid and paint modes in the Scene view for laying out levels.
+
+A TileMap can render to a canvas of its own, so a large map stays fast. It's one of the Arcade benchmark's missing pieces, with collision, sprite animation and sound.

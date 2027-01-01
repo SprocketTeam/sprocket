@@ -1,0 +1,148 @@
+---
+title: Scripts
+description: Script files, attaching them to nodes, the main file, autoloads, and scripts for every node of a class.
+---
+
+Every script is a file in Files, in the `Scripts` folder by default. A script runs on the nodes it's attached to, or on its own as the main file or an autoload.
+
+## Attaching a script to a node
+
+- Right-click a node in the Scene tree › **Add Script**. The new script is named after the node (`Player`), goes in `Scripts`, and opens.
+- Drag a script file from Files onto a node in the Scene tree.
+- In the Inspector, **Modifier…** lists the script files that fit the node.
+
+An attached script shows in the Inspector as a section after the node's modifiers, named after its file: `Player.ts (Script)`. From there you can open, rename, reorder, or remove it. **Remove** takes it off the node; the file stays in Files. A node with scripts opens them with **Open Script** (<Kbd keys="Enter" />).
+
+A node can have several scripts; they run in the order they're listed.
+
+### One file on many nodes
+
+A script attached to several nodes runs on each, with `self` (`this` in a class) being the node it's on. Duplicating or copying a node keeps the copy on the same file, as in Godot.
+
+A script file is written for a node class (its `extends`): it attaches only to nodes of that class or a class built on it. A file with no class yet takes the class of the first node it's attached to.
+
+### Names
+
+Script names are unique across the project, since saved variables and autoloads go by them. Renaming a file doesn't change what it's attached to. Renaming a node renames its script too, while the script is still named after it and on no other node. Deleting a file takes it off every node.
+
+## Which nodes a script can use
+
+A script uses other nodes by name. It sees the ones near it, the way code sees a `let`:
+
+- its own node and everything inside it
+- what's beside its node, the nodes it's in, and what's beside those
+- public nodes, and [autoloads](#autoloads)
+
+What's inside other nodes is private to them. In this page, a script on `Send` can use `Status`, `Form`, `Card`, and `Page`, but not `Row` or `Delete`:
+
+```text
+Page
+├─ Form
+│  ├─ Send
+│  └─ Status
+└─ Card
+   └─ Row
+      └─ Delete
+```
+
+To use a private node from anywhere in the scene, right-click it in the Scene tree › **Make Public**. The tree then shows **public** beside its name.
+
+### Parents and children
+
+A script on a parent sees all of its children by name, however deep, so a script on `Page` uses `Delete` directly. It doesn't need a path, and `Delete` doesn't need to be public.
+
+A child can use its parent by name too, but send a signal up when you can: the child then works inside any parent. A [placed prefab](/scenes/prefabs#scripts-inside-a-placed-copy) always works that way.
+
+Put a script on the part of the page it's about. Its menus then list only that part first, and moving the part moves everything it needs.
+
+## Blocks or Code
+
+Each script is written as **Blocks** or as **Code** (TypeScript), and opens in that view. The script tab's switch moves between the two. **Settings › Files › New Scripts Open As** picks which kind New Script makes, and the New menus offer the other beside it.
+
+Right-click a script › **Open as Code** or **Open as Blocks**. Code converts to blocks only when every line reads as blocks; otherwise the item is disabled and says which line doesn't.
+
+## How a script prints
+
+In an app, a script prints as plain TypeScript: variables, functions, and listeners on the scene's nodes.
+
+```ts
+import { NameInput, Greeting } from "./scene";
+
+NameInput.submitted.listen((text: string) => {
+  Greeting.text = text;
+});
+```
+
+In a game, a script is a class that extends its node's class, as in Godot and Unity. Variables are fields, functions are methods, and the node is `this`.
+
+```ts
+import { on, onKey, Sprite } from "@sprocket/runtime";
+import { Reset } from "./scene";
+
+export default class Player extends Sprite {
+  private jumps = 0;
+
+  start() {
+    this.jumps = 0;
+  }
+
+  update(delta: number) {
+    this.position.x += 120 * delta;
+  }
+
+  @onKey("Space")
+  onSpace() {
+    this.jumps += 1;
+  }
+
+  @on(Reset.pressed)
+  onResetPressed() {
+    this.position.x = 0;
+  }
+}
+```
+
+| Block                   | In a class                       |
+| ----------------------- | -------------------------------- |
+| when Run clicked        | `start()`                        |
+| every frame             | `update(delta: number)`          |
+| when I start as a clone | `startAsClone()`                 |
+| when Space key pressed  | `@onKey("Space")` on a method    |
+| when Reset pressed      | `@on(Reset.pressed)` on a method |
+
+## Public and static variables
+
+Right-click a script variable for:
+
+- **Make Public**: other scripts read and set it like a property (`jumps of Player`, `Player.jumps`), and the Inspector shows it under the script for each node, so each node can start with its own value. Only numbers, text, true/false, colors, images, fonts, sounds, and scenes show there. Reading a private variable from another script is an error that says to make it public.
+- **Make Static** (in a game): every node running the script shares one value, clones too, and it lasts the whole run, across scene changes. The block reads `static let`.
+- **Save Between Runs**: it keeps its value the next time the project runs. See [Saved data](/apps/storage).
+
+## Script files
+
+A script on no node is a script file on its own. It sees no scene's nodes, only the scenes' names and the autoloads. It runs in one of two ways.
+
+### The main file
+
+Right-click a script › **Set as Main File**. Run then starts that file instead of the main scene: its "when Run clicked" scripts run and `print` goes to Output. A new Empty App is one main file, `main.ts`, and no scenes, so a first program can be one file that prints.
+
+Going to a scene from the main file replaces it, as going between scenes does.
+
+### Autoloads
+
+Turn on **Autoload** in a script's right-click menu, or in the Inspector when the file is selected. An autoload runs from Run until Stop beside whichever scene shows, like Godot's autoloads. Every script reads and sets its public variables by the file's name: `score of Game`, or `Game.score`. A scene's own node with the same name comes first.
+
+Use one to keep things between scenes: a score, the current level, the signed-in person's name. In a game, an autoload's variables are static, since there's only one copy: `Stats.ts` prints `public static score = 0`.
+
+Files shows **Main** or **Autoload** beside these files.
+
+## Scripts for every node of a class
+
+Each class heading in the Inspector has a code button: **Add a script that runs on every Button** (or **Open the script for every Button**). That script runs once for every node of the class, on that node, like a script on a base class in Godot. It's named `Every<Class>` in TypeScript (`EveryButton.ts`), and it only sees the node it's running on.
+
+Use it for behavior every node of a kind shares, like every button dimming while it's held (`down` and `up` on Clickable).
+
+<Planned title="Scripts that type-check outside Sprocket">
+  Generated `./scene` and autoload declarations, so an exported script type-checks in any editor:
+  each node as its class plus its public script variables.
+</Planned>

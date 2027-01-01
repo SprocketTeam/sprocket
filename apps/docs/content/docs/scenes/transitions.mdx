@@ -1,0 +1,107 @@
+---
+title: Transitions
+description: Animate between subscenes and 2D scenes with fade, morph, slide, cascade, iris and more.
+---
+
+A transition animates the change from one subscene to the next, or into a 2D scene when a script changes to it. It's a property, not a script: set it once and every switch uses it.
+
+- A **Subscenes** node's `transition` covers switches between its subscenes.
+- A **2D scene's** settings have the same properties, used when a script changes to that scene.
+
+Both start at `none`. Transitions show on game screens only; pages and subpages switch at once.
+
+## The Transitions tab
+
+**View › Transitions** opens a tab that follows the selection: a selected Subscenes node, otherwise the scene you're editing. A subscene's transition is its Subscenes node's. The tab shows a preview that loops the chosen kind (hovering a kind plays it once) above its settings.
+
+In the Inspector, the transition row shows its kind, time and ease, and opens the Transitions tab.
+
+## Kinds
+
+| Kind      | What it does                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------ |
+| `fade`    | The old one fades into the new one.                                                              |
+| `dip`     | Fades to a color (`transitionColor`), then into the new one.                                     |
+| `morph`   | What has the same name in both glides from its old place and size to its new one; the rest fades. |
+| `slide`   | The new one pushes the old one off the screen.                                                   |
+| `cascade` | The old pieces slide out one after another and the new ones slide in after them, like a game menu. Same-named nodes glide. |
+| `wipe`    | A soft edge sweeps across the screen, uncovering the new one.                                    |
+| `iris`    | Opens in a circle from the middle of the screen, or from `transitionOrigin`.                     |
+| `dots`    | Holes open in a grid of dots until the new one shows through.                                    |
+| `blinds`  | The old one splits into strips that fold away one after another.                                 |
+| `zoom`    | The old one rushes toward you, blurring as it fades.                                             |
+| `door`    | The old one opens in the middle like a pair of doors.                                            |
+
+**Morph goes by name.** A node's name is its transition name: a `Heading` in the old subscene glides into the `Heading` in the new one. Only the outermost shared names move; their children ride along. Renaming a node can change a transition.
+
+With Reduce Motion on, every transition is a fade.
+
+## Options
+
+Each option shows in the Inspector only for the kinds that use it.
+
+| Property              | Default      | For                         | What it does                                                         |
+| --------------------- | ------------ | --------------------------- | -------------------------------------------------------------------- |
+| `transitionTime`      | 0.5          | All                         | Seconds it takes.                                                    |
+| `transitionEase`      | `auto`       | All                         | `auto` (the kind's own curve), `linear`, `easeIn`, `easeOut`, `easeInOut`, `backOut`, `bounceOut`, `elasticOut`. |
+| `transitionDirection` | `left`       | slide, cascade, wipe, blinds, door | Which way things move to a later subscene; going back mirrors it. |
+| `transitionStagger`   | 0.06         | cascade, blinds             | Seconds between one piece and the next.                              |
+| `transitionOrder`     | `top-down`   | cascade                     | Which pieces move first.                                             |
+| `transitionColor`     | `#000000`    | dip                         | The color it fades through.                                          |
+| `transitionOrigin`    | `center`     | iris                        | `center`, `press` (where the player last pressed), `node` (the node they last pressed) or `point`. |
+| `transitionOriginX`, `transitionOriginY` | 50 | iris at a point | Where, in percent of the screen.                                    |
+| `transitionZoom`      | 1.35         | zoom                        | How big the old one grows.                                           |
+| `transitionBlur`      | 6            | zoom                        | Pixels of blur at the end.                                           |
+
+## In scripts
+
+Scripts read `transition` as one grouped value with `kind`, `time` and `ease`:
+
+```ts
+Levels.transition.kind = "none";
+subscenes.switchTo("Menu");
+Levels.transition.kind = "cascade";
+```
+
+Setting the kind to `none` before a switch skips one transition. To pick a kind for one switch only, use "switch to subscene () with (fade ▾) transition" or "change scene to () with (fade ▾) transition":
+
+```ts
+subscenes.switchTo("Menu", { transition: "iris" });
+loadScene("Game", { transition: "fade" });
+```
+
+The node's or scene's time and other options still apply.
+
+The new subscene runs at once: its scripts start and it takes presses while the transition plays over it.
+
+## Advanced mode
+
+Set **Mode** to **Advanced** (`transitionMode`) to give some nodes a part of their own. Everything else still follows the kind.
+
+In the Transitions tab, pick the two sides (**From** and **To**). Each node is listed with its part and a bar showing when it moves; pick a row to set its target, direction, delay, time and ease. The preview plays between those two real scenes.
+
+Each part is saved as one line in `transitionNodes`, by name:
+
+```text
+Heading: morph Logo, delay 0.1, time 0.4, ease easeOut
+PlayButton: slide left, delay 0.3
+HUD: stay
+```
+
+| Part                 | What the node does                                          |
+| -------------------- | ----------------------------------------------------------- |
+| `morph`              | Glides into the node with its name, or the one named after it. |
+| `fade`               | Fades.                                                      |
+| `slide <direction>`  | Slides in or out.                                           |
+| `scale`              | Grows or shrinks.                                           |
+| `clip`               | Is cut in or out.                                           |
+| `cut`                | Shows or goes at once, after its delay.                     |
+| `stay`               | Stays put and keeps running; the snapshot has a hole for it. |
+
+Delay, time and ease come after only when they differ from the defaults. A part that runs past the transition's time makes the whole transition last until it's done. `transitionTextLines` makes a Text2D node's lines each play its part one after another.
+
+Parts are for UI pieces and scenery: a node's new copy is still while its part plays, so a moving player jumps when the live node takes over. Leave moving actors on the kind or `stay`.
+
+<Planned title="Transitions on pages">
+  Page scenes, subpages and exported pages will take transitions too.
+</Planned>

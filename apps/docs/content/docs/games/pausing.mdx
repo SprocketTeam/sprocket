@@ -1,0 +1,59 @@
+---
+title: Pausing
+description: Freeze the game while a pause menu keeps working, with pause game and each node's process setting.
+---
+
+## Pause and resume
+
+| Block           | TypeScript             |
+| --------------- | ---------------------- |
+| `pause game`    | `game.paused = true`   |
+| `resume game`   | `game.paused = false`  |
+| `game paused?`  | `game.paused`          |
+
+While the game is paused, Physics, collisions, the camera, timers, animations, `every frame` scripts, key handlers and sounds stop, except on nodes set to keep running. Changing scene unpauses.
+
+## What keeps running
+
+Every node has `process`, which says when its scripts, timers, animations, and sounds run. While the game is paused, its Physics and touches follow it too, so a ghost set to `always` keeps moving:
+
+| `process`     | Runs                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| `inherit`     | Like the node it's in. The scene's root is `pausable`.            |
+| `pausable`    | Only while the game isn't paused.                                 |
+| `whenPaused`  | Only while the game is paused.                                    |
+| `always`      | Paused or not, like music or a pause menu that opens and closes the pause. |
+| `disabled`    | Never.                                                            |
+
+Nodes inside a node take its `process` unless they set their own.
+
+## A pause menu
+
+Make the menu (a Center with buttons, say) hidden, set its `process` to `always`, and give it a script that toggles the pause. Because it always runs, its key handlers still work while everything else is frozen.
+
+```ts
+export default class PauseMenu extends Center {
+  private toggle(): void {
+    if (game.paused) {
+      game.paused = false;
+      this.visible = false;
+    } else {
+      game.paused = true;
+      this.visible = true;
+      ResumeButton.grabFocus();
+    }
+  }
+
+  @onKey("Escape")
+  private onEscapeKey() {
+    this.toggle();
+  }
+
+  @on(ResumeButton.pressed)
+  private onResumeButtonPressed() {
+    this.toggle();
+  }
+}
+```
+
+`grabFocus()` gives the first button the keyboard focus, so <Kbd keys="Enter" /> resumes and the arrow keys move between buttons.

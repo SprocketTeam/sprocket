@@ -1,0 +1,30 @@
+---
+title: Working offline
+description: What Sprocket Desktop does without the internet, and what needs a connection.
+---
+
+Everything you need to make a project is inside the app. With no internet, you can still:
+
+- Make, edit, and run projects, in blocks or TypeScript.
+- Save and open `.sprocket` files, and export as HTML.
+- Use Source Control, the Timeline, and the Backpack.
+- Use extensions you've already installed.
+- Start a project from **Empty App** or **Empty Game**.
+
+## What needs the internet
+
+| Feature                            | Without a connection                                                             |
+| ---------------------------------- | -------------------------------------------------------------------------------- |
+| Signing in                         | Needs the internet. A saved sign-in keeps working offline.                       |
+| Other templates                    | The first time you use one, it downloads. After that, its project opens offline. |
+| Sprocket Cloud and cloud variables | Changes wait and go up when you're back online.                                  |
+| Installing extensions from a URL   | Needs the internet.                                                              |
+| An extension's network calls       | Fail with an error the extension handles.                                        |
+| Academy                              | Not in the desktop app. Use the web studio.                                      |
+
+New Project with no internet says **Couldn't download this template** for templates it hasn't downloaded yet.
+
+<Planned title="Offline check">
+  A full pass with Wi-Fi off, making sure every online feature says it needs a connection instead of
+  failing. Later, lessons you've visited, these docs, and the block reference will also work offline.
+</Planned>

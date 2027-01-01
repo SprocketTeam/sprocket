@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1797112625372,
+      "tag": "20261212215705_free_the_captain",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797909980386,
+      "tag": "20261222032620_spotty_retro_girl",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797956789858,
+      "tag": "20261222162629_wakeful_nocturne",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798057712704,
+      "tag": "20261223202832_clever_absorbing_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798082106794,
+      "tag": "20261224031506_dazzling_stone_men",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798119136298,
+      "tag": "20261224133216_bumpy_lady_deathstrike",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798126093369,
+      "tag": "20261224152813_wakeful_klaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798128477063,
+      "tag": "20261224160757_nebulous_newton_destine",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798130250057,
+      "tag": "20261224163730_short_chronomancer",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798141766158,
+      "tag": "20261224194926_little_naoko",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798150059394,
+      "tag": "20261224220739_cold_nicolaos",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798209304877,
+      "tag": "20261225143504_common_senator_kelly",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798238191872,
+      "tag": "20261225223631_reflective_swordsman",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798238947970,
+      "tag": "20261225224907_unknown_zarda",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798245926357,
+      "tag": "20261226004526_melted_rocket_raccoon",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798723461076,
+      "tag": "20261231132421_workable_shinko_yamashiro",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798723999766,
+      "tag": "20261231133319_yielding_blob",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798724831227,
+      "tag": "20261231134711_exotic_lord_tyger",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798748100000,
+      "tag": "20261231201500_official_sprocket",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798749602506,
+      "tag": "20261231204002_rare_richard_fisk",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798754829949,
+      "tag": "20261231220709_glossy_grim_reaper",
+      "breakpoints": true
+    }
+  ]
+}

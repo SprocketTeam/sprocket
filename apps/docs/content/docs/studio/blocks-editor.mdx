@@ -1,0 +1,86 @@
+---
+title: Blocks editor
+description: Add and insert blocks from the completion popup, and find your way around a script.
+---
+
+A script opens in a tab with a **Blocks | Code** switch (<Kbd keys="Mod+Shift+V" />). Blocks is a canvas of block stacks. Code is the same script as TypeScript; see [TypeScript view](/studio/typescript-view). Switching to Code goes to the line of the selected block. Scripts written in blocks open in the view you picked last, and problems and errors open in the view the script is shown in.
+
+## How blocks look
+
+Blocks follow Scratch's and TurboWarp's conventions:
+
+- **Shapes:** round reporters give values, hexagonal ones give true or false, C-blocks hold other blocks, and hats start a script (`when Run clicked`).
+- **Sentences:** blocks read like Scratch (`add () to ()`, `item () of ()`) while the code shows the real thing (`goals.push(…)`, `goals[i]`).
+- **Every dropdown is searchable:** variables, fields, operators and types. Choices come from the checker, so a record's dropdown only lists its fields.
+- **Typed-in values** sit in white ovals. Drop a reporter on one to cover it.
+- **Menus in a slot:** a slot for an image, font, sound, scene, key, cursor, audio bus, node, or a property's choices is a round menu that shows names, with pictures for images. Drop a reporter on it, like a variable or **join**, to use a computed value. Take the reporter out, and the menu comes back. An image slot keeps a web address or an emoji as typed text.
+- **Only hats sit loose.** A stack dragged off its hat fades and never runs. It stays on the canvas and is saved with the project.
+- **Problems** outline a block in red, with the message as its tooltip.
+
+## No palette: two verbs
+
+There's no block palette down the side. Blocks come from the completion popup, opened two ways:
+
+| | Add Block | Insert Block |
+| --- | --- | --- |
+| Keys | <Kbd keys="Shift+A" /> | <Kbd keys="/" /> or <Kbd keys="Ctrl+Space" /> |
+| What it does | Makes a new block on the canvas | Puts the block into the script at the selection |
+| Changes a script | Never | Yes |
+| Also from | The **+** button, <Kbd keys="Mod" />-click on the canvas, right-click › **Add Block Here…** | <Kbd keys="Enter" /> on a slot, clicking an empty slot, right-click a block › **Insert Block Below…** or **Insert Block Inside…** |
+
+With nothing selected, Insert Block does nothing and the status bar says so. **Replace Block…** on a reporter's menu swaps it for another.
+
+### The completion popup
+
+- **The chip** before the search box says where the block goes: **New**, **After “say hi”**, **Before “say hi”**, **Inside “if”**, **Into “if”**, **Replace “x”**. It's muted when nothing in a script changes and colored when one does. Click it for every place that fits; <Kbd keys="Backspace" /> in an empty box goes back to New.
+- **Only what fits** is listed: a number slot offers blocks that give numbers.
+- **Order:** what's in scope first (local variables, the node's fields, the project's functions), then what you used recently, then built-ins.
+- **Typing narrows it.** The rest of the match shows grayed in the box; <Kbd keys="Tab" /> takes it. Names you know from code work too: typing `toString` finds **() as text**.
+- **Type a value or a bit of code**, like `42`, `"hi"` or `score + 1`, and the popup offers the blocks for it.
+- **Suggested:** the first category, with blocks that fit here. **Hide Suggested** in its menu turns it off, and Settings › Editor › Show Suggested Blocks brings it back.
+- **Categories:** the rail on the left jumps to Events, Control, Nodes, Variables, Operators, Lists and the rest. <Kbd keys="Shift+↓" /> and <Kbd keys="Shift+↑" /> go to the next or previous one.
+- Hover a row for its description and type.
+
+### Settings
+
+- **Add Block Button** (Settings › Editor): whether **+** does Add Block or Insert Block.
+- **Click to Open the Block Menu:** <Kbd keys="Mod" />-click by default, or <Kbd keys="Alt" />-click, <Kbd keys="Shift" />-click, or Off. Holding it and clicking a block puts a new block next to it.
+- **Term Buttons on Operators:** + and − buttons on operators like `+` and `and` for adding and removing terms.
+
+## See a block's value
+
+Click a reporter to see its value under it, whether the project is running or not. A block that needs a running project, like a script's own variable, says so.
+
+A reporter that does something does it when you click it. **confirm** and **ask** show their question, and **text from** a web address downloads it. The block has a moving outline while it waits, and its value shows once you answer or the site does.
+
+Click the block again to cancel. Changing or deleting it, going to another script, and running or stopping the project cancel it too.
+
+**Show Value on Click** (Settings › Editor) turns this off.
+
+## Block menu
+
+Right-click a block for Duplicate, Delete, comments, and:
+
+- **Edit Variable…**, **Rename Symbol…**, and **Find All References**, on a block that uses a name.
+- **View Code:** the block in the Code view.
+- **Insert Block Below…**, **Insert Block Inside…**, **Replace Block…**
+- **Debug: Add Breakpoint**, **Debug: Add Conditional Breakpoint…**, **Debug: Add Logpoint…**, in a workspace that has the Debugger.
+- **Debug: Watch**, on a block with a value, in a workspace that has the Debugger: pins it in the [Debugger](/studio-tools/debugger#watch-a-value), where you see it change while the project runs.
+- **Disable Block** (<Kbd keys="Mod+/" />): grays the block out, and Run skips it, like commenting out code. On a hat it covers every block under it. **Enable Block** turns it back on.
+- **Convert to Value** or **Convert to Statement** on a function call.
+
+## Get around
+
+- **Minimap:** an overview of the whole script in the corner. Turn it on or off per view in **Settings › Editor › Show Minimap**, or right-click it. It's off for both at first.
+- **Zoom:** the buttons on the canvas, or <Kbd keys="Mod+=" /> and <Kbd keys="Mod+-" />.
+- **Find** (<Kbd keys="Mod+F" />): see [Find and Search](/studio/search).
+- **Where you are:** the bar over the script names the event or function the selected block is in. Click it to go to its start.
+- **Go to Definition** on a function call's menu goes to its `define` block, in this script or another.
+
+## Backpack
+
+The briefcase on the canvas is the [Backpack](/studio/backpack). Drag blocks onto it to keep them for any project. Turn it off with **Settings › Editor › Show Backpack**.
+
+<Planned title="Library drawer">
+- **A library drawer** to browse every block, with docs and examples, on demand. The completion popup stays the way to add them.
+</Planned>

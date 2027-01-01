@@ -1,0 +1,212 @@
+---
+title: Using controls
+description: Text, buttons, inputs, forms with validation, lists, dialogs and keyboard focus.
+---
+
+This page shows how the controls work together. For every property, signal and method, see [Controls](/scenes/controls).
+
+## Text and pictures
+
+- **Label** shows a line of text; **Heading** a title, at level 1, 2 or 3. Set `text` from a script to change it: `Score.text = "10"`. An empty text takes no height. Turn `reserve` on to keep one line, so filling it in doesn't move the nodes around it. A parent's `gap` still goes around an empty text; to leave that out too, turn `visible` off.
+- **Link** opens `url` when pressed. The address starts with `https://` or `http://`. `#` and a node's name, like `#Hours`, scrolls to that node.
+- **Paragraph** puts Labels and Links together in one text.
+- **Image** shows an uploaded picture or one from the web. Fill in `alt` for screen readers.
+- **ProgressBar** shows `value` out of `max`. **Separator** shows a line.
+
+### Text with a link in it
+
+To put a link in the middle of a sentence, use a **Paragraph**. Its parts are nodes, in order:
+
+```
+Welcome            Paragraph
+├── Greeting       Label: We're excited to see you here!
+├── SayHi          Link: Click here
+└── Rest           Label: to say hi!
+```
+
+It shows as one text: "We're excited to see you here! Click here to say hi!" Long text wraps in the middle of any part, and a screen reader reads one paragraph with a link in it.
+
+If you already have a Label, select it, and the Links that go with it, and choose **Wrap in Paragraph** from the menu you get with a right-click, or from the Command Palette. Then add a Link inside the Paragraph.
+
+You don't type spaces between the parts. The Paragraph adds one where a sentence has one: between words, and not before a period, a comma, or a closing bracket. If a part's text already starts or ends with a space, it doesn't add another. Turn `spaces` off to use only the spaces you type.
+
+Each part is still a node, so a script can change one of them, or listen to the Link:
+
+```ts
+import { Greeting, SayHi } from "./scene";
+
+onStart(() => {
+  Greeting.text = "Welcome back, " + name + "!";
+});
+
+SayHi.pressed.listen(() => {
+  console.log("Hi!");
+});
+```
+
+This makes the text for one part, and the rest of the sentence stays the same:
+
+<Playground
+  title="One part of a sentence"
+  code={`function greeting(name: string, visits: number): string {
+  if (visits === 0) {
+    return "Welcome, " + name + "!";
+  }
+  return "Welcome back, " + name + "!";
+}
+
+let link = "Click here";
+let rest = "to say hi!";
+
+onStart(() => {
+  console.log(greeting("Sam", 0) + " " + link + " " + rest);
+  console.log(greeting("Sam", 3) + " " + link + " " + rest);
+});`}
+/>
+
+### Links to other sites
+
+In the studio, on a shared project's page, and in an embed, a Link to another site depends on who presses it:
+
+| Who | What happens |
+| --- | --- |
+| 18 and older | The page opens in a new tab |
+| 13 to 17, or not signed in | A dialog shows the address first, and asks before they leave Sprocket |
+| Under 13, or an account that an organization made | It doesn't open. The text shows without its address |
+
+`pressed` is sent each time. Links to Sprocket's own pages, like other shared projects, and to a node of the same page work for everyone. So don't put something that people need, like a game's rules, only on another site.
+
+In a [project you export](/studio-tools/exporting), links open right away, because it runs on a site of your own.
+
+## Buttons and toggles
+
+**Button**, **CheckBox** and **Switch** are all `Clickable`: they have `text` and `disabled`, and send `down` when pressed down and `up` when let go.
+
+```ts
+import { DarkMode, Save, Status } from "./scene";
+
+Save.pressed.listen(() => {
+  Status.text = "Saved";
+});
+
+DarkMode.toggled.listen((on: boolean) => {
+  Status.text = on ? "Dark" : "Light";
+});
+```
+
+A CheckBox's value is `checked`; a Switch's is `on`.
+
+## Inputs
+
+| Control     | Value                | Signal                                         |
+| ----------- | -------------------- | ---------------------------------------------- |
+| TextInput   | `value` (text)       | `changed(text)` on each edit, `submitted(text)` on Enter |
+| TextArea    | `value` (text)       | `changed(text)`                                |
+| Dropdown    | `value`, one of `options` (a list) | `changed(text)`                  |
+| Combobox    | the same, and `search`, what was typed | `changed(text)`, `searched(text)` |
+| Slider      | `value` between `min` and `max`, by `step` | `changed(value)`         |
+| NumberInput | the same                                   | `changed(value)`         |
+
+Text boxes show `placeholder` while empty. Dropdowns draw their own menu, so they look the same in the browser, the desktop app and an exported page.
+
+## Lists you build
+
+`options` is enough for a plain list. For more, put nodes inside the Dropdown or Combobox. They show in its list under the options, and while you edit, the list is open when the box or something in it is selected.
+
+- **Option**: a row with an icon. Turn on `action` for a row that does something else, like “New list…”: picking it sends `pressed` and leaves the value alone. Actions at the end stay at the bottom while the rest scrolls.
+- An **Option** with `noMatches` on shows only when nothing matches. To show more than the Option, put it in a Container with a Label or a picture, and the whole Container waits with it. Without one, the list says “No matches”.
+- **Separator**, **Label**, and other nodes go between the rows.
+
+This Combobox offers to make what isn't there. In the Scene tree:
+
+```
+Fruit              Combobox
+├── Create         Option, with action and noMatches on
+└── Manage         Option, with action on
+```
+
+```ts
+Fruit.searched.listen((text: string) => {
+  Create.text = "Create “" + text + "”";
+});
+
+Create.pressed.listen(() => {
+  Fruit.options.push(Fruit.search);
+  Fruit.value = Fruit.search;
+});
+```
+
+<Kbd keys="ArrowDown" /> opens the list, the arrows move through it, <Kbd keys="Enter" /> picks, and <Kbd keys="Escape" /> closes it. The Tasks template has a finished one that opens a Dialog, `ListPicker`.
+
+## Buttons and icons
+
+Give a Button an `icon`, with text beside it or alone. When it's alone, set `alt`, so that screen readers have a name for it. `variant` picks its look: `primary`, `secondary`, `outline`, `ghost`, `destructive` for deleting something, or `plain` for only the text and icon. [Styles](/apps/styles) go over it.
+
+An **Icon** is only the picture, for beside a title or in a row. The Inspector finds icons by name, and a script sets one with its name from [Remix Icon](https://remixicon.com):
+
+```ts
+Star.icon = saved ? "star-fill" : "star-line";
+```
+
+An exported page has only the icons whose names are in your project, so write the whole name in the script.
+
+## Dialogs
+
+A **Dialog** is hidden until a script sets `visible` to true. Put anything in it, such as a Form. It moves the focus inside, <Kbd keys="Tab" /> stays in it, and <Kbd keys="Escape" /> or a click outside closes it and sends `closed`. The focus then goes back to where it was. Its first Heading is its name for screen readers.
+
+## Forms and validation
+
+Build a form from layouts:
+
+<Steps>
+  <Step>
+    Add a **Form**. Its children are the boxes someone fills in.
+  </Step>
+  <Step>
+    Put each box in a **Field**: it shows `label` above the box and `hint` under it, and says when a `required` box is empty.
+  </Step>
+  <Step>
+    To check what's typed, add the **Validator** modifier to the Field: `minLength`, `maxLength`, `min`, `max`, `pattern`, `email`. Fill in only the checks you want. `message` replaces the standard messages. Scripts reach them under `validator`, as in `NameField.validator.maxLength`.
+  </Step>
+  <Step>
+    Add a **SubmitButton** inside the Form, and handle the Form's `submitted` signal.
+  </Step>
+</Steps>
+
+Enter in a box, or the SubmitButton, submits the Form once every box passes. The first problem shows under its box in `error`. By default a Validator checks on every edit, but only after someone has tried to submit (`checkOn`, `afterFirstSubmit`). `clearOnSubmit` empties the boxes afterward.
+
+```ts
+import { AddForm, Status, TaskInput } from "./scene";
+
+AddForm.submitted.listen(() => {
+  Status.text = "Added " + TaskInput.value;
+});
+```
+
+For a check of your own, turn on `custom`: the Validator sends `validating(value)`, and your script sets `validator.valid` to false when there's a problem. The script can wait, like for a web request: **Checking…** shows under the box, and the Form submits once every check is done. Editing the box starts its check over and cancels the submit. Scripts can also call `validate()` on a box, and `submit()` or `reset()` on a Form.
+
+## Lists
+
+A **List** shows a row for each of its `items`, then one per node inside it. `itemPressed(index)` says which row was pressed.
+
+Turn on `checkable` for a to-do list: each row gets a box, a checked row is crossed out, and `itemToggled(index, checked)` fires on each change. `checked` is a list of true/false in the same order as `items`, set while running.
+
+## Dialogs
+
+A **Dialog** is a window over the whole app that waits for an answer, like "Delete this task?". It's hidden until a script makes it `visible`. While it's open, nothing behind it can be used, the focus moves inside, and Tab stays there. When `dismissible`, Escape or a click on the dimmed app closes it and sends `closed`.
+
+```ts
+Confirm.visible = true;
+```
+
+## Keyboard focus
+
+Every control can take the keyboard focus. Tab moves between them, Enter or Space presses the focused one, and arrow keys move to the next. Turn on `hasFocus` in the Inspector to focus a control first, or call `grabFocus()`, like a menu's first button when it opens. `focused` and `unfocused` say when it changes.
+
+## Tooltips
+
+The **Tooltip** modifier shows its `text` when the pointer rests on a control. Scripts set it as `tooltip.text`.
+
+## A game inside a page
+
+A **Canvas** is a small game screen inside a page, with its own `width`, `height` and `stretch`. Sprites go inside it.

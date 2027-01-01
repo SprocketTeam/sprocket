@@ -1,0 +1,93 @@
+---
+title: Finished game templates
+description: Six finished games, how they're built, and what to change first.
+---
+
+**File › New Project** has six finished games to play, read, and change. Two are only the game, in one scene. The other four have menus, a pause menu, and more. Their art, music, fonts, and code are downloaded when you make the project, so making one needs the internet the first time.
+
+| Template          | What it has                                                                     |
+| ----------------- | ------------------------------------------------------------------------------- |
+| Brick Breaker     | One scene, three lives, a score, and popups for the controls, winning, and losing |
+| Simple Platformer | One scrolling level with coins, enemies, and spikes                             |
+| Space Shooter     | A menu, options, pause, eight waves, power-ups, and a saved best score          |
+| Platformer        | A menu, options, pause, six levels, a boss, and win and game over screens       |
+| Rhythm Game       | A song menu, pause, and results                                                 |
+| Multiplayer Game  | Room codes, a lobby, live scores, and results for 2 to 8 players                |
+
+In all of them, a script sits on the node it controls. The player's script is on the player, the pause menu's script is on the pause menu, and values that every scene needs are in an autoload named `Stats`.
+
+On a start, game over, or win screen, <Kbd keys="Space" /> or <Kbd keys="Enter" /> plays, wherever the focus is. The press that ended the game doesn't count: the screen's script waits until the keys are let go, in `waitForKeys`.
+
+You can use the art, sounds, and music in your own projects. Nearly all of it is public domain (CC0), and most of the art is by [Kenney](https://kenney.nl).
+
+## Brick Breaker
+
+The **Game** scene has scripts on the Ball, the Paddle, and Bricks. **Brick** is a prefab. The Bricks script has a list of rows, and spawns a Brick for each place in them, so the bricks show when you run the game. **Life** is one ball in the corner. The Message popup is one node that shows the controls, Game Over, and You Win.
+
+**Try changing:** the rows in the Bricks script, or the Ball's speed.
+
+## Simple Platformer
+
+**Player**, **Enemy**, **Coin**, and **Spikes** are prefabs, so you build a level by placing them. Getting hurt sends you back to the start, and you keep your coins. Reaching the Flag opens the WinMenu.
+
+**Try changing:** where the platforms, coins, and enemies are.
+
+## Space Shooter
+
+- The `Waves` autoload lists the waves: which enemies, how many, and the seconds between them. The `Enemies` autoload lists the kinds of enemy. The **Spawner** reads both, and spawns copies of the one **Enemy** prefab.
+- **Shot**, **EnemyShot**, **Explosion**, and **PowerUp** are spawned too, and remove themselves with `this.remove()`.
+- **OptionsMenu** and **Background** are prefabs that both scenes use, so there's one of each to change.
+
+**Try changing:** a wave in `Waves`, or add a kind of enemy to `Enemies`.
+
+## Platformer
+
+<Files>
+  <Folder name="Scenes" defaultOpen>
+    <File name="Menu (Main, HowToPlay)" />
+    <File name="Game (Level1 to Level6, BossLevel)" />
+    <File name="GameOver" />
+    <File name="Win" />
+  </Folder>
+  <Folder name="Prefabs" defaultOpen>
+    <File name="Player, Coin, Flag, Slime, Platform, Ground, Water, Spikes, HUD" />
+  </Folder>
+  <Folder name="Scripts">
+    <File name="Stats" />
+  </Folder>
+</Files>
+
+- **Game** holds what lasts: the Player, the Camera2D, the HUD, the pause menu, the music, the background, and a Subscenes node called `Levels`.
+- **Levels** are subscenes that hold only the layout. To add one, choose **New Subscene** on Game.
+- **Player** uses Collider, Physics, and Audio. Its script has acceleration and friction, a short time to jump after leaving a ledge (`coyoteTime`), a jump buffer, a higher jump the longer you hold it, and a double jump. Every number is a variable at the top.
+- **Stats** is an autoload that every scene shares.
+
+**Controls:** <Kbd keys="ArrowLeft" /> <Kbd keys="ArrowRight" /> or <Kbd keys="A" /> <Kbd keys="D" /> to run. <Kbd keys="Space" />, <Kbd keys="W" />, or <Kbd keys="ArrowUp" /> to jump. <Kbd keys="Escape" /> to pause.
+
+**Try changing:** `jumpSpeed` and `runSpeed` in the Player script.
+
+## Rhythm Game
+
+- The `Chart` autoload has the songs. Each song has a speed (`bpm`) and a list of bars, written as text: 1 to 4 is a note in that lane, and a dot is a rest.
+- **SongCard** is one prefab, spawned for each song in the menu, so a song you add to `Chart` gets a card by itself.
+- **Notes** spawns the **Note** copies ahead of their beats, with the lane and the time they're due. A note places itself from the song's time every frame, so it stays with the music.
+- **Target** is one prefab placed 4 times. Each copy's `lane` says which one it is, so one script runs them all.
+
+**Try changing:** the bars of a song in `Chart`.
+
+## Multiplayer Game
+
+Players collect coins for a minute. A coin is worth 1, and the gem is worth 3. One player makes a room, and the others join with its code. See [Networking](/games/networking) for the blocks it uses.
+
+- **Menu** asks for a name, which it remembers, and makes or joins a room.
+- **Players** spawns a **Player** for everyone in the room, and Scores spawns a **PlayerScore** for each.
+- **Player** moves with the keys only when its `player` is your number, and shares its position. The other copies glide to the position their player shared, with **smooth**.
+- **Referee** runs only for the host. It starts the round, sees who took a coin, sets the score, and ends the round. What it knows is in the room, so the next host's Referee can take over in the middle of a round.
+- **Lobby** shows the room's code and who's there, with a button that copies the code. While you hold <Kbd keys="Alt" /> (Option on a Mac), it copies a link into the room instead. In the studio there's no link to the game, so it always copies the code.
+- **Menu** reads the room from that link with [`urlParams.get("room")`](/language/builtins#url-parameters). It joins right away when it knows your name, and asks for one when it doesn't.
+
+Because one player's game is the host, that player could cheat. For a game with strangers, use a [match](/games/matches).
+
+**Controls:** arrow keys or <Kbd keys="W" /> <Kbd keys="A" /> <Kbd keys="S" /> <Kbd keys="D" />.
+
+**To try it alone:** export the game as a web page and open the file in two windows side by side.

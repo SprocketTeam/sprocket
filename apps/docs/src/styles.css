@@ -1,0 +1,61 @@
+@import "@sprocket/ui/globals.css";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* Fumadocs' colors are the design tokens (/development/design-tokens), so the docs match the site. */
+:root,
+.dark {
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--fg);
+  --color-fd-muted: var(--muted);
+  --color-fd-muted-foreground: var(--muted-fg);
+  --color-fd-popover: var(--popover);
+  --color-fd-popover-foreground: var(--popover-fg);
+  --color-fd-card: var(--card);
+  --color-fd-card-foreground: var(--card-fg);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--primary);
+  --color-fd-primary-foreground: var(--primary-fg);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-secondary-foreground: var(--secondary-fg);
+  --color-fd-accent: var(--accent);
+  --color-fd-accent-foreground: var(--accent-fg);
+  --color-fd-ring: var(--ring);
+  --color-fd-overlay: oklch(0 0 0 / 40%);
+  --color-fd-info: var(--info);
+  --color-fd-warning: var(--warning);
+  --color-fd-error: var(--destructive);
+  --color-fd-success: var(--success);
+}
+
+#nd-sidebar,
+.dark #nd-sidebar {
+  --color-fd-muted: var(--muted);
+  --color-fd-secondary: var(--secondary);
+  --color-fd-muted-foreground: var(--muted-fg);
+  background-color: var(--card);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.01em;
+}
+
+/* @sprocket/ui makes html and body the viewport's height, which clips the layout grid to one screen
+   and lets the sidebar scroll away instead of sticking. Fumadocs scrolls the window. */
+html,
+body {
+  height: auto;
+}
+
+/* Collapsing slides the sidebar straight out; it only floats in from the edge when it peeks on hover. */
+#nd-sidebar[data-collapsed="true"]:not([data-hovered="true"]) {
+  inset-block: 0;
+  /* After a peek it keeps its floating height until it's off screen. */
+  transition-property: width, translate, background-color, inset-block;
+  transition-duration: 250ms, 250ms, 250ms, 0s;
+  transition-delay: 0s, 0s, 0s, 250ms;
+}

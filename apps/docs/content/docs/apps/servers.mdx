@@ -1,0 +1,14 @@
+---
+title: Servers and accounts
+description: Real servers, databases and sign-in for the apps you build.
+status: planned
+---
+
+In 0.x an app keeps its data in the browser, and Cloud variables keep a few values with your Sprocket account. In 1.x, apps get a real server.
+
+- **Storage on a server.** The storage blocks stay the same; the TypeScript they print becomes the server's API instead of `localStorage`.
+- **A database.** Tables of records with sorting and filters, through `void/db` once apps export to Void.
+- **Accounts and sharing.** People sign in to the apps you build, and you share them with friends. Crew, the course's flagship, becomes a real goal tracker for a real crew: sign-in, a database, live updates and reminders.
+- **Shared data across players.** A global high score table, as a cloud store next to saved variables, with the same blocks.
+- **Your server code on your machine.** In the desktop app, an app's backend, cron jobs and storage run in a local Workers runtime with a local D1 and KV.
+- **AI.** Model blocks run on the server, which holds the keys, rate limits and moderation.

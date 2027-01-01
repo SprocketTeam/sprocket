@@ -1,0 +1,62 @@
+---
+title: Embedding
+description: Run a project inside your own site.
+---
+
+An embed is a page that runs one project, for an iframe on any site. It has a Run button, the project's name, a link that opens the project in Sprocket, and a fullscreen button.
+
+```html
+<iframe
+  src="https://studio.sprocket.ethen.net/embed?project=https://example.com/frog-hop.sprocket"
+  width="800"
+  height="490"
+  style="border: 0"
+  allow="autoplay *; fullscreen *; clipboard-write *; gamepad *"
+></iframe>
+```
+
+## Embed a shared project
+
+Choose **File › Share…**, share the project, and press **Copy Embed Code**. The embed plays the version you shared, and it stops when you stop sharing or turn off **Embed it on other sites**. See [Sharing](/support/sharing).
+
+## Embed a file
+
+<Steps>
+<Step>
+
+In the studio, choose **File › Save As…** to get a `.sprocket` file.
+
+</Step>
+<Step>
+
+Put the file on a site that lets other sites load it, which is called CORS. GitHub Pages does.
+
+</Step>
+<Step>
+
+Copy the iframe above into your page, and put the file's address after `project=`. If the address has a `?` or `&` in it, encode it first with `encodeURIComponent`.
+
+</Step>
+</Steps>
+
+When you replace the file, every embed runs the new version.
+
+## The address
+
+| Part              | What it does                                    |
+| ----------------- | ----------------------------------------------- |
+| `share=<id>`      | Runs a shared project, by the end of its link   |
+| `project=<address>` | Runs a `.sprocket` file, up to 50 MB          |
+| `template=<id>`   | Runs a template, like `platformer`              |
+| `autoplay`        | Runs without waiting for someone to press Run   |
+| `values=<values>` | What [URL parameters](/language/builtins#url-parameters) are, encoded: `values=room%3DABCDE` is `room=ABCDE` |
+
+Browsers keep sound off until someone clicks in the embed.
+
+## What's different in an embed
+
+- An embed can't reach the visitor's Sprocket account or projects, and it can't reach your page.
+- Saved variables and Storage blocks last until the page closes. If the project has to keep its data, [export it](/studio-tools/exporting) and host the file.
+- A link to another site shows its address and asks before it opens. See [Links to other sites](/apps/controls#links-to-other-sites).
+- The project needs the internet to load.
+- Blocks and code don't show. **Open in Sprocket** opens a copy in the studio.

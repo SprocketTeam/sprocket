@@ -1,0 +1,84 @@
+---
+title: TypeScript view
+description: Read and edit a script as TypeScript; the blocks follow.
+---
+
+Every script is also TypeScript. Switch a script's tab to **Code** (<Kbd keys="Mod+Shift+V" />) to see it. Blocks and code are two views of one program, so neither is the "real" one: edit either and the other follows.
+
+The code is a real subset of TypeScript that would compile elsewhere. Blocks that read like Scratch sentences print as the real calls: `add (x) to (goals)` is `goals.push(x)`, and a saved variable loads and saves with `localStorage`.
+
+## Edit it
+
+Type, and after a short pause your text is read back into blocks, Problems and undo as one edit.
+
+- **While the text doesn't read**, the blocks keep the last version that did, and a bar under the text says which line is wrong and why.
+- **Problems name what's unsupported** and point at it: "Sprocket doesn't support `enum` yet." Nothing you type is dropped.
+- **Your text stays as you typed it.** Switching views doesn't reformat it. **Format Document** (<Kbd keys="Shift+Alt+F" />) does: it prints the script again in your code style, once all of it reads.
+- **`await` is required** where TypeScript requires it: on `wait(1)`, and on a call to a function that waits.
+- A script that uses an extension's blocks can't be changed as text yet, and says so.
+
+## Your formatting stays
+
+Change a script's blocks, and its code keeps the way you laid it out: your line breaks, empty lines, quotes, and `if`s without braces. Only the lines for the blocks you changed are written again, and they follow the style of the rest of the script. Undo brings back the exact text.
+
+For code that you haven't formatted yourself, pick a style in **Settings › Editor**:
+
+- **Space Out Code** (on): an empty line around each `if`, loop, and other block with code inside.
+- **Short If Statements**: how an `if` that does one thing looks.
+
+<Tabs items={["Braces", "One Line", "Next Line, No Braces"]}>
+  <Tab value="Braces">
+
+```ts
+if (!Stats.playing) {
+  return;
+}
+```
+
+  </Tab>
+  <Tab value="One Line">
+
+```ts
+if (!Stats.playing) return;
+```
+
+  </Tab>
+  <Tab value="Next Line, No Braces">
+
+```ts
+if (!Stats.playing)
+  return;
+```
+
+  </Tab>
+</Tabs>
+
+  **One Line for Return, Next Line for the Rest** puts `return`, `break`, and `continue` beside the `if`, and anything else under it.
+
+- **Semicolons in Code** (on) and **Single Quotes in Code** (off).
+
+## Help while typing
+
+- **Completion** pops up as you type: names in scope, `this.` fields, and node properties. <Kbd keys="Tab" /> or <Kbd keys="Enter" /> takes one. <Kbd keys="Ctrl+Space" /> (or <Kbd keys="Alt+Escape" />) opens it.
+- **Completion inside quotes** lists what fits there by name: images with a preview, fonts, sounds, scenes, keys, saved keys, and a property's choices.
+- **Asset names** show after each `asset:` reference, since the reference is an id. The name isn't part of your text. Hover the reference for a preview.
+- **Hover** a name for its type and description.
+- **Go to Definition:** <Kbd keys="Mod" />-click a name, or press <Kbd keys="F12" />.
+- **Find All References** (<Kbd keys="Shift+F12" />) and **Rename Symbol** (<Kbd keys="F2" />) use the name at the cursor. See [Find and Search](/studio/search#find-all-references).
+- `new Foo(` shows the constructor's inputs.
+
+## Blocks or Code scripts
+
+Each script file is written one way: Blocks or Code. It opens in that view. **View › Script View › Convert Script to Code** (or **to Blocks**) changes it, also from the script's menu in Files. Code converts to Blocks only when all of it reads; otherwise the command says which line doesn't.
+
+**View Selection in Blocks** and **View Selection in Code** jump to the same place in the other view. The block menu's **View Code** does the same from a block.
+
+## While running and debugging
+
+The line that's running is highlighted. Breakpoints show in the gutter, and stepping in the debugger follows the code.
+
+<Planned title="Text-first projects and more">
+- **Text-first projects** that never open blocks, in 1.x.
+- **Declarations for the scene**, so a script type-checks outside Sprocket: each node as its type, with its public script variables.
+- **Problems for the whole project**, without opening each script.
+</Planned>

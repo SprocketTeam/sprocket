@@ -1,0 +1,56 @@
+---
+title: Performance
+description: Measure how smoothly a game runs, and stop scripts that never pause.
+---
+
+## Show FPS
+
+Turn on **Show FPS** in the Game view's toolbar, or **Settings › Run › Show FPS**. While a game runs, a meter in the top left corner of the Game view (and of the fullscreen runner) shows three numbers, updated twice a second:
+
+```txt
+60 FPS / 18.2 ms frame / 1.4 ms step
+```
+
+- **FPS**: frames shown per second. 60 is smooth on most screens.
+- **frame**: the slowest frame in the last half second, in milliseconds. At 60 FPS a frame has 16.7 ms; a much bigger number is a stutter you can see.
+- **step**: the slowest game step, the time your scripts and the engine took to move everything forward one frame. If it's close to the frame time, your scripts are the slow part; if it's small, drawing is.
+
+The meter only shows for 2D scenes, while the game is running.
+
+<Callout type="info">
+  Measure with the Game view in front. A browser slows down pages and tabs you can't see, so a
+  hidden view reads low.
+</Callout>
+
+## Find the slow script
+
+**Performance**, in **View › Open View › Devtools**, shows how long each of the last 120 frames' steps took, with a line at 16.7 ms, the time a frame has at 60 FPS. Under it are the scripts, slowest first:
+
+- **Status**: Running if any of its blocks ran in those frames, or Idle.
+- **Nodes**: how many nodes run it, counting clones.
+- **Average** and **Slowest**: the time all of those nodes took together in a frame. A signal's receiver counts for its script, not for the one that sent it.
+
+## Runaway scripts
+
+A loop that never waits would freeze the studio, so Sprocket stops a script that:
+
+- runs 100,000 steps without pausing in one frame, or
+- nests 500 calls deep (a function that calls itself with no way out),
+
+and allows at most 300 clones and 100 sounds at once. The error shows in Console with a link to the block.
+
+When one frame takes two seconds or more for another reason, the game pauses at its slowest script, and the [Debugger](/studio-tools/debugger) shows where. Pick Continue to go on.
+
+To run without these limits, turn off **Settings › Run › Stop Runaway Scripts**. It takes effect on the next Run. With it off, a loop that never pauses freezes Sprocket until you reload the page.
+
+## Frame rate cap
+
+**Project Settings › maxFrameRate** is the most frames the project runs a second, 10 or more. Empty runs as many as the screen shows. With it set, Show FPS counts the frames the game ran.
+
+## While paused
+
+When the [Debugger](/studio-tools/debugger) pauses a script, the whole game stops moving, so frame times while paused don't mean anything.
+
+<Planned title="Many sprites">
+  - Hundreds of sprites (bullets, enemies, particles) from one prefab without slowing down, measured with Show FPS.
+</Planned>

@@ -1,0 +1,7 @@
+{
+  "title": "Studio",
+  "root": true,
+  "description": "The editor, running, and sharing your work",
+  "icon": "studio",
+  "pages": ["../get-started", "../studio", "../studio-tools", "(share)", "../desktop"]
+}

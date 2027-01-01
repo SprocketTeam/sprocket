@@ -1,0 +1,90 @@
+---
+title: Reload while you work
+description: Serve your extension locally and see each save in the studio.
+---
+
+A file import keeps the code it was imported with. To pick up changes as you save, serve the file and import it by URL.
+
+## Set it up
+
+The studio is another site than your computer, so your server has to send the header `Access-Control-Allow-Origin: *` (CORS). Many static servers have an option for it.
+
+<Steps>
+<Step>
+Serve the folder that has your extension:
+
+```sh tab="Node.js"
+npx serve --cors --listen 8080
+```
+
+```py tab="Python"
+# Save this as serve.py, and run: python3 serve.py
+from http.server import HTTPServer, SimpleHTTPRequestHandler
+
+class Handler(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        super().end_headers()
+
+HTTPServer(("localhost", 8080), Handler).serve_forever()
+```
+
+</Step>
+<Step>
+Turn on **Settings › Danger Zone › Allow Outside Extensions**. URLs from other sites are off by default, and `localhost:8080` is another site.
+</Step>
+<Step>
+Import `http://localhost:8080/shout.js` with **Extensions › Import › From URL…**. If your browser asks whether the studio can reach your local network, allow it.
+</Step>
+<Step>
+Right-click it in the Extensions list and turn on **Auto-Update**.
+</Step>
+</Steps>
+
+If you use a bundler, let it watch your files and write the bundle into that folder.
+
+## What happens on save
+
+For a URL on your computer, the studio fetches it every second and a half while the tab is showing. For other sites, it fetches it every 10 minutes.
+
+- **Only the code changed**: the new code swaps in place. Blocks already in a project run it next time.
+- **The manifest changed** (a new block, for example): the update goes in with what you allowed before. If it asks for a new permission, site, or extension, the review opens first.
+- **It couldn't be reloaded** (a syntax error, the server is down): the extension keeps running its last code, and its **Activity** tab says why, once per error.
+
+**Update**, on the extension's page, does this once. **Reload** starts the code you have again, without downloading it. Extensions imported from a file have neither Update nor Auto-Update.
+
+## Find what went wrong
+
+- **The import dialog** says why a file can't be imported: a bad `id`, a contribution without its permission, too many blocks.
+- **Activity**, on the extension's page, lists what it did (blocks run, sites reached, storage used) and what was blocked, with the permission behind it.
+- **Logs**, in **View › Open View › Devtools**, lists what every extension did, their errors, and what you write with [`Sprocket.log`](/extensions/studio-interface#logs).
+- **Contributions**, on the same page, lists everything it adds.
+- **A behavior that throws** stops its script with the error's message, like any runtime error in the app.
+- **A call without its permission** fails with "This extension isn't allowed to … Allow … in its Permissions."
+
+## Internal tools
+
+Two panels have similar names:
+
+| Panel | Who has it | What an extension adds |
+| ----- | ---------- | ---------------------- |
+| **Devtools**, a built-in extension in the bottom bar | Everyone | [Tabs](/extensions/studio-interface#devtools-tabs), with a panel whose `location` is `devtools` |
+| [**Sprocket Devtools**](/development/devtools), a tab in TanStack Devtools | Only people who run the studio from source | Buttons, with `contributes.devtools` |
+
+`contributes.devtools` adds buttons to the **Extensions** tab of Sprocket Devtools, not to the Devtools extension. Each one runs the command with the same `id`. Use them for things you need only while you run the studio from source, like filling a project with test data. Register the command as usual:
+
+```ts
+Sprocket.register({
+  // …
+  permissions: ["commands"],
+  contributes: {
+    devtools: [{ id: "fill", title: "Fill with test data", detail: "Adds 50 rows to the list." }],
+  },
+});
+
+Sprocket.commands.register("fill", async () => {
+  // …
+});
+```
+
+People who use your extension never see these buttons, not even on its page. A button with a `when` clause is disabled while it doesn't hold, and its `disabledWhy` says why on hover. They need the `commands` permission. An extension can have up to 10, besides its 20 commands.

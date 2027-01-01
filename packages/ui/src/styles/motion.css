@@ -1,0 +1,446 @@
+:root {
+  --motion-exit: 140ms;
+  --motion-enter: 200ms;
+  --motion-tooltip: 120ms;
+  --motion-hover: 100ms;
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-shift: 0.25rem;
+}
+
+@utility motion-hover {
+  transition-property:
+    color, background-color, border-color, outline-color, fill, stroke, box-shadow, opacity;
+  transition-duration: var(--motion-hover);
+  transition-timing-function: var(--motion-ease);
+}
+
+/* The dots of a cut-off label come and go only while the sidebar is wide, not on every frame of the way. */
+@utility sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    opacity var(--sidebar-motion) var(--motion-ease-out),
+    text-overflow 0s var(--sidebar-motion) allow-discrete;
+
+  [data-collapsible="icon"] & {
+    opacity: 0;
+    text-overflow: clip;
+    transition-delay: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* Rows of a sortable list, gliding to their new places. */
+@utility motion-reorder {
+  transition: translate var(--motion-enter) var(--motion-ease-out);
+}
+
+/* Exits are keyframe animations: WebKit can start a transition from 0ms too late, and the popup is then removed at once. */
+@utility motion-popup {
+  &[data-ending-style] {
+    animation: sp-fade-out var(--motion-exit) var(--motion-ease-out) forwards;
+  }
+  /* Moving between menubar menus swaps them at once; only leaving the menubar fades. */
+  &[data-instant="group"][data-ending-style] {
+    animation: none;
+  }
+}
+
+@utility motion-popup-fade {
+  &[data-ending-style] {
+    animation: sp-fade-out var(--motion-exit) var(--motion-ease-out) forwards;
+  }
+  &[data-instant="group"][data-ending-style] {
+    animation: none;
+  }
+}
+
+/* Enter and exit are keyframe animations: a starting-style transition made WebKit play enter twice, and Instant Highlights drops opacity transitions. */
+@utility motion-dialog {
+  &[data-ending-style] {
+    animation: sp-dialog-out var(--motion-exit) var(--motion-ease-out) forwards;
+  }
+}
+
+@utility motion-drawer {
+  &[data-ending-style] {
+    animation: sp-drawer-out calc(var(--motion-exit) + 40ms) var(--motion-ease-out) forwards;
+  }
+  &[data-side="left"] {
+    --sp-drawer-to: -2.5rem 0;
+  }
+  &[data-side="right"] {
+    --sp-drawer-to: 2.5rem 0;
+  }
+  &[data-side="top"] {
+    --sp-drawer-to: 0 -2.5rem;
+  }
+  &[data-side="bottom"] {
+    --sp-drawer-to: 0 2.5rem;
+  }
+}
+
+@utility motion-tooltip {
+  transition-property: opacity, scale;
+  transition-duration: var(--motion-tooltip);
+  transition-timing-function: var(--motion-ease-out);
+
+  &[data-starting-style] {
+    opacity: 0;
+    scale: 0.9;
+  }
+  &[data-ending-style] {
+    animation: sp-zoom-out var(--motion-tooltip) var(--motion-ease-out) forwards;
+  }
+  &[data-instant] {
+    transition-duration: 0ms;
+    animation: none;
+  }
+}
+
+@utility motion-backdrop {
+  &[data-ending-style] {
+    animation: sp-fade-out var(--motion-exit) var(--motion-ease-out) forwards;
+  }
+}
+
+@utility motion-fade {
+  transition-property: opacity;
+  transition-duration: 0ms;
+
+  &[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--motion-exit);
+  }
+}
+
+@utility motion-instant {
+  &,
+  &[data-ending-style] {
+    transition-duration: 0ms !important;
+    animation: none !important;
+  }
+}
+
+@utility motion-collapse {
+  height: var(--collapsible-panel-height);
+  overflow: hidden;
+  transition-property: height;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+
+  &:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: calc(var(--motion-exit) + 60ms);
+  }
+}
+
+/* Grows from nothing to fit its one child, across (x) or down (y), with no measuring: add
+   motion-revealed (often through a variant, like group-hover/x:motion-revealed) to show it. */
+@utility motion-reveal-x {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition-property: grid-template-columns, opacity;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+  & > * {
+    min-width: 0;
+    overflow: hidden;
+  }
+}
+
+@utility motion-reveal-y {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition-property: grid-template-rows, opacity;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+  & > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@utility motion-revealed {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* On a resizable group while a panel is opened or closed by a click, not while dragging. */
+@utility motion-panels {
+  & > [data-panel] {
+    transition-property: flex-grow;
+    transition-duration: var(--motion-enter);
+    transition-timing-function: var(--motion-ease-out);
+  }
+}
+
+/* Enter plays as a keyframe animation, so dialogs mounted already open (no data-starting-style) still animate in. */
+@keyframes sp-dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+@keyframes sp-dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@keyframes sp-drawer-out {
+  to {
+    opacity: 0;
+    translate: var(--sp-drawer-to, 0 0);
+  }
+}
+
+@keyframes sp-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-zoom-out {
+  to {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@keyframes sp-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-drawer-in {
+  from {
+    opacity: 0;
+    translate: var(--sp-drawer-from, 0 0);
+  }
+}
+
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] {
+  animation: sp-dialog-in var(--motion-enter) var(--motion-ease-out);
+}
+
+/* A dialog steps back while another is open over it. */
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+  transition: scale var(--motion-enter) var(--motion-ease-out);
+  &[data-nested-open] {
+    scale: calc(1 - 0.05 * min(var(--dialog-stack, 1), 3));
+  }
+}
+:is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"])[data-nested] {
+  background-color: rgb(0 0 0 / 0.5);
+  backdrop-filter: none;
+}
+
+/* Its first content is still loading (DialogLoading): the enter animation starts when it's ready.
+   Not visibility: hidden, because the focus has to be inside for Escape to work. */
+:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-waiting] {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+
+[data-slot="dialog-waiting"] {
+  animation: sp-fade-in var(--motion-enter) 400ms both;
+}
+
+:is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"])[data-open] {
+  animation: sp-fade-in var(--motion-enter);
+}
+
+[data-sheet][data-open] {
+  animation: sp-drawer-in calc(var(--motion-enter) + 60ms) var(--motion-ease-out);
+  &[data-side="left"] {
+    --sp-drawer-from: -2.5rem 0;
+  }
+  &[data-side="right"] {
+    --sp-drawer-from: 2.5rem 0;
+  }
+  &[data-side="top"] {
+    --sp-drawer-from: 0 -2.5rem;
+  }
+  &[data-side="bottom"] {
+    --sp-drawer-from: 0 2.5rem;
+  }
+}
+
+/* WebKit (the desktop app) redraws a full-window backdrop blur every frame, so its fades stutter. */
+:root[data-desktop] :is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) {
+  backdrop-filter: none !important;
+}
+
+/* Pages in a dialog or menu. The old one is a copy that plays its exit, and both move by their own width. */
+[data-slot="pages"] {
+  position: relative;
+  --pages-toward: 1;
+  &[data-motion="back"] {
+    --pages-toward: -1;
+  }
+  &[data-motion] {
+    overflow: clip;
+    width: var(--pages-width);
+    height: var(--pages-height);
+    & > [data-slot="pages-page"] {
+      width: var(--page-width);
+      animation: sp-page-in var(--motion-enter) var(--motion-ease-out) both;
+    }
+  }
+  &[data-moving] {
+    transition-property: width, height;
+    transition-duration: var(--motion-enter);
+    transition-timing-function: var(--motion-ease-out);
+  }
+  &[data-motion="fade"] > [data-slot="pages-page"] {
+    animation-name: sp-fade-in;
+  }
+}
+[data-slot="pages-old"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  & > * {
+    position: absolute;
+    margin: 0;
+  }
+  & > [data-ending-style] {
+    animation: sp-page-out var(--motion-enter) var(--motion-ease-out) forwards;
+  }
+  [data-motion="fade"] > & > [data-ending-style] {
+    animation-name: sp-fade-out;
+  }
+}
+
+@keyframes sp-page-in {
+  from {
+    translate: calc((100% + 0.5rem) * var(--pages-toward)) 0;
+  }
+}
+
+@keyframes sp-page-out {
+  to {
+    translate: calc((100% + 0.5rem) * var(--pages-toward) * -1) 0;
+  }
+}
+
+/* A submenu that takes over a sheet comes in from the side, like a page. */
+[data-presentation="sheet"][data-nested][data-open] {
+  animation: sp-submenu-in var(--motion-enter) var(--motion-ease-out);
+}
+
+@keyframes sp-submenu-in {
+  from {
+    opacity: 0;
+    translate: 40% 0;
+  }
+}
+
+/* Default tabs: the active tab's background slides to the newly picked one. */
+[data-slot="tabs-indicator"] {
+  position: absolute;
+  z-index: 0;
+  left: var(--active-tab-left);
+  top: var(--active-tab-top);
+  width: var(--active-tab-width);
+  height: var(--active-tab-height);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  transition-property: left, top, width, height;
+  transition-duration: var(--motion-enter);
+  transition-timing-function: var(--motion-ease-out);
+}
+/* In light themes the indicator's background can match what's around it, so it gets an edge. */
+[data-slot="tabs-list"]:is([data-variant="default"], [data-variant="plain"])
+  > [data-slot="tabs-indicator"] {
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 2px rgb(0 0 0 / 0.06);
+}
+.dark
+  [data-slot="tabs-list"]:is([data-variant="default"], [data-variant="plain"])
+  > [data-slot="tabs-indicator"] {
+  box-shadow: none;
+}
+/* Line tabs: the underline slides instead. */
+[data-slot="tabs-list"][data-variant="line"] > [data-slot="tabs-indicator"] {
+  border-radius: 0;
+  background: var(--fg);
+}
+[data-slot="tabs-list"][data-variant="line"]
+  > [data-slot="tabs-indicator"]:not([data-orientation="vertical"]) {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+}
+[data-slot="tabs-list"][data-variant="line"]
+  > [data-slot="tabs-indicator"][data-orientation="vertical"] {
+  left: calc(var(--active-tab-left) + var(--active-tab-width) + 2px);
+  width: 2px;
+}
+[data-slot="tabs-list"]:is([data-variant="default"], [data-variant="plain"])
+  > [data-slot="tabs-tab"]:not([data-selected]):hover {
+  background: color-mix(in oklab, var(--background) 50%, transparent);
+}
+
+/* Pages that set data-motion (the studio) decide for themselves; others follow the system. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) *:not(.animate-spin),
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion="reduce"] *:not(.animate-spin),
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* A panel's exit counts a panel mounted open as animating whenever animation-duration isn't zero. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) [data-slot="collapsible-panel"] {
+    animation-duration: 0s !important;
+  }
+}
+:root[data-motion="reduce"] [data-slot="collapsible-panel"] {
+  animation-duration: 0s !important;
+}
+
+/* What a jump landed on (`lib/spotlight.ts`). Without motion it only goes away. */
+[data-spotlight] {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 999px color-mix(in oklab, var(--primary) 18%, transparent) inset;
+  animation: sp-spotlight 1900ms var(--motion-ease);
+}
+@keyframes sp-spotlight {
+  60% {
+    box-shadow: 0 0 0 999px color-mix(in oklab, var(--primary) 18%, transparent) inset;
+  }
+  to {
+    box-shadow: 0 0 0 999px transparent inset;
+  }
+}

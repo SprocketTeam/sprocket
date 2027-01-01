@@ -1,0 +1,87 @@
+---
+title: Publishing
+description: Share an extension, and how Sprocket-hosted extensions work.
+---
+
+An extension is shared as a file or a URL.
+
+## From a URL
+
+Put the `.ts` or `.js` file anywhere that serves it over https and share the URL. The host has to send `Access-Control-Allow-Origin: *`, as GitHub Pages does, or the studio can't download it. People import it with **Extensions › Import › From URL…**.
+
+- URLs from other sites need **Settings › Danger Zone › Allow Outside Extensions**, and the extension shows as **Untrusted**.
+- The studio keeps the code it imported. **Update**, on the extension's page, downloads it again, and **Auto-Update** does that every 10 minutes. The new version goes in with what the person allowed before. If it asks for a new permission, site, or extension, they review it first.
+- The `id` can't change. A file with a new `id` is a new extension.
+- Bump `version` with each release. Importing an older version over a newer one warns first.
+
+## As a file
+
+Share the file itself. People import it with **Import › From File…**, which works even with outside extensions off. A file import doesn't update: importing a newer file replaces it, after the same review.
+
+## Its page
+
+Each extension has a page in the studio with **Details**, **Contributions**, **Permissions**, **Changelog**, and **Activity** tabs, and a side column with its id, version, where it was installed from, its size, and when it was installed and updated. Details shows:
+
+- `readme`: Markdown written in the manifest.
+- Or `repository`: a GitHub URL. Without a `readme`, the page shows that repository's `README.md`. The page also links to the repository.
+- `name`, `publisher`, `description`, `version`, and `color` (also the color of its blocks).
+
+`changelog` is Markdown listing what changed in each version, newest first. The Changelog tab shows only when there is one:
+
+```ts
+changelog: `## 1.1.0
+
+- Adds the "wait until" block.
+
+## 1.0.0
+
+- First release.`,
+```
+
+`platforms` limits where it can be imported: `["web"]`, `["desktop"]`, or both when left out.
+
+## Dependencies
+
+If your extension needs another one, list it in `dependencies`:
+
+```ts
+dependencies: [
+  { id: "you.shapes", version: "^1.2.0", source: "./shapes.js" },
+  { id: "you.sounds", version: ">=1.0.0", source: "https://example.com/sounds.js", optional: true },
+],
+```
+
+| Field      | What it is                                                                                                  |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| `id`       | The other extension's id                                                                                    |
+| `version`  | The versions that work: `1.2.0` (only that one), `^1.2.0`, `~1.2.0`, or `>=1.2.0`                           |
+| `source`   | An `https://` URL, or a path from your extension's URL. One that comes with Sprocket, like Networking, doesn't need one |
+| `optional` | `true` if your extension works without it                                                                   |
+
+The review shows each one with its permissions, and installs the required ones after the person agrees. Optional ones have a checkbox that starts off. If a required one can't be downloaded, or its version doesn't fit, your extension can't be installed until that's fixed.
+
+A path works only when your extension is imported from a URL, because a file from the computer has no address.
+
+## Sprocket-hosted extensions
+
+An extension served from the studio's own site (`studio.sprocket.ethen.net/extensions/…`) is trusted: Sprocket reviewed it and ships it with the studio, whoever wrote it. It still runs in the sandbox and still asks for every permission. A trusted extension has no badge, and it:
+
+- Can be imported with outside extensions off, since it isn't from another site.
+- Can be added to a project in one step from the block search.
+- Can be updated when Sprocket ships a new version of the file.
+
+### Submit yours
+
+Go to [Submit an extension](https://sprocket.ethen.net/extensions/submit), or press **Submit an Extension…** in the Command Palette. You need an account with a verified email. Send:
+
+- The https address of its `.ts` or `.js` file.
+- Where its source code is.
+- What it does, and why it needs each permission.
+
+Someone at Sprocket reads the code before answering. The answer shows on the same page. You can have 3 extensions waiting at a time, and withdraw one while it waits.
+
+<Planned title="A gallery">
+  - An extension gallery in the studio, where people find and install extensions. - Update notices:
+  the Extensions view and an extension's page show "v1.3.0 available" when the gallery has a newer
+  version.
+</Planned>

@@ -1,0 +1,51 @@
+---
+title: Scene and project settings
+description: Each scene's title and background, and the project's screen size, layers, audio buses and main scene.
+---
+
+Settings live outside the node tree: each scene has its own, and the project has Project Settings.
+
+## Scene settings
+
+Right-click a scene › **Page Settings** (**Scene Settings** for a 2D scene), or **Scene › Page Settings** for the one you're editing. Clicking a scene in Files shows them in the Inspector too.
+
+| Setting      | Page                                     | 2D scene                                  |
+| ------------ | ---------------------------------------- | ----------------------------------------- |
+| `title`      | The title in the browser tab while it shows | The same                               |
+| `background` | The color behind the page (white)        | The color behind sprites (dark slate)     |
+| Transition   | —                                        | How it comes in when a script changes to it. See [Transitions](/scenes/transitions). |
+
+A new scene saves no settings until you change one, so its background follows what its root makes it.
+
+## Project Settings
+
+**Scene › Project Settings** opens them in the Inspector.
+
+| Setting   | Default                            | What it does                                                                                |
+| --------- | ---------------------------------- | ------------------------------------------------------------------------------------------- |
+| `width`   | 480                                | The width of 2D scenes' screen, in game pixels.                                             |
+| `height`  | 360                                | The height of 2D scenes' screen, in game pixels.                                            |
+| `stretch` | `keep`                             | `keep`: the same size, scaled to fit, with bars around it. `expand`: it grows to fill the screen. |
+| `wholeScale` | off | Scale the screen only by whole numbers, for pixel art. |
+| `smoothing` | on | Smooth pictures when they're scaled up. Off keeps their pixels sharp. |
+| `maxFrameRate` | no limit | The most frames the project runs a second, 10 or more. |
+| `layers`  | Background, Default, Foreground    | The draw layers of 2D scenes, bottom first. A node on a layer that's gone is on Default. |
+| `collisionLayers` | Default, Player, Enemies, Walls | The layers a Collider can be on and hit. See [Collisions](/games/collisions#collision-layers). |
+| `buses`   | Master, Music, Effects             | The audio buses sounds play through. The Mixer panel shows them as strips.                  |
+
+The App details and App window sections are for exports: the name, icon, colors, and more. See [Exporting](/studio-tools/exporting#app-details).
+
+The **Advanced** section changes how the project runs, in the studio and in exports. Server scripts keep their own time.
+
+| Setting | Default | What it does |
+| ------- | ------- | ------------ |
+| `gameSpeed` | 1 | How fast time passes, from 0.1 to 4. 2 is twice as fast. Sounds keep their speed. |
+| `ticksPerFrame` | 1 | How many times scripts and physics run in each frame, from 1 to 8. More makes fast things collide more exactly, and loops go around more often. |
+
+Pages don't use the screen size: they're responsive and fill the view. A `Canvas` on a page has its own size.
+
+## The main scene
+
+The main scene (or main file) is what Run starts. Set it with right-click › **Set as Main Page** (**Set as Main Scene**), or **Set as Main File** on a script. With no main set, the first scene is main. A prefab can't be main.
+
+If the project has a main file, Run starts the file instead. Adding a first scene to such a project leaves the file main.

@@ -1,0 +1,75 @@
+---
+title: Sprocket Devtools
+description: A panel for people working on Sprocket's own code.
+---
+
+Sprocket Devtools is for working on the studio itself, not on your projects. It only exists when you run the studio from source with `vp dev`. The studio on the web and the desktop app don't have it.
+
+<Callout title="Not the Devtools extension">
+  **Devtools**, in **View › Open View**, is a built-in extension that everyone has. It shows what a project or an extension does while it runs: Logs, Performance, and [tabs from extensions](/extensions/studio-interface#devtools-tabs).
+</Callout>
+
+## Open it
+
+<Steps>
+<Step>
+
+Start the studio from the repository root:
+
+```bash
+vpr studio#dev
+```
+
+</Step>
+<Step>
+
+Open `localhost:3001` and click the TanStack Devtools button on the right edge of the window.
+
+</Step>
+<Step>
+
+Pick the **Sprocket** tab. The same panel has tabs for TanStack Router, Form, Hotkeys, and Pacer.
+
+</Step>
+</Steps>
+
+The header has the tabs, the open project's name, **Open in a phone-sized window** (390 × 844), **Pause updates**, and **Reload**. In a narrow window, the tabs are a list.
+
+**Pause updates** holds hot updates while you try something: a banner says **Updates paused**, and **Resume and Reload** applies the code changes that came in meanwhile. Your project isn't affected.
+
+## Tabs
+
+| Tab               | What it shows                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Overview**      | **Load forever** to test the loading screen; counts of scenes, nodes, blocks, and problems; whether the project is playing, what's showing, scripts running, and clones; how much this browser stores; and [flags](#flags). |
+| **Session**       | **Live values** of every node while the project plays, filtered by name, with a button to send each of a node's signals. **Events** logs runs, stops, signals, and checks.                                          |
+| **Blocks**        | The active block canvas and what has focus, where **Insert Block** would put a block, and a **Search lab** to try the insert menu's search.                                                                        |
+| **Workspace**     | The open workspace (your project or an extension's, like a lesson), the panels it asks for, and switches to override them; contribution points of running extensions.                                              |
+| **Storage**       | Every `localStorage` key, grouped (project data, projects, recovery snapshots, layouts, settings, extensions), to read or delete, and [ways to start over](#start-over).                                                                                 |
+| **Errors**        | **Crash** any panel, a block canvas, the title bar, or the whole editor area to see its fallback, plus errors outside a boundary; preview a missing stylesheet.                                                     |
+| **Notifications** | Send a test notification of each kind, with a title, detail, source, and an action.                                                                                                                                 |
+| **Extensions**    | The Devtools extension's tabs, and the buttons that extensions add with [`contributes.devtools`](/extensions/develop#internal-tools), like Academy's Auto-solve.                                                                                                                                       |
+
+## Start over
+
+These are in **Storage**, and each one asks for a second press:
+
+- **Fresh Start** deletes what the browser saved for this address.
+- **Wipe Local Database (Miniflare)** deletes what this app's dev server keeps, then restarts it. In the studio, that's local cloud projects and lessons, so run `vp run lessons:local` after it. In the site's panel, it's every local account.
+- **Wipe My Local Account** deletes the account you're signed in to on `localhost:3000`, with its projects.
+
+The last two only work on `localhost`, and never change production.
+
+## Flags
+
+Flags switch on unfinished work and conveniences, and are always off outside `vp dev`. Turn them on in **Overview**:
+
+- **Keep work across reloads**: when a code change reloads the page, save the project, skip the leave prompt, and bring back undo history and the selection.
+- **Override workspace views**: in an extension's workspace (like a lesson), use the switches in **Workspace** instead of the views it asks for.
+
+To add one, add it to `apps/studio/src/devtools/flags.ts` and read it with `devFlag` or `useDevFlag`.
+
+<Callout type="info">
+  Any desktop app, bundled or not, has **Open Web Inspector** in the command palette: the system web
+  view's inspector, like a browser's devtools.
+</Callout>

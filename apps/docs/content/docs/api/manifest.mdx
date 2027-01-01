@@ -1,0 +1,56 @@
+---
+title: Manifest
+description: What Sprocket.register() takes.
+---
+
+`Sprocket.register(definition)` takes an `ExtensionDefinition`: the manifest below plus `behaviors`, how each block runs (see [Blocks](/api/blocks#blockbehavior)). Call it once.
+
+## ExtensionManifest
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="ExtensionManifest" />
+
+## Contributions
+
+Everything an extension adds. Each kind needs its permission; other keys add items to a contribution point another extension defines.
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="Contributions" />
+
+## ContributionPoint
+
+A kind of contribution an extension defines for others to fill. Others list items under `contributes[id]` and ask for the `id` permission; the studio checks each item against `schema`.
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="ContributionPoint" />
+
+A guide is in [Contribution points](/extensions/contribution-points).
+
+The schema is a small part of JSON Schema: `type`, `properties`, `required`, `additionalProperties: false`, `items`, `minItems`/`maxItems`, `minLength`/`maxLength`, `minimum`/`maximum`, `enum`, `const`, `oneOf`, `anyOf`, `not`, `contains`, plus `maxSize` and `errorMessage`. There's no `pattern` or `$ref`. Every item needs a text `id`.
+
+## PointContribution
+
+What `Sprocket.contributions.get(point)` returns for each extension that adds to it.
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="PointContribution" />
+
+## Permissions
+
+`permissions` holds core permissions or contribution point ids. See [Permissions and the sandbox](/extensions/permissions) for what each one allows.
+
+```ts
+type CorePermission =
+  | "blocks"
+  | "commands"
+  | "statusBar"
+  | "panels"
+  | "themes"
+  | "variables"
+  | "keyboard"
+  | "timers"
+  | "network"
+  | "storage"
+  | "clipboard"
+  | "notifications"
+  | "testing"
+  | "workspaces"
+  | "sourceControl"
+  | "account";
+```

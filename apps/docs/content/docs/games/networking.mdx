@@ -1,0 +1,287 @@
+---
+title: Networking
+description: Web requests, connections to a server, and rooms, on Sprocket's server or your own.
+---
+
+The **Networking** extension gets things from the web, talks to a server, and puts players in a room together. Add it from the Extensions panel. It works in the studio, in the desktop app, and in exported pages, and it needs the internet.
+
+## Web requests
+
+```ts
+const answer = await fetchText("https://example.com/scores.json");
+if (requestProblem() === "") {
+  BestLabel.text = jsonValue(answer, "best.name", "Nobody");
+}
+```
+
+| Block                                  | In code                            | What it does                                                 |
+| -------------------------------------- | ---------------------------------- | ------------------------------------------------------------ |
+| text from `url`                        | `await fetchText(url)`             | Downloads a page or file                                     |
+| send `text` to `url` and get response  | `await sendText(text, url)`        | Posts text, or JSON when the text is JSON                    |
+| request problem                        | `requestProblem()`                 | Why the last request didn't work, or empty text              |
+| request status                         | `requestStatus()`                  | A code like 200 or 404, or 0 when nothing answered           |
+| `path` in JSON `text` default `default`   | `jsonValue(text, path, default)` | One value, by a path like `player.items.0.name`              |
+| this device is online                  | `isOnline()`                       | Whether this device is on a network                          |
+| when this device goes `offline`        | `onOnlineChange("offline", …)`     | Runs when the network drops, or comes back with `online`     |
+
+Many sites don't allow requests from other sites (this is called CORS), and then the request problem says the site couldn't be reached. A request never sends your cookies, so it can't act as you on a site where you're signed in. An answer can be up to 1 MB and has 15 seconds to arrive.
+
+Never put a password or a secret key in a project, because anyone who opens it can read them.
+
+## Connections
+
+A connection stays open, so the server can send text at any time. The address starts with `wss://`.
+
+| Block                             | In code                      | What it does                                                  |
+| --------------------------------- | ---------------------------- | ------------------------------------------------------------- |
+| connect to `url`                  | `await connectTo(url)`       | Opens a WebSocket, or sets the connection problem             |
+| send `text` over the connection   | `sendOver(text)`             | Does nothing without an open connection                       |
+| close the connection              | `disconnect()`               | Closes it                                                     |
+| connected to a server             | `connected()`                | Whether it's open                                             |
+| connection problem                | `connectionProblem()`        | Why it didn't open, or that it closed                         |
+| when the connection gets a message | `onConnectionMessage(…)`    | Runs for each text the server sends                           |
+| message from the connection       | `connectionMessage()`        | The last text the server sent                                 |
+| when the connection closes        | `onConnectionClose(…)`       | Runs when the server ends it or it drops                      |
+
+A project has one connection at a time. It doesn't reconnect on its own.
+
+## How a room works
+
+A room is for playing with people you give a code to, or with anyone who plays your game when it's a [public room](#public-rooms). For games where no player is in charge, use a [match](/games/matches).
+
+One player makes the room and gets a code, and the others join with it. To start from a finished game, pick **Multiplayer Game** in **File › New Project** (see [how it's built](/games/project-templates#multiplayer-game)).
+
+- Everyone gets a **player number**, counting from 1. It stays the same if their connection drops and comes back.
+- Each player **shares** what only they decide, like where they are.
+- One player is the **host**. Only the host sets the room's values and the players' values, like the timer and the score.
+- If the host leaves or hides the game's tab, another player becomes the host. Everyone has the same values, so the new host carries on from there.
+
+Give each job to one side. A player's own script moves their character and shares its position. One script starts with "if I am not the host, stop", and decides everything else.
+
+## Room blocks
+
+| Block                                   | In code                                | What it does                                                |
+| --------------------------------------- | -------------------------------------- | ----------------------------------------------------------- |
+| create room as `name`                   | `await createRoom(name)`               | Makes a room and joins it                                   |
+| join room `code` as `name`              | `await joinRoom(code, name)`           | Joins a room, or sets the room problem                      |
+| leave room                              | `leaveRoom()`                          | Gives up the player number                                  |
+| in a room                               | `inRoom()`                             | Also true while reconnecting                                |
+| reconnecting to the room                | `reconnecting()`                       | The connection dropped and is coming back                   |
+| room problem                            | `roomProblem()`                        | Why joining failed or the room was lost, or empty text      |
+| room code                               | `roomCode()`                           | The code others type                                        |
+| my player number                        | `myNumber()`                           | From 1, or 0 without a room                                 |
+| I am the host                           | `isHost()`                             | Whether this player decides                                 |
+| host's player number                    | `hostNumber()`                         | Who the host is                                             |
+| number of players                       | `playerCount()`                        | How many are here now                                       |
+| player `n` is in the room               | `playerHere(n)`                        | Whether that number is taken now                            |
+| name of player `n`                      | `playerName(n)`                        | Their name                                                  |
+| share `value` as my `key`               | `share(key, value)`                    | Shows everyone a value of yours                             |
+| `key` of player `n` default `default`      | `playerValue(n, key, default)`       | What the host set on them, or what they shared              |
+| set `key` of player `n` to `value`      | `setPlayerValue(n, key, value)`        | Host only                                                   |
+| set room `key` to `value`               | `setRoomValue(key, value)`             | Host only                                                   |
+| room `key`                              | `roomValue(key)`                       | A value of the whole room, or empty text until there is one |
+| room `key` default `default`        | `roomValue(key, default)`            | The same, with your own value until there is one            |
+| room timer                              | `roomTimer()`                          | Seconds since the room opened, the same for everyone        |
+
+Values are numbers, text, and booleans. `default` is used until there is a value, and when the value is a different type.
+
+## Public rooms
+
+A room is private: only people with the code can join. A **public room** is also in a list that anyone playing your game can get. This finds a room with space, or makes one:
+
+```ts
+const codes = await publicRoomCodes();
+if (codes.length > 0) await joinRoom(codes[0], name);
+else await createPublicRoom(name);
+```
+
+| Block                             | In code                          | What it does                                                        |
+| --------------------------------- | -------------------------------- | ------------------------------------------------------------------- |
+| create public room as `name`      | `await createPublicRoom(name)`   | Makes a room that others can find, and joins it                     |
+| room is public                    | `isRoomPublic()`                 | False when the room turned out private                              |
+| codes of public rooms             | `await publicRoomCodes()`        | A list of codes, the most players first                             |
+| number of players in public room `code` | `publicRoomPlayers(code)`        | From the last list, or 0 when the room wasn't in it                 |
+| capacity of public room `code`    | `publicRoomCapacity(code)`       | How many players fit, from the last list, or 0                      |
+
+- **It needs your project's link.** The list works when people play a project you [share with a link](/support/sharing), on its page or in an embed. In the studio, in exports, and on your own server, **create public room** makes a private room and the list is empty. The Traffic tab in [Devtools](#see-whats-happening) says so.
+- **Each game has its own list.** It shows only the code, the number of players, and the capacity. Players see each other's names after they join.
+- **Full, locked, and empty rooms aren't in the list.** Lock the room when a round starts to keep new players out, and unlock it to be listed again.
+- **The list can be a little behind.** A change usually shows within 20 seconds. In a room where players come and go all the time, it can take 5 minutes. Joining can still fail because the room just filled up, so look at the room problem and try the next code.
+- **Text is checked.** In a public room, Sprocket's server doesn't pass on text with a rude word, a link, an email, a phone number, or a social account. Three numbers in one text, like `"120 340 5000"`, can look like a phone number, so share numbers as numbers.
+- **A project has up to 30 public rooms at once**, and all projects together have 100. When there's no space, the room starts private and becomes public when there is.
+- **Accounts for children can't use rooms**, public or private.
+
+Asking for the list again within 10 seconds gives the same one.
+
+## Messages
+
+A value tells players how things are now. A message tells them something happened once, like a wave, a hit, or a sound.
+
+| Block                                              | In code                          | What it does                                  |
+| -------------------------------------------------- | -------------------------------- | --------------------------------------------- |
+| send message `name` with `value` to everyone else  | `sendMessage(name, value)`       | Everyone in the room now, but not you         |
+| send message `name` with `value` to player `n`     | `sendMessageTo(n, name, value)`  | One player                                    |
+| when I get message `name`                          | `onMessage(name, …)`             | Runs for each message with that name          |
+| message's value default `default`                     | `messageValue(default)`        | What came with it                             |
+| message sender's player number                     | `messageFrom()`                  | Who sent it                                   |
+| when a player joins                                | `onPlayerJoin(…)`                | Also when they come back after a drop         |
+| when a player leaves                               | `onPlayerLeave(…)`               | Also when their connection drops              |
+| number of the player who changed                   | `changedPlayer()`                | Who last joined, left, became host, or had a value change |
+
+Read the message's value and player number at the start of the script, before anything that waits, because the next message replaces them. Messages aren't kept, so a player who joins later or is reconnecting misses them. Use a room value for anything that has to be right.
+
+## Free chat
+
+Free chat is text that a player types and other players can read. Sprocket can't check it, and some players are 13, so a project you [share with a link](/support/sharing) can't have it. It works in the studio, in the desktop app, and in exports.
+
+The Share dialog follows typed text through your scripts, from a **TextInput**, a **TextArea**, a **Combobox**, an **ask** block, or the keyboard. If the text can reach other players in a value, a message, a player ID, a connection, or text you post to a web address, the dialog shows the block that sends it. In a match, text that players send to your server script is fine if the script doesn't pass it on.
+
+These are always fine:
+
+- The name in **create room**, **join room**, and **join a match**, which Sprocket's server checks.
+- Phrases and emotes that you wrote. Send which one the player picked:
+
+```ts
+sendMessage("phrase", PhrasePicker.value);
+```
+
+- Numbers, such as a score or a position.
+- Typed text that stays in the player's own game, or that is only compared. To share a word from a list that you made, share its place in the list.
+
+## When something changes
+
+Instead of looking at a value every frame, run a script when it changes.
+
+| Block                          | In code                    | What it does                                              |
+| ------------------------------ | -------------------------- | --------------------------------------------------------- |
+| when room `key` changes        | `onRoomValue(key, …)`      | Also runs when you join and the value is already set      |
+| when `key` of a player changes | `onPlayerValue(key, …)`    | `changedPlayer()` says whose                              |
+| when the host changes          | `onHostChange(…)`          | Also runs when you join                                   |
+
+## The host's controls
+
+These do nothing for anyone but the host.
+
+| Block                   | In code           | What it does                                                        |
+| ----------------------- | ----------------- | ------------------------------------------------------------------- |
+| lock room               | `lockRoom()`      | Keeps new players out; dropped players can still come back          |
+| unlock room             | `unlockRoom()`    | Lets new players in again                                           |
+| set room size to `n`    | `setRoomSize(n)`  | Up to 8, or [your server's limit](#your-own-server); players already here stay                            |
+| remove player `n`       | `removePlayer(n)` | Takes them out; lock the room too, or they can join again           |
+| make player `n` the host | `makeHost(n)`    | Hands over the host's job                                           |
+
+**all player numbers**, `playerNumbers()`, is a list of everyone in the room, for a loop over the players.
+
+## When someone drops
+
+A connection can drop because of bad Wi-Fi or a closed laptop. The game tries to come back on its own. These blocks change what happens in the meantime. All but the first three are for the host only.
+
+| Block                                          | In code                | What it does                                                        |
+| ---------------------------------------------- | ---------------------- | ------------------------------------------------------------------- |
+| try to reconnect for `n` seconds               | `reconnectFor(n)`      | Starts at 60; 0 leaves the room at once                             |
+| player `n` is connected                        | `playerConnected(n)`   | False for a player who dropped or isn't here                        |
+| when a player's connection drops               | `onPlayerDrop(…)`      | Runs only when dropped players stay in the room                     |
+| keep dropped players in the room `true`        | `keepDropped(true)`    | They stay, with their values, instead of leaving                    |
+| keep a dropped player's place for `n` seconds  | `keepPlaces(n)`        | Starts at 30, up to 300 on Sprocket's server                        |
+| keep the empty room for `n` seconds            | `keepRoom(n)`          | Starts at 60, up to 600 on Sprocket's server                        |
+
+While a place is kept, nobody else gets that player number, and the player's values come back with them. A turn-based game can wait for someone:
+
+```ts
+if (isHost()) {
+  keepDropped(true);
+  keepPlaces(120);
+}
+```
+
+**Leave room** is different from dropping: it gives up the place at once.
+
+## Player IDs
+
+A number can go to someone new after a player leaves. An **ID** is text that belongs to one player.
+
+| Block                   | In code            | What it does                                   |
+| ----------------------- | ------------------ | ---------------------------------------------- |
+| ID of player `n`        | `playerId(n)`      | A long random ID, or the one they set          |
+| set my player ID to `id` | `setPlayerId(id)` | The ID to join with next                       |
+
+If a game sets an ID before it joins, the player can close the game, open it again on the same device, and get their number and values back while their place is kept. Save the ID in a saved variable so it's the same next time. Without an ID, closing or refreshing the game gives up the place. Someone else can't join with an ID that's in use in that room.
+
+Everyone in the room can see IDs, so don't use an email address or anything else private.
+
+## See what's happening
+
+Open **View › Open View › Devtools** while your app runs. Networking adds two tabs there:
+
+- **Connections** shows who's connected to what, with how long a message takes there and back. Below it are the players and every value they and the room have.
+- **Traffic** lists each web request and message, newest first. Messages that repeat, like a moving player's position, count up on one line.
+
+Two controls test a bad connection. **Go Offline** drops this app's connections until you press **Go Online**, so you can see your game reconnect. **Room delay** slows down everything to and from the room. While either is on, the status bar says so. Both last until you turn them off or reload the page.
+
+## Your own server
+
+Sprocket's server keeps rooms small. To go past that, run the rooms server yourself. It's one file and needs [Node.js](https://nodejs.org) 20 or newer:
+
+1. Download <a href="/rooms-server.mjs" download>rooms-server.mjs</a>.
+2. Run `node rooms-server.mjs --port 3004`.
+3. Tell the game to use it before it creates or joins a room:
+
+```ts
+setRoomServer("ws://localhost:3004");
+await createRoomWithCode("class-4b", name);
+```
+
+Everyone in a room has to use the same server.
+
+| Block                          | In code                                | What it does                                              |
+| ------------------------------ | -------------------------------------- | --------------------------------------------------------- |
+| set room server to `url`       | `setRoomServer(url)`                   | For the rooms you create or join next; empty text goes back to Sprocket's |
+| create room with code `code` as `name` | `await createRoomWithCode(code, name)` | Picks the code: up to 64 letters, numbers, dashes, and underscores |
+
+|                                | Sprocket's server | Your own server, to start with | Option           |
+| ------------------------------ | ----------------- | ------------------------------ | ---------------- |
+| Players in a room              | 8                 | 100, up to 1,000               | `--players`      |
+| Longest a place is kept        | 5 minutes         | 1 day                          | `--keep-place`   |
+| Longest an empty room is kept  | 10 minutes        | 7 days                         | `--keep-room`    |
+| Codes                          | Random            | Random or your own             |                  |
+| Which sites can connect        | Any               | Any                            | `--origin`       |
+
+- `localhost` is only your own computer. Other people on your Wi-Fi use your computer's address, like `ws://192.168.1.20:3004`.
+- A page that starts with `https://` can only use a server that starts with `wss://`, except on `localhost`. To get `wss://`, put the server on a host that adds https.
+- Rooms are kept in memory, so they end when the server stops.
+- Anyone who has the address can make rooms. `--origin https://example.com` turns away games on other sites, but a program that isn't a browser can get past it.
+- Every player's movement goes to every other player, so a room where 100 people move at once sends about 100 times more than one where 10 do.
+
+## Timers everyone agrees on
+
+Players join at different moments, so don't count down in a variable. The host stores when something ends, and everyone works out what's left:
+
+```ts
+if (isHost()) setRoomValue("endsAt", roomTimer() + 60);
+
+TimeLabel.text = String(Math.floor(roomValue("endsAt", 0) - roomTimer()));
+```
+
+## Smooth movement
+
+Changes are sent about 12 times a second, not every frame. Move other players part of the way to their shared position each frame, and they glide instead of jumping. **smooth `x` of player `n`** does it for you.
+
+## Limits
+
+- On Sprocket's server, a room has up to 8 players. [Your own server](#your-own-server) can allow more.
+- Text longer than 200 characters isn't sent. A player can have 24 keys, and a room 100.
+- Up to 20 messages go out in each send, about 12 times a second. Up to 100 wait, and more than that are dropped.
+- In a room the host's computer decides the score, so a host who changes the game can cheat. In a [match](/games/matches), the server decides.
+- Anyone with the code can join a private room, and its messages aren't checked. On your own server, names aren't either. Share a private room's code only with people you know.
+- A project that you share with a link can't have [free chat](#free-chat).
+
+<Planned>
+
+## Next
+
+- **Hidden information**: values only some players can see.
+- **Moderated chat** (13+).
+- **LAN multiplayer** in the desktop app, so classmates on one Wi-Fi can play with no internet.
+- **Shared data across players**, like a global high score table.
+
+</Planned>

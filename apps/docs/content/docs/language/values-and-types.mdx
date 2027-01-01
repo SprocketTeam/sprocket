@@ -1,0 +1,149 @@
+---
+title: Values and types
+description: Every value has a type, and mixing types is an error, never a guess.
+---
+
+Every value in Sprocket has a type, and the type checker knows each one while you edit. Mixing types is a problem you see right away, with an explanation. Sprocket never turns one type into another behind your back: `"abc" + 1` is an error, not `"abc1"`.
+
+## The types
+
+| Type                 | In blocks                 | In TypeScript        | Example                      |
+| -------------------- | ------------------------- | -------------------- | ---------------------------- |
+| Number               | `number`                  | `number`             | `3`, `-0.5`, `1e6`           |
+| Text                 | `text`                    | `string`             | `"hello"`                    |
+| Boolean              | `boolean`, hexagon blocks | `boolean`            | `true`, `false`              |
+| List                 | `list of number`          | `number[]`           | `[1, 2, 3]`                  |
+| Record               | its name, like `Goal`     | a `type` alias       | `{ name: "Run", streak: 0 }` |
+| Object               | its class's name          | its class's name     | `new Counter()`              |
+| Color                | `Color`                   | `Color` (a `string`) | `"#ff6600"`                  |
+| Image                | `Image`                   | `ImageAsset`         | `"asset:3f9c…"`              |
+| Font                 | `Font`                    | `FontAsset`          | `"asset:81ab…"`              |
+| Sound                | `Sound`                   | `SoundName`          | `"jump"`                     |
+| Scene                | `Scene`                   | `SceneName`          | `"Level 1"`                  |
+| Either of some types | `number or text`          | `number \| string`   |                              |
+| No type              | `any`                     | `any`                |                              |
+
+Numbers are one kind: whole numbers and decimals are both `number`. Text is written in double or single quotes.
+
+<Playground
+  title="Values"
+  code={`onStart(async () => {
+  let age = 14;
+  let price = 2.5;
+  let name = "Ada";
+  let ready = true;
+  let scores = [10, 25, 40];
+  console.log(name + " is " + String(age));
+  console.log(String(price * 2));
+  console.log(String(ready));
+  console.log(String(scores.length) + " scores");
+});`}
+/>
+
+## Types are worked out for you
+
+A variable's type comes from its first value, so `let age = 14` is a `number`. Give a type when the first value doesn't say enough, like an empty list or a value that can be more than one type:
+
+```ts
+let names: string[] = [];
+let answer: number | string = 42;
+```
+
+In blocks, a `let` block's type comes from the block in its slot, and a new list block's type is picked from its dropdown (`list of text`).
+
+## Converting between types
+
+Converting is something you ask for:
+
+| Block            | TypeScript  | Does                                                       |
+| ---------------- | ----------- | ---------------------------------------------------------- |
+| **() as text**   | `String(x)` | A number or boolean as text: `String(42)` is `"42"`        |
+| **() as number** | `Number(x)` | Text like `"42"` as a number; `true` is 1 and `false` is 0 |
+| **() as boolean** | `Boolean(x)` | `false` for 0 and empty text; `true` for everything else, even the text `"false"` |
+
+<Playground
+  title="Join text and numbers"
+  code={`onStart(async () => {
+  let score = 7;
+  console.log("Score: " + String(score));
+  let typed = "41";
+  console.log(String(Number(typed) + 1));
+});`}
+/>
+
+`Number` on text that isn't a number, like `Number("abc")`, stops the script with `Can't turn "abc" into a number.`
+
+## Type errors
+
+These are problems while you edit, before anything runs. The messages are the ones Sprocket shows:
+
+```ts
+let x = "abc" + 1;
+// Can't add text and a number. Join them as text with `toText`, or add them as numbers with `toNumber`.
+
+let score: number = "ten";
+// `score` has type number, but this is a text.
+
+let same = 1 == "1";
+// Can't compare a number with a text; they're never equal.
+
+let ready = true;
+let doubled = ready * 2;
+// "*" works on numbers, but got a boolean and a number.
+```
+
+`toText`, `toNumber`, and `toBoolean` are the names of **() as text**, **() as number**, and **() as boolean**; in TypeScript they're `String`, `Number`, and `Boolean`.
+
+## Either of some types
+
+A union type takes a value of any of its types: `number | string` holds a number or a text. You can store it and pass it on, but you can't use it where only one of its types fits:
+
+```ts
+let answer: number | string = 42;
+let twice = answer * 2;
+// "*" works on numbers, but got a number or text and a number.
+```
+
+A list with items of different types gets a union item type: `[1, "two"]` is a `(number | string)[]`.
+
+## No type
+
+`any` turns the checker off for a value: anything goes in, and it can be used anywhere. Errors then show up only when the script runs, so use it rarely.
+
+## Color
+
+`Color` is Sprocket's own type: text that holds a CSS color, like `"#ff6600"` or `"tomato"`. Nodes' color props use it. It's text underneath, so it prints as `string` in the TypeScript the studio exports, and text fits where a Color goes.
+
+## Image, Font, Sound, and Scene
+
+These types are for values that come from the project. Use them for a variable, a record's field, a function's input, or a class's field, and the slot gets a menu of what the project has:
+
+```ts
+type Row = {
+  picture: ImageAsset;
+  points: number;
+};
+```
+
+- `ImageAsset` and `FontAsset` hold a reference to an asset, `asset:` and its id. The id stays the same when you rename the asset. An image can also be a web address or an emoji, and empty text is no image.
+- `SoundName` is the name of a sound on a node's Audio modifier, which is what **start sound** plays.
+- `SceneName` is a scene's name, for **change scene to**. Renaming the scene renames it in your scripts.
+
+They're text underneath, so computed text fits where one goes, and each one reads as text. Python shows them as `str`. The checker looks at the text you type:
+
+```ts
+let row: Row = { picture: "asset:gone", points: 10 };
+// There's no image called `gone`.
+
+Title.horizontalAlign = "middle";
+// `horizontalAlign` can't be `middle`. It can be `left`, `center`, or `right`.
+```
+
+## No null or undefined
+
+Sprocket doesn't have `null` or `undefined` yet. Start a variable at a real value, like `0`, `""`, or `[]`:
+
+```ts
+let best = null;
+// Sprocket doesn't have `null` or `undefined` yet: use a value, like `0` or `""`.
+```

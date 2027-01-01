@@ -1,0 +1,52 @@
+---
+title: More types
+description: Nullable types, interfaces, sets and tuples.
+status: planned
+---
+
+The type system grows by adding to the program tree, its blocks and every view's printer at once. These are next.
+
+## Nullable types
+
+`string | null` for a value that may be missing, with narrowing after a check, then `??` and `?.`:
+
+```ts
+let winner: string | null = null;
+
+if (winner !== null) {
+  console.log(winner + " wins");
+}
+console.log(winner ?? "No winner yet");
+```
+
+Today Sprocket has no `null` or `undefined`: a variable starts at a real value.
+
+## Interfaces
+
+An interface names what a class can do, and `implements` promises it, so different classes fit in one list:
+
+```ts
+interface Damageable {
+  hit(amount: number): void;
+}
+
+class Crate implements Damageable {
+  private health: number = 3;
+
+  public hit(amount: number): void {
+    this.health = this.health - amount;
+  }
+}
+```
+
+## Sets
+
+`Set` as a built-in collection beside lists: items with no repeats, and a quick **contains**.
+
+## Tuples
+
+Typed tuples like `[number, string]`, so a function can return two values of different types.
+
+## More classes
+
+`super.method()` calls, `abstract` classes, `readonly` fields, and getters and setters.

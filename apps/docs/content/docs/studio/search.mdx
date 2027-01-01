@@ -1,0 +1,33 @@
+---
+title: Find and Search
+description: Find and replace in a script, or search the text of every script.
+---
+
+## Find in a script
+
+**Find** (<Kbd keys="Mod+F" />) opens a bar over the script, in Blocks or Code. It matches the script's TypeScript, and in Blocks it selects the matching block.
+
+- <Kbd keys="Enter" /> or <Kbd keys="F3" /> goes to the next match, <Kbd keys="Shift+Enter" /> to the previous one.
+- **Match case**, **Match whole word** and **Use regular expression** narrow it.
+- **This script** switches to **All scripts** to search the whole project from the same bar.
+- <Kbd keys="Escape" /> closes it.
+
+**Replace** (<Kbd keys="Mod+Alt+F" />, or the arrow beside the box) adds a second box. <Kbd keys="Enter" /> replaces one match; **Replace all** (<Kbd keys="Mod+Enter" />) replaces every one.
+
+## Search every script
+
+**Search** (<Kbd keys="Mod+Shift+F" />) in the activity bar lists every line that matches, grouped by script, with the same options and **Replace All**. Click a result to open the script there. Right-click it for Open, Copy Line and Copy Name. The arrow keys move between results, and <Kbd keys="←" /> closes a script's results.
+
+From the [command palette](/studio/command-palette), type `%` and then the text for the same search in the palette.
+
+## Settings
+
+Settings has a search box of its own. See [Settings](/studio/settings).
+
+## Find All References
+
+**Find All References** (<Kbd keys="Shift+F12" />) lists every use of a variable, function, input, or node in the **References** panel, grouped by script. It's in the right-click menu of a block and of a node in the scene tree, and in Code it uses the name at the cursor. Click a use to go to it.
+
+## Rename Symbol
+
+**Rename Symbol** (<Kbd keys="F2" />) renames the same things from any use, in Blocks or Code. Every use the References panel lists changes with it, in every script.

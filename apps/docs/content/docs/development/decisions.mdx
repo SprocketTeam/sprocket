@@ -1,0 +1,36 @@
+---
+title: Why it works this way
+description: The decisions behind Sprocket that are the most useful to know before you change something.
+---
+
+These are the decisions that new people ask about most. A comment in the code like "ADR 0043" names a record from before the repository was public.
+
+## The language
+
+- **Sprocket isn't a fork of Scratch or TurboWarp.** Typed values, records, functions that return, classes, and a debugger all change what a program is, so Sprocket has its own tree, checker, and interpreter. Blockly is only the surface.
+- **Types are strict.** `"abc" + 1` is an error while you edit, with an explanation, and never quietly `1`.
+- **Classes are a choice.** Functions, records, and lists are the usual way to write a program, and the menus don't mention classes until a script has one. A game's scripts are the exception: each one prints as a class that extends its node, as in Godot and Unity.
+- **A script sees what's near it.** It can use its own node, what's inside it, what's beside it, and what it's in, like the scope of a `let`. **Make Public** lets the whole scene use a node.
+
+## Projects
+
+- **The model is Godot's.** Scenes are trees of nodes, and the root decides what a scene is: a page, a 2D scene, or a game with a HUD.
+- **A project has a type**, app or game. The person picks it with a template, and Sprocket never guesses it from the scenes.
+- **Source Control is real git**, with one file for each node, so two people can change one scene without a conflict.
+- **The question dialog is a built-in prefab.** `findScene`, `locateNode`, and `updateScene` know it (`builtInScenes.ts`), but it isn't in `project.scenes` until a change puts a copy there, so code that goes through a project's scenes never sees one nobody made. Until then, `ask` and `confirm` draw `QuestionBody.tsx`, so the prefab and that file have to look the same.
+- **Saving works without an account.** Projects are in the browser or in files, and signing in adds to that.
+
+## The studio
+
+- **No permanent list of blocks.** A search adds a block, and lists only what fits in the slot. Everything also works from the keyboard.
+- **Run stays on until Stop.** While a project runs, clicks use the app, and edits apply right away.
+- **Deleting doesn't ask.** It offers Undo instead, because most people don't read the question.
+- **One view, not two.** The view shows the published screen, and edits once you pick a node. Two views side by side is a setting.
+- **One dockview grid lays out the window.** The title bar, side bars, panel, and status bar are its panels, so sizes and visibility have one owner. The editor area and each bar hold a dock for their tabs.
+- **One search finds everything**: files, nodes, commands, and settings.
+
+## Extensions
+
+- **They're sandboxed and declared.** The manifest lists everything that an extension adds, and the studio renders it, so an extension can't put its own code or HTML in the page.
+- **Academy is an extension.** It uses the same API as an imported one, which keeps that API good enough to build a course on.
+- **Devtools holds other extensions' panels**, so the tools for a running project are in one place.

@@ -1,0 +1,153 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795894217399,
+      "tag": "20261128193017_graceful_fallen_one",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795964619798,
+      "tag": "20261129150339_material_dragon_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796583811555,
+      "tag": "20261206190331_breezy_crystal",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796598980469,
+      "tag": "20261206231620_puzzling_absorbing_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797093167521,
+      "tag": "20261212163247_groovy_iron_lad",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797113525153,
+      "tag": "20261212221205_loving_gamma_corps",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797956673466,
+      "tag": "20261222162433_cooing_wild_child",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797956751108,
+      "tag": "20261222162551_good_stephen_strange",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798056040294,
+      "tag": "20261223200040_clear_slipstream",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798060007553,
+      "tag": "20261223210647_daily_victor_mancha",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798119137395,
+      "tag": "20261224133217_icy_captain_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798126094518,
+      "tag": "20261224152814_unusual_mandrill",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798128478041,
+      "tag": "20261224160758_wise_chamber",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798220699431,
+      "tag": "20261225174459_next_falcon",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798221190148,
+      "tag": "20261225175310_ancient_mongu",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1798238562945,
+      "tag": "20261225224242_charming_the_professor",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1798245935133,
+      "tag": "20261226004535_calm_grandmaster",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798262936336,
+      "tag": "20261226052856_sudden_quasimodo",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798292185173,
+      "tag": "20261226133625_cuddly_mongu",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798724832739,
+      "tag": "20261231134712_tired_lake",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798749032227,
+      "tag": "20261231203032_futuristic_domino",
+      "breakpoints": true
+    }
+  ]
+}

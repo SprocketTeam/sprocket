@@ -1,0 +1,105 @@
+---
+title: Quick start
+description: Make an app, add a button with a script, and run it.
+---
+
+This makes a small app: a page with a button that changes a heading when you press it. It takes about five minutes.
+
+## Open the studio
+
+Go to [studio.sprocket.ethen.net](https://studio.sprocket.ethen.net), or open the desktop app. You don't need an account.
+
+The first time, the studio opens on **Welcome**, with ways to start a project and a list of templates.
+
+## Make a project
+
+<Steps>
+<Step>
+
+Choose **File › New Project…** (<Kbd keys="Mod+Alt+N" /> in the browser, <Kbd keys="Mod+N" /> in the desktop app).
+
+</Step>
+<Step>
+
+Under **Make**, pick **App**.
+
+</Step>
+<Step>
+
+Type a name, pick the **App** template (two pages, Home and About), and press **Create**.
+
+</Step>
+</Steps>
+
+The project opens on its Home page. Apps run as you build them, so the page you edit is already working.
+
+## Add a button
+
+<Steps>
+<Step>
+
+In the scene tree on the left, select **Home**, the page's root node.
+
+</Step>
+<Step>
+
+Press <Kbd keys="Mod+Alt+A" /> (or the **+** beside the page's name) to open **Create New Node**. Type `button`, pick **Button**, and press <Kbd keys="Enter" />.
+
+</Step>
+<Step>
+
+With the new node selected, press <Kbd keys="F2" /> and rename it `HelloButton`.
+
+</Step>
+<Step>
+
+In the **Inspector** on the right, set its **text** to `Say hello`.
+
+</Step>
+</Steps>
+
+## Give it a script
+
+<Steps>
+<Step>
+
+Open the **Signals** tab beside the Inspector (**View › Open View › Signals** if it's closed). It lists what a Button can send.
+
+</Step>
+<Step>
+
+Next to **pressed**, press **Add**. Sprocket attaches a script to the button and opens it with a `when HelloButton pressed` block.
+
+</Step>
+<Step>
+
+Click the hat block to select it, then press <Kbd keys="/" /> to **Insert Block**. Type `set text`, and pick **set text of Welcome to ()**. `Welcome` is the Home page's heading.
+
+</Step>
+<Step>
+
+Click the empty slot, press <Kbd keys="/" /> again, type `"Hello!"`, and press <Kbd keys="Enter" />.
+
+</Step>
+</Steps>
+
+## Use it
+
+In the page's tab, turn **Editing** off and press **Say hello**. The heading changes. With **Editing** back on, any change you make shows up straight away.
+
+Press <Kbd keys="Mod+Shift+V" /> in the script's tab to switch from **Blocks** to **Code**. It's the same script as TypeScript, with `Welcome.text = "Hello!";` inside the handler. Edit the text and the blocks follow. See [TypeScript view](/studio/typescript-view).
+
+## Save it
+
+Your project is kept in this browser as you work. To keep a copy as a file, choose **File › Save Project** (<Kbd keys="Mod+Shift+S" />) and pick where the `.sprocket` file goes. See [Projects and files](/get-started/projects).
+
+## Next
+
+<Cards>
+  <Card title="A tour of the studio" href="/get-started/studio-tour">
+    The menu bar, side bars, docks, and status bar.
+  </Card>
+  <Card title="Blocks editor" href="/studio/blocks-editor">
+    Add Block, Insert Block, and the completion popup.
+  </Card>
+</Cards>

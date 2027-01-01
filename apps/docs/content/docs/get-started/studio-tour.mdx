@@ -1,0 +1,66 @@
+---
+title: A tour of the studio
+description: The parts of the studio window and what each one is for.
+---
+
+The studio is laid out like VS Code around Godot's docks: a menu bar on top, an activity bar and side bar on the left, the editor area in the middle, two more bars on the right and at the bottom, and a status bar.
+
+## Title bar
+
+From left to right:
+
+- **The menu bar:** File, Edit, View, Run, Scene, and Extensions. On a Mac, the desktop app puts these in the system menu bar, with a Sprocket menu and a Window menu. On a phone they're one menu button.
+- **Go Back and Go Forward** move between places you've been: the scene and the tab you had in front (<Kbd keys="Ctrl+-" /> and <Kbd keys="Ctrl+Shift+-" /> on a Mac, <Kbd keys="Alt+←" /> and <Kbd keys="Alt+→" /> elsewhere).
+- **The command center** shows the project's name. Click it to search files and commands; see [Command palette](/studio/command-palette). A dot after the name means the project has changes that aren't saved to its file.
+- **Layout toggles** show and hide the Primary Side Bar, the Panel, and the Secondary Side Bar.
+- **Run** (or **Reload** in an app), **Run current scene**, and **Fullscreen project**.
+
+## Activity bar
+
+The thin bar on the far left picks what the Primary Side Bar shows. Click the active one again to close the side bar.
+
+| View           | Keys                       | What it shows                                                                         |
+| -------------- | -------------------------- | ------------------------------------------------------------------------------------- |
+| Explorer       | <Kbd keys="Mod+Shift+E" /> | The project's files, the scene tree, the Outline of the open script, and the Timeline |
+| Search         | <Kbd keys="Mod+Shift+F" /> | Text in every script, with Replace                                                    |
+| Source Control | <Kbd keys="Mod+Shift+G" /> | Changes, commits, and branches                                                         |
+| Extensions     | <Kbd keys="Mod+Shift+X" /> | Extensions in this project and installed ones, with Import                            |
+
+At the bottom are **Accounts** (sign in, your account, and organizations) and **Quick Settings** (Settings, the command palette, Export and Import Settings, Themes, Accessibility, Workspaces, and Reset Layout).
+
+## Editor area
+
+The middle of the window holds tabs: scripts, the scene you're editing, the Game (or App), Welcome, Settings, and extension pages. Drag tabs to split the area, float a tab above the others, or move it to a new window. See [Layout and panels](/studio/layout).
+
+## Secondary Side Bar and Panel
+
+- The **Secondary Side Bar** on the right holds the [Inspector](/studio/inspector) and Signals.
+- The **Panel** at the bottom holds Console, Problems, [Assets](/studio/assets), Mixer, Animation, and the Debugger. References opens here too.
+
+Each bar is its own dock, so you can reorder its tabs or drag one into the editor area. <Kbd keys="Mod+Alt+B" /> toggles the Secondary Side Bar and <Kbd keys="Mod+J" /> the Panel. <Kbd keys="Mod+B" /> toggles the Primary Side Bar.
+
+## Status bar
+
+Along the bottom edge:
+
+- **Problems:** how many problems the project's scripts have. Click to open Problems.
+- **Run mode:** while the project runs, the bar turns green and says so.
+- **The branch** you're on in Source Control, with a mark for uncommitted changes.
+- **Saving…** while a save is under way, and **Saved as …** for a moment after it. **Couldn't save** stays until a save works: hover it to see why, or click it to try again.
+- **Uploading…** while the project goes to Sprocket Cloud, and **Uploaded to Sprocket Cloud** when it's there. If you save again within a minute of an automatic upload, **Waiting to upload** shows until the next one.
+- **Save to Cloud**, when the project isn't in [Sprocket Cloud](/support/cloud) yet or changed since you uploaded it.
+- **The selected node's name.** Click it to show the Inspector.
+- **Notifications:** the bell at the right end opens the notification tray. New ones pop up above the status bar first; turn that off with **Show Pop-ups** in Settings.
+
+Extensions can add their own items to either side. Right-click the status bar for Show Problems, Run or Stop, Toggle Panel, Copy Selected Node Name, and Settings.
+
+## Welcome
+
+**Welcome** opens in a project with no scenes or files. It has **Start** (Empty Project, New Project from Template…, Open…, Open File…) and your recent projects. Open it any time from **View › Open View › Welcome**.
+
+<Planned title="AI in the status bar">
+  AI features need the server (a proxy with keys,
+  limits and moderation), so they arrive with accounts: blocks that ask a model, an AI pair
+  programmer whose blocks you review before they go in, and eval blocks that run a prompt many times
+  and check the answers.
+</Planned>

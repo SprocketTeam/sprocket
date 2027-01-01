@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "source": {
+    "routes": [
+      {
+        "pattern": "docs.sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false
+  },
+  "resolved": {
+    "routes": [
+      {
+        "pattern": "docs.sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+    "account_id": "9d9000530292fb4c4ecd48becd25240c",
+    "name": "sprocket-docs"
+  },
+  "text": "{\n  \"routes\": [\n    {\n      \"pattern\": \"docs.sprocket.ethen.net\",\n      \"custom_domain\": true\n    }\n  ],\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"account_id\": \"9d9000530292fb4c4ecd48becd25240c\",\n  \"name\": \"sprocket-docs\"\n}\n"
+}

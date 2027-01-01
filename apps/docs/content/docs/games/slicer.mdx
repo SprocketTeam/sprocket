@@ -1,0 +1,43 @@
+---
+title: Slicer
+description: Cut a sprite sheet into frames and add them to a Sprite as an animation.
+---
+
+Most sprite packs come as one sheet with every frame on it. The **Slicer** cuts a sheet into separate images.
+
+## Open it
+
+- Right-click an image in Assets and pick **Slice into Frames**.
+- Or open **View › Slicer** and pick the image in its bar. It shows the image last picked in Assets or the Explorer, or the selected Sprite's picture.
+
+## Cut the sheet
+
+Pick how to find the frames in the side column:
+
+- **Size**: frames on a grid. Drag the handles of the first cell to set the cells' size, drag a cell to move the whole grid, and drag the bars beside the first cell to set the space between cells. You can also type the **Size**, the **Offset** of the first cell, and the **Spacing**. **Detect Grid** works them out from the empty rows and columns between frames, and it runs when the panel opens, so most sheets are right straight away.
+- **Count**: set the **Columns, rows**, and the cell size is worked out from the image.
+- **Find**: finds each separate shape on the sheet. **Alpha cutoff** sets how see-through a pixel can be and still count, **Join within** joins pieces closer than that (so a sword isn't cut off its hand), and **Smallest** ignores specks.
+- **Free**: a box for each frame, starting from the ones you have. Drag on the sheet to draw one, drag a box or its handles to change it, and press <Kbd keys="Delete" /> to remove it. **Add Frame** adds one without drawing, and **Clear All** starts over.
+
+Sheets without transparency, like ones on a flat magenta background, can pick a **Background** color to treat as see-through: **Pick from the sheet** with the eyedropper, or **Clear** it.
+
+**Same size frames** makes every frame as big as the largest one, placed by **Place by**, so a character's feet stay put. Turn it off to trim each frame to its pixels.
+
+The frames show over the sheet with their numbers. Click a cell to leave it out, or to put it back. Under the sheet, a **Preview** plays the frames, and you can drag them into another order.
+
+Scroll to move the sheet, and pinch, or hold <Kbd keys="Mod" /> and scroll, to zoom.
+
+## Make the frames
+
+Click **Make N Frames**. Each frame becomes a PNG in a folder named after the sheet.
+
+With a Sprite selected, **Add to (Sprite)** also adds an Animation with those frames, named in **Animation**, at the preview's speed. **Sharp pixels** turns off `smoothing`; it's on by default when the cells are 64 pixels or smaller.
+
+The sheet stays in Assets. Sheets bigger than 4096 pixels a side can't be opened, and a project's files can add up to 50 MB.
+
+<Planned title="More ways in">
+
+- Each frame of an animated GIF, WebP or APNG as a frame, with its delays turned into a speed.
+- Aseprite and TexturePacker `.json` files: their rectangles and Aseprite's tags as separate animations.
+
+</Planned>

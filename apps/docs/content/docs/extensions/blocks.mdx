@@ -1,0 +1,194 @@
+---
+title: Blocks
+description: Kinds of block, their inputs, the code they print, and how they run.
+---
+
+A block has a definition in `contributes.blocks` and a behavior in `behaviors`, both keyed by `opcode`. Blocks follow Scratch's (TurboWarp's) shapes and conventions. Blocks need the `blocks` permission and a `module`; an extension can add up to 50.
+
+## Kinds
+
+| `kind`      | Shape                            | Behavior                                                                                                       |
+| ----------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `hat`       | Starts a script                  | `listen(fields, fire)` calls `fire` each time the script should start; returns a function that stops listening |
+| `statement` | A step in a script               | `run(context)`                                                                                                 |
+| `reporter`  | A value in a slot; set `returns` | `run(context)` returns the value                                                                               |
+| `c-block`   | Wraps other blocks               | `run(context)` runs the blocks inside with `context.body.run()`                                                |
+
+A `run` that returns a promise pauses the script until it settles. Mark the block `async: true` so scripts using it print as `async` and `await` it.
+
+<Callout type="warn" title="C-blocks are built-in only">
+  A C-block runs its body in the studio, so only built-in extensions can add one for now. An
+  imported extension with a `c-block` fails to import with "C-blocks are only available to built-in
+  extensions for now."
+</Callout>
+
+## Inputs
+
+`text` is the block's words with `[NAME]` where each input goes. Names are capitals, digits, and `_`. An input is either:
+
+- A **field** (`fields`): a value typed into the block itself, printed as a constant. A number or text, with optional `options` (a searchable dropdown), `min`/`max`/`step`, or a `widget` (`color` for text, `angle` or `slider` for numbers; a slider needs `min` and `max`).
+- An **argument** (`args`): a slot that takes any block of its type, like `{ kind: "text" }`, `{ kind: "number" }` or `{ kind: "boolean" }`, with an optional [`default`](#default-values). Give a text argument `options` to show them as a menu that a reporter can still go over. An argument can also be `{ kind: "image" }`, `{ kind: "font" }`, `{ kind: "sound" }`, or `{ kind: "scene" }`, which lists what the project has.
+
+### Default values
+
+An argument's `default` is what its slot starts with, however the block is added. It's a real value, not a placeholder: the block runs with it, and people click it to type over it. Give one when the block's words don't say what goes in the slot, and prefer an example that shows the form:
+
+```ts
+text: "send [TEXT] to [URL] and get response",
+args: {
+  TEXT: { type: { kind: "text" } },
+  URL: { type: { kind: "text" }, default: "https://example.com/api" },
+},
+```
+
+This block starts as **send () to (https://example.com/api) and get response**. Use `example.com` in example addresses, because it's reserved for that. Leave out the default when the words already say it, like the text in **print ()**. Without one, a number slot starts at 0 and a text slot starts empty. A slot that takes more than one type stays open, so people can put any of them in.
+
+## Name a block
+
+People see a block's words before its `doc`, so they should be able to tell what it does without the description:
+
+- Use short, plain words in lowercase, except for names like URL and JSON.
+- Start a command with a verb: **join room (ABCDE) as (Player)**.
+- Name a reporter for what it gives back: **room code**, **number of players**.
+- When a reporter does something first, say both: **send () to () and get response**. Clicking a reporter on the canvas runs it, so someone should know what it does before they click.
+- After you rename a block, add its old words to `aliases` so the search still finds it. Keep its `opcode`, because saved projects use that.
+
+## Icon
+
+Every block needs an `icon`. It shows at the start of the block when **Show Icons on All Blocks** is on in Settings, in the block's text color, as on Sprocket's own blocks. An extension names one of these [Remix Icon](https://remixicon.com) line icons; it can't send its own image:
+
+`add`, `alarm`, `aspect`, `bolt`, `book`, `braces`, `branch`, `broadcast`, `calculator`, `calendar`, `chat`, `check`, `clipboard`, `clock`, `cloud`, `code`, `comment`, `compass`, `copy`, `cursor`, `database`, `delete`, `dice`, `download`, `edit`, `eye`, `film`, `filter`, `flag`, `flask`, `focus`, `folder`, `function`, `gamepad`, `globe`, `hammer`, `hash`, `heart`, `hourglass`, `image`, `infinity`, `info`, `key`, `keyboard`, `link`, `list`, `lock`, `mail`, `map`, `mic`, `mouse`, `move`, `music`, `mute`, `next`, `node`, `pages`, `palette`, `pause`, `play`, `puzzle`, `question`, `repeat`, `restart`, `return`, `robot`, `ruler`, `scene`, `search`, `send`, `shapes`, `shuffle`, `sound`, `sparkle`, `speed`, `star`, `stop`, `swap`, `tag`, `terminal`, `text`, `timer`, `toggle`, `upload`, `user`, `warning`.
+
+`BLOCK_ICONS` in `@sprocket/lang` lists them. An extension with a block that has no icon, or one that isn't in the list, fails to import, and the message names the block.
+
+## A hat
+
+A hat listens. `listen` gets the block's fields and a `fire` function, and returns a function that stops listening, called when the app stops:
+
+```ts
+Sprocket.register({
+  // …
+  module: "./timer",
+  permissions: ["blocks", "timers"],
+  contributes: {
+    blocks: [
+      {
+        opcode: "every",
+        kind: "hat",
+        text: "every [SECONDS] seconds",
+        icon: "timer",
+        doc: "Runs the blocks below it again and again, this many seconds apart.",
+        fields: { SECONDS: { type: "number", default: 1, min: 0.1 } },
+        print: { imports: ["every"], open: "every({SECONDS}, () => {", close: "});" },
+      },
+    ],
+  },
+  behaviors: {
+    every: {
+      listen: (fields, fire) => {
+        const timer = setInterval(fire, Number(fields.SECONDS) * 1000);
+        return () => clearInterval(timer);
+      },
+    },
+  },
+});
+```
+
+## A C-block
+
+This is Sprocket's own `throttle`, a C-block with one field:
+
+```ts
+{
+  opcode: "throttle",
+  kind: "c-block",
+  text: "throttle [WAIT] ms",
+  icon: "speed",
+  doc: "Runs the blocks inside at most once in this many milliseconds. Times in between are skipped.",
+  fields: { WAIT: { type: "number", default: 1000, min: 0 } },
+  print: {
+    imports: ["Throttler"],
+    setup: "const {$throttler} = new Throttler((run: () => void) => run(), { wait: {WAIT}, trailing: false });",
+    open: "{$throttler}.maybeExecute({ASYNC}() => {",
+    close: "});",
+  },
+}
+```
+
+Its behavior keeps the last run time in `state` and runs the body when enough script time has passed:
+
+```ts
+throttle: {
+  run: ({ fields, state, body, time }) => {
+    const last = typeof state.last === "number" ? state.last : undefined;
+    if (last !== undefined && time - last < Number(fields.WAIT) / 1000) return;
+    state.last = time;
+    body.run();
+  },
+},
+```
+
+`body.run(seconds)` starts the blocks inside that many seconds from now, as a script of their own, and returns `{ cancel }`. Sprocket's `debounce` keeps it in `state` and cancels it when the block is reached again.
+
+### A catch section
+
+A C-block can have a second section with `catch`: its words, like `"if over the limit"`. Its blocks run when the behavior calls `catchBody.run()`, and print between `print.middle` and `print.close`. Sprocket's rate limit has one:
+
+```ts
+{
+  opcode: "rateLimitCatch",
+  kind: "c-block",
+  text: "rate limit [LIMIT] per [WINDOW] ms",
+  icon: "filter",
+  catch: "if over the limit",
+  // …
+  print: {
+    imports: ["RateLimiter"],
+    setup: "const {$rateLimiter} = new RateLimiter(/* … */);",
+    open: "if (!{$rateLimiter}.maybeExecute({ASYNC}() => {",
+    middle: "})) {",
+    close: "}",
+  },
+}
+```
+
+## The code a block prints
+
+Every block prints real TypeScript through `print`:
+
+- `imports`: names imported from the extension's `module`.
+- `code`: the expression or statement, for statements and reporters.
+- `open` and `close`: the lines around the body, for hats and C-blocks. `middle` goes between the body and a `catch` section.
+- `setup`: lines at the top of the module, once per block.
+
+In a template, `{NAME}` is an input, `{BODY}` the blocks inside, `{ASYNC}` is `async ` when the body pauses, and `{$name}` a module-level name made fresh for each block (`throttler1`, `throttler2`).
+
+A script that uses an extension's blocks shows in the TypeScript view but can't be edited there yet.
+
+## The run context
+
+`run` gets:
+
+- `fields`: the typed-in values, by name.
+- `args`: the argument values, in the order they appear in `text`.
+- `time`: script time in seconds, paused with the debugger. Use it rather than `Date.now()`.
+- `state`: kept per block across runs, for timers and counters.
+- `body` and `catchBody`: the blocks inside a C-block.
+
+See [`RunContext`](/api/blocks#runcontext).
+
+## More
+
+- `doc`: what the block does, in a sentence or two (up to 500 characters). Required.
+- `icon`: one of the [icons](#icon). Required.
+- `aliases`: other words the block search finds it by.
+- `group`: the heading it's under in the Add Block menu, up to 40 characters, like `"Players"`. Headings show in the order they first appear in `blocks`, and blocks without one are under "Blocks".
+- `switches`: blocks of the same kind it can change into from its right-click menu, keeping what's in it (like `debounce` into `throttle`). Inputs with the same name carry over; `rename` maps the rest: `{ opcode: "delay", rename: { WAIT: "DELAY" } }`.
+- `check(fields)`, in the behavior: return a message to show a problem on the block.
+
+The full types are in [Blocks](/api/blocks).
+
+<Planned title="Editing extension blocks as TypeScript">
+  The TypeScript view reads setup lines, C-blocks, and hats back from their print templates, so a
+  script that uses an extension's blocks can be edited in text like any other.
+</Planned>

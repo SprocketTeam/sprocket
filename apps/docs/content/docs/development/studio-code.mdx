@@ -1,0 +1,73 @@
+---
+title: The studio's code
+description: Where a change to the studio goes, and the parts to build it with.
+---
+
+## Where code goes
+
+`apps/studio/src/editor` is split by area:
+
+| Folder | What's in it |
+| ------ | ------------ |
+| `canvas` | The block editor around Blockly |
+| `panels` | The Inspector, Assets, the Debugger, the Sprite Editor, and the other dock panels |
+| `projects` | Opening, saving, sharing, and exporting |
+| `scene` | The Scene view, playing, and the code view |
+| `shell` | The frame: commands, the palette, menus, the status bar, notifications, and the dock |
+| `sidebar` | Search, Outline, Source Control, and Extensions |
+
+A component that more than one area uses goes in `src/ui`.
+
+## Commands
+
+Everything that a person can do is a command, so the palette, the menus, and Keyboard Shortcuts all have it. Add it to the list for its area (`gitCommands.ts`, `nodeCommands.ts`, `fileCommands.ts`, `studioCommands.ts`, or `editor/shell/commands.ts`). Then show it in a menu with `<CommandMenuItem>`, which takes its title, icon, and action from there.
+
+A command that returns a promise keeps the palette open, with a spinner, until it's done. Return one only when there's something to wait for.
+
+## Deleting and finding
+
+- Delete scenes, files, assets, styles, and folders with `deleteFiles` (`editor/shell/deleteFiles.ts`). It deletes at once and offers Undo. Ask first only for what can't be undone.
+- A new kind of file also goes in `projectItems` (`editor/shell/projectSearch.ts`), or <Kbd keys="Mod+P" /> doesn't find it.
+
+## Components
+
+Components are in `packages/ui`: shadcn/ui on [ui-sdk](https://ui-sdk.dev), with Remix Icon. Apps import `@sprocket/ui`, never `@ui-sdk/react`, and `cn` always comes from `@sprocket/ui/lib/utils`. The linter reports both.
+
+- Add one with the shadcn CLI in `packages/ui`, not by hand. Text colors are named `-fg` here, so rename `-foreground` in what it writes.
+- Pick colors from the [design tokens](/development/design-tokens).
+- An icon button needs an `aria-label`. For other explanations use `Hint`, not `title`.
+- Animate with CSS, and respect reduced motion.
+
+### Lists, drags, and undo
+
+| You need | Use |
+| -------- | --- |
+| Rows or tiles that people pick from | `RowList`. It has the keys, ranges, typing to find a row, and a box to select with. Give it `rows` and `rowHeight` when there can be many |
+| A list that people put in order | `Sortable` |
+| A drag out of a list, to another panel | `carry` |
+| Moves, resizes, and a box on a canvas | `useCanvasDrags`, with `ZoomControls` for the zoom |
+| A name that's changed in place | `InlineEdit` |
+| Files dropped on a panel | `useFileDrop`. Call `takeFiles`, or the window opens them |
+
+**A drag changes a draft, and the project once, when it ends.** Keep the draft outside React state, and let only the part that shows it read it. So a drag is one step to undo, and Escape can cancel it.
+
+## React and hot updates
+
+- The React Compiler is on. Don't name a method `use`, because `x.use()` is read as React's `use`.
+- State that has to outlive a hot update goes through `kept` in `src/hot.ts`.
+- A module that listens to something stops listening in `import.meta.hot?.dispose`, or it listens twice after an update.
+
+## Words in the studio
+
+- Use the plain words that apps use, like "No matches", and the real terms, like "Type" and "Returns".
+- Say why something is off, beside it: "Turn the extension on first."
+- Leave out a description that only repeats the title.
+
+## Block conventions
+
+Blocks follow the shapes and habits of Scratch, as TurboWarp shows them:
+
+- Every dropdown can be searched, and lists only what fits there.
+- A value typed in a slot is an oval. A reporter goes over it, and it comes back when the reporter is taken out.
+- Only events, functions, classes, and a script's variables sit loose on the canvas and mean something. Other loose blocks fade, and never run.
+- A problem is a red outline, with its message in the tooltip and in Problems.

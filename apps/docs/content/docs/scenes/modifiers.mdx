@@ -1,0 +1,313 @@
+---
+title: Modifiers and grouped properties
+description: Add behavior to one node with a modifier, and read grouped properties like position as one value.
+---
+
+A node's class decides most of what it has. An **modifier** adds behavior to one node: a sprite that falls gets Physics, a box that's checked gets a Validator. Modifiers are like Unity's components.
+
+## Adding a modifier
+
+1. Select the node.
+2. In the Inspector, press **Modifier…** and pick one. It lists only the modifiers that fit the node.
+3. The modifier shows as a section after the node's class sections, with its properties.
+
+A modifier's properties sit under it, named after the modifier with a small first letter: `Ball.physics.velocity.y = -300`, `Ball.draggable.enabled = false`. So two modifiers can each have a `width` or an `enabled` without mixing them up. In blocks, the property menu lists them under their modifier, as "Draggable › enabled". Its signals and methods are the node's, as before: "when Ball touched", `this.audio.play("jump")`.
+
+Remove a modifier with the × on its section. Its values go with it; the Timeline can bring them back.
+
+Some classes have a modifier built in. An `Audio` node is a plain node with the Audio modifier, so it shows a music icon.
+
+**Modifier…** also lists the script files that fit the node, to attach one. See [Scripts](/scenes/scripts).
+
+## Modifiers and styles
+
+Modifiers are behavior only. How a control looks and sits (Position, Size, Transform, Box, Text, and Cursor) comes from style groups, which every control has and which [style files](/apps/styles) can set for many nodes at once.
+
+## Grouped properties
+
+Some properties are kept as separate values but read as one value with parts. Blocks pick the group in one dropdown and the part in a second, and TypeScript uses a dot.
+
+| Group              | Parts                  | Kept as                                          | On        |
+| ------------------ | ---------------------- | ------------------------------------------------ | --------- |
+| `position`         | `x`, `y`               | `x`, `y`                                         | 2D nodes  |
+| `scale`            | `x`, `y`               | `scaleX`, `scaleY`                               | 2D nodes  |
+| `padding`          | `x`, `y`               | `paddingX`, `paddingY`                           | Controls  |
+| `margin`           | `x`, `y`               | `marginX`, `marginY`                             | Controls  |
+| `spawn`            | `x`, `y`               | `spawnX`, `spawnY`                               | Subscenes |
+| `physics.velocity` | `x`, `y`               | `physics.velocity.x`, `physics.velocity.y`       | Physics   |
+| `transition`       | `kind`, `time`, `ease` | `transition`, `transitionTime`, `transitionEase` | Subscenes |
+
+`position`, `scale`, `padding`, `margin`, `spawn`, and `physics.velocity` are `Vector2` records, so a script can read one whole:
+
+```ts
+Player.position.x = 40;
+if (Player.position.y > 400) {
+  Player.position.y = 0;
+}
+```
+
+None is set whole from blocks; set each part. `transition` isn't a value on its own: read or set its parts, as in `Levels.transition.kind = "none"` for a Subscenes node named Levels.
+
+## Every modifier
+
+<Accordions type="multiple">
+<Accordion title="Tooltip" id="tooltip">
+
+Text shown when the pointer rests on it.
+
+For: Control.
+
+<TypeTable
+  type={{
+    "tooltip.text": {
+      type: "text",
+      default: "empty",
+      description: "The text to show.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="Collider" id="collider">
+
+The shape that can be pressed, bumps into the screen's edges, touches other nodes with a Collider, and, when solid, stops Physics bodies. Change its shape while editing with Edit Shape.
+
+For: Node2D (not Group2D).
+
+<TypeTable
+  type={{
+    "collider.shape": {
+      type: '"box" | "circle" | "polygon"',
+      default: '"box"',
+      description:
+        "Its shape. box: a rectangle. circle: fits its width and height (an oval if they differ). polygon: its points.",
+    },
+    "collider.width": {
+      type: "number",
+      default: "auto",
+      description: "How wide the box or circle is, in game pixels. auto is as wide as the node.",
+    },
+    "collider.height": {
+      type: "number",
+      default: "auto",
+      description: "How tall the box or circle is, in game pixels. auto is as tall as the node.",
+    },
+    "collider.x": {
+      type: "number",
+      default: "0",
+      description: "How far across its middle is moved from the node's middle, in game pixels.",
+    },
+    "collider.y": {
+      type: "number",
+      default: "0",
+      description: "How far down its middle is moved from the node's middle, in game pixels.",
+    },
+    "collider.points": {
+      type: "list of text",
+      default: "empty",
+      description:
+        "A polygon's corners as `x,y` from its middle, in order around it. Fewer than 3 uses the box.",
+    },
+    "collider.solid": {
+      type: "boolean",
+      default: "false",
+      description:
+        "Physics bodies can't move into it, so it can be ground, a wall, a platform, or a slope.",
+    },
+    "collider.layer": {
+      type: "text",
+      default: "empty (Default)",
+      description: "The collision layer it's on, from the project's collisionLayers.",
+    },
+    "collider.hits": {
+      type: "list of text",
+      default: "empty (every layer)",
+      description:
+        "The collision layers it can touch or bump into. Two colliders meet only when each one hits the other's layer.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `touched(other)`: Sent when its collider starts to overlap another node's collider. `other` is that node's name. Both need a Collider, and hidden nodes don't touch anything.
+
+</Accordion>
+
+<Accordion title="Validator" id="validator">
+
+Checks the box in its Field. Fill in only the checks you want; an empty one is off. The first problem is shown under the box.
+
+For: Field.
+
+<TypeTable
+  type={{
+    "validator.minLength": {
+      type: "number",
+      default: "empty (off)",
+      description: "The fewest characters it takes.",
+    },
+    "validator.maxLength": {
+      type: "number",
+      default: "empty (off)",
+      description: "The most characters it takes.",
+    },
+    "validator.min": {
+      type: "number",
+      default: "empty (off)",
+      description: "The smallest number it takes.",
+    },
+    "validator.max": {
+      type: "number",
+      default: "empty (off)",
+      description: "The largest number it takes.",
+    },
+    "validator.pattern": {
+      type: "text",
+      default: "empty",
+      description: "A regular expression the whole value has to match.",
+    },
+    "validator.email": {
+      type: "boolean",
+      default: "false",
+      description: "It has to be an email address.",
+    },
+    "validator.custom": {
+      type: "boolean",
+      default: "false",
+      description:
+        "Send validating, so a script can check it and set valid to false when there's a problem.",
+    },
+    "validator.message": {
+      type: "text",
+      default: "empty",
+      description: "What to show when a check fails. Empty uses a standard message for each check.",
+    },
+    "validator.checkOn": {
+      type: '"change" | "blur" | "submit"',
+      default: '"change"',
+      description:
+        "When it checks, besides on submit. change: every edit. blur: when the box loses focus. submit: only on submit.",
+    },
+    "validator.afterFirstSubmit": {
+      type: "boolean",
+      default: "true",
+      description: "Only check on edits or focus changes once someone has tried to submit.",
+    },
+    "validator.valid": {
+      type: "boolean",
+      default: "true",
+      description: "For custom: set it to false while handling validating when there's a problem.",
+    },
+    "validator.checking": {
+      type: "boolean",
+      default: "false",
+      description: "For custom: true while a script that handles validating is still going. Its Form submits once it's done.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `validating(value)`: For custom: sent with the box's value whenever it checks. A script that waits, like for a web request, shows Checking… until it's done.
+
+</Accordion>
+
+<Accordion title="Physics" id="physics">
+
+Moves it every frame by its velocity, pulls it down with gravity, and keeps it on the screen.
+
+For: Node2D.
+
+<TypeTable
+  type={{
+    "physics.velocity.x": {
+      type: "number",
+      default: "0",
+      description: "How fast it moves across, in game pixels per second.",
+    },
+    "physics.velocity.y": {
+      type: "number",
+      default: "0",
+      description: "How fast it moves down, in game pixels per second.",
+    },
+    "physics.gravity": {
+      type: "number",
+      default: "0",
+      description: "How much faster it falls every second. 0 floats; try 600.",
+    },
+    "physics.edges": {
+      type: '"bounce" | "stop" | "wrap" | "none"',
+      default: '"none"',
+      description:
+        "What happens at the screen's edge. bounce: turn around. stop: stay at the edge. wrap: come in from the other side. none: keep going off the screen.",
+    },
+    "physics.bounciness": {
+      type: "number",
+      default: "1",
+      description: "How much speed it keeps when it bounces: 1 keeps all of it, 0.5 half.",
+    },
+    "physics.onGround": {
+      type: "boolean",
+      default: "false",
+      description:
+        "Physics sets it every frame: whether it's standing on something solid, or on the bottom edge. Check it before jumping.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `hitEdge(edge)`: Sent when it reaches an edge of the screen: left, top, right, or bottom.
+
+</Accordion>
+
+<Accordion title="Audio" id="audio">
+
+The sounds it can play by name: effects, and music with an intro into a loop. Scripts start one with start sound or this.audio.play(name), and stop it with stop sound. Its sounds stop when its node leaves the scene, so music in a subscene ends when the subscene does. Each plays through one of the project's audio buses, which the Mixer sets.
+
+For: Node.
+
+<TypeTable
+  type={{
+    "audio.sounds": {
+      type: "sounds",
+      default: "empty",
+      description:
+        "Its sounds, each with a name scripts play it by, an intro, a volume, a speed, a bus, and whether it loops, autoplays, or overlaps.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `finished(sound)`: Sent when one of its sounds reaches the end without looping, with the sound's name.
+
+</Accordion>
+
+<Accordion title="Draggable" id="draggable">
+
+Lets the player drag it with the mouse or a finger while the game runs. Physics leaves it alone while it's held.
+
+For: Node2D (not Group2D).
+
+<TypeTable
+  type={{
+    "draggable.enabled": {
+      type: "boolean",
+      default: "true",
+      description:
+        "Whether it can be dragged now. A script can turn it off, say once it's dropped in the right place.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `dragStarted()`: Sent when the player picks it up.
+- `dropped(x, y)`: Sent when the player lets go. `x` and `y` are where it is now.
+
+</Accordion>
+
+</Accordions>

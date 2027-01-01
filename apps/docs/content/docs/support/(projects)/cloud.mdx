@@ -1,0 +1,67 @@
+---
+title: Saving and Sprocket Cloud
+description: Where your projects are kept, and keeping a copy with your account.
+---
+
+## Where your projects are
+
+A project you make is saved in this browser as you work, and on no other device. If you clear the browser's data, it's gone. To keep a copy somewhere else:
+
+- **Upload it to Sprocket Cloud** and open it on any device you sign in on.
+- **Save it as a file** with **File › Save As…**. A `.sprocket` file has everything in the project, and **File › Open File…** opens it anywhere. See [Projects and files](/get-started/projects).
+
+If Sprocket couldn't save, it asks **Restore unsaved work?** the next time you open the project.
+
+## Sprocket Cloud
+
+Sprocket Cloud is a built-in extension that keeps things with your Sprocket account: copies of your projects, and the values of cloud variables. You can turn it off on its page in **Extensions**.
+
+<YourCloud />
+
+## Upload a project
+
+Choose **File › Save to Cloud**, or **Save to Cloud** at the right of the status bar. The one in the status bar shows only when the project isn't in Sprocket Cloud yet, or changed since it was last uploaded. Sprocket uploads the project as a `.sprocket` file and says **Uploaded to Sprocket Cloud** when it's done. Uploading again replaces the copy. After the first upload, **File › Save** (⌘S or Ctrl+S) also uploads the project while you're signed in.
+
+If the project also changed on another device since you last opened or uploaded it here, neither version is replaced. The one on this device gets a new name, like **My Game copy**, and becomes a separate project, and the other version stays in Sprocket Cloud under the old name.
+
+If you're signed out, Sprocket asks you to sign in first.
+
+To upload every project when you save it, also with auto save, set **Settings › Account › Upload Projects to Sprocket Cloud** to **Automatically**. A new account is asked which it wants the first time it signs in. With **Manually**, the first save of a project offers to upload it.
+
+- A project can be up to 50 MB.
+- There's no limit on how many projects you keep. Your plan sets how much storage you get. See [Plans](/support/plans).
+- [**Sprocket Cloud**](https://sprocket.ethen.net/dashboard/cloud) on the site shows what uses your storage: games, apps, the copies you share, your teams, and the trash. Choose one of them to see only those projects. **Other Projects** are ones saved before Sprocket kept whether they're a game or an app, and the next save sorts them. You can sort the list, and tick several projects to move them to the trash. In the studio, choose **Manage Sprocket Cloud** in the account menu.
+
+## Open a cloud project
+
+Choose **File › Open…**, then **Sprocket Cloud**. If this device has an older copy with no edits, the newer version replaces it. If it has edits, both versions are kept.
+
+## Share a project
+
+Projects in Sprocket Cloud are private. To let others play one, [share it with a link](/support/sharing).
+
+## Cloud variables
+
+A cloud variable is a saved variable that's also kept with your account, so your app starts with the same values on every device you sign in on. Choose **Cloud variable** when you make a variable.
+
+- Changes go up shortly after your app makes them, and wait while you're offline.
+- Before your app runs, it brings down what another device saved.
+- Signed out, cloud variables are saved on this device like any saved variable.
+- If two devices change a value while offline, the last one sent wins.
+
+## Account name
+
+The **username** block, `accountName()`, is the username on the player's Sprocket account. Use it to fill in a name box, and let the player change it. It's empty when they're signed out. In an exported page, people can sign in only if the project has an app ID. See [Sign in with Sprocket](/apps/sign-in-with-sprocket).
+
+Any project you open can read your username, so don't put your real name in it. Projects never get your name or email. You can change your username on your Account page.
+
+Deleting your account deletes your cloud projects and cloud variables.
+
+## When it's full
+
+What you share counts toward your plan's storage too, apart from the copy you uploaded. If a project doesn't fit, Sprocket says how much your plan has. Delete a project in **File › Open…** under **Sprocket Cloud**, then delete it from [Trash](/support/trash) to make room. Deleting it there also stops sharing it.
+
+<Planned title="Shared data">
+  Data shared by everyone who plays a project, like a global high score table, with the same blocks
+  as cloud variables.
+</Planned>

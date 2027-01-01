@@ -1,0 +1,120 @@
+---
+title: Design tokens
+description: The colors that the studio, the site, and these docs share, and the job of each one.
+---
+
+Colors live in `packages/ui/src/styles/globals.css` (`:root` for light, `.dark` for dark) and are exposed to Tailwind in `@theme inline`, so `--muted` is `bg-muted`, `text-muted`, `border-muted`, and so on. UI chrome uses these tokens, not raw colors (block colors are their own palette). Everything is neutral (chroma 0) except the four semantic colors and the five for charts. The site uses only the dark ones.
+
+Every token has one job and its own value. If two tokens would end up the same, one of them shouldn't exist.
+
+## Surfaces (the elevation ladder)
+
+Each layer sits on the one before it. Dark mode gets lighter as it rises; light mode separates layers with gray steps and shadows (popovers are the whitest thing on screen, tooltips a soft gray).
+
+| Layer | Token        | Light | Dark  | Use for                                                                                                                                                 |
+| ----- | ------------ | ----- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | `background` | 0.99  | 0.145 | The page, the block canvas, dock panel bodies, the active tab on any tab row                                                                            |
+| 1     | `card`       | 0.97  | 0.18  | Fixed chrome and panels: title bar, activity bar, sidebar, status bar, tab strips, cards and alerts in content                                          |
+| 2     | `popover`    | 1     | 0.21  | Anything that floats and you interact with: menus, popovers, select/combobox lists, dialogs, sheets, the block value readout, rich `size="lg"` tooltips |
+| 3     | `tooltip`    | 0.885 | 0.33  | Short read-only labels that follow the pointer: `TooltipContent`, `Hint`, Blockly's tooltip                                                             |
+
+Each surface has a `-fg` partner (`card-fg`, `popover-fg`, `tooltip-fg`). They are aliases of `fg` and exist so shadcn components keep working; in app code, `text-fg` is fine on any surface.
+
+- Use `bg-card` for a panel that's always there, not `bg-popover`.
+- Use `bg-popover` for something that opens over the page, not `bg-card`.
+- Use `bg-tooltip` for a label that appears on hover, not `bg-fg text-background`. Tooltips aren't inverted: they're one step brighter (dark) or grayer (light) than menus, with a hairline `inset-ring-fg/10` and `shadow-md`.
+- A tooltip with rich content (a preview, a code sample) uses `size="lg"`, which is popover-colored.
+- The sidebar is a `card` surface. There are no `sidebar-*` tokens: use `bg-card`, `bg-accent`, `border-border` and `ring-ring` there too.
+
+## Fills inside a surface
+
+These sit on top of any surface, so each is visible on background, card and popover alike.
+
+| Token       | Light | Dark | Job                                                                                                                                                                                                                        |
+| ----------- | ----- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `muted`     | 0.955 | 0.24 | A **static** quiet fill that never changes with interaction: skeletons, progress tracks, `Kbd`, inline `code` and `pre`, count pills, every tabs row (its picked tab is `background`), avatar fallbacks, empty-state icons |
+| `accent`    | 0.935 | 0.27 | The **interactive** fill: hover, keyboard highlight, pressed, open (`aria-expanded`), selected/current. Ghost buttons, toggles, menu items, list rows                                                                      |
+| `secondary` | 0.915 | 0.3  | The fill of a `variant="secondary"` button or badge, and nothing else                                                                                                                                                      |
+
+The rule of thumb: if the fill appears or changes because of the pointer, keyboard or selection, it's `accent`; if it's there from the start, it's `muted`.
+
+- Hover on a row: `hover:bg-accent/60`, not `hover:bg-muted/60`.
+- Selected row: `bg-accent text-accent-fg`. Pair it with `hover:bg-accent/60` on unselected rows so hover reads lighter than selection.
+- Active row (open or inspected, not just picked): `bg-active-row`, below.
+- Pressed toggle or open menu trigger: `aria-pressed:bg-accent`, `aria-expanded:bg-accent`.
+- A count pill or code span: `bg-muted`, not `bg-accent`.
+- A filled button that isn't the main action: `<Button variant="secondary">`, not a hand-made `bg-muted` button.
+
+## Text
+
+| Token        | Light | Dark  | Job                                                                               |
+| ------------ | ----- | ----- | --------------------------------------------------------------------------------- |
+| `fg`         | 0.145 | 0.985 | Body text, titles, icons that carry meaning                                       |
+| `muted-fg`   | 0.5   | 0.708 | Secondary text: descriptions, placeholders, hints, inactive tabs, shortcut labels |
+| `primary-fg` | 0.985 | 0.205 | Text on `bg-primary` only                                                         |
+
+`muted-fg` passes WCAG AA (4.5:1) on background, card, popover, muted, accent and secondary in both themes. Don't fade it further with opacity for body text; `text-muted-fg/70` is only for decoration.
+
+- Use `text-muted-fg`, not `text-fg/60`, for secondary text.
+- Inside a tooltip, use the inherited color or `opacity-70` for a secondary line; `Kbd` restyles itself there (`bg-fg/10`).
+
+## Primary
+
+`primary` (light 0.205, dark 0.922) is the strongest neutral: the main button, the drag-over highlight, the focus outline on blocks, the selection box. One primary action per view.
+
+## Lines
+
+| Token    | Light | Dark      | Job                                                                                                                                                           |
+| -------- | ----- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `border` | 0.92  | white 10% | Dividers and the outline of surfaces (panels, cards, tables). The default for every `border`                                                                  |
+| `input`  | 0.87  | white 15% | The outline and tint of things you type into or toggle: inputs, textareas, selects, checkboxes, radios, the off switch track, outline buttons (`bg-input/30`) |
+| `ring`   | blue  | blue      | Focus: `focus-visible:ring-ring/30`, `outline-ring`                                                                                                           |
+
+- A field's outline: `border-input`, not `border-border` (it needs to be stronger than a divider).
+- A divider between rows: `border-border` (or just `border`), not `border-input`.
+- Focus: `ring-ring`, never `ring-primary` or `ring-border`.
+- Floating surfaces get `ring-1 ring-fg/10` (popovers, menus) or `inset-ring inset-ring-fg/10` (tooltips, so the arrow can join the ring).
+
+## Selectable cards
+
+A card you pick from a set (template picker, transition kinds, easing chips) takes `option-card` (in `globals.css`) and `aria-pressed` or `aria-checked`. Resting it is a plain `border`; selected, it gets a soft outline (`--primary` at `--select-strength`, 45%) and a faint primary tint. The High Contrast themes set `--select-strength` to 100% through `highContrast: true` in `themes.ts`, so the outline is full strength there. Don't hand-write `border-primary bg-primary/10` on a card.
+
+## Semantic colors
+
+| Token         | Job                                                                  |
+| ------------- | -------------------------------------------------------------------- |
+| `destructive` | Errors and actions that delete or can't be undone                    |
+| `success`     | Saved, passed, running, added (`success-fg` is text on `bg-success`) |
+| `warning`     | Something to check that isn't an error, modified files               |
+| `info`        | Neutral notices, links to more detail, renamed/moved                 |
+
+Use them as text and icons (`text-warning`) or as tints (`bg-destructive/10`, `border-success/40`); solid fills are rare. All four pass AA as text on background, card and popover in both themes.
+
+## Chart colors
+
+`chart-1` (blue), `chart-2` (orange), `chart-3` (teal), `chart-4` (yellow), and `chart-5` (pink) tell apart the parts of a chart, a storage bar, or their labels, and nothing else. Use them as `bg-chart-1` or `fill-chart-1`, never for text.
+
+- Take them in order, and give a thing the same one everywhere on a page, also when the others aren't there. A sixth part is `muted-fg`, or "Other".
+- In this order, neighbors stay apart for people who don't see all colors. Keep a 2px gap between parts that touch.
+- Color is never the only sign: each part also has its name and its number in text.
+
+## App-level tokens
+
+`apps/studio/src/styles.css` adds a few that only the editor needs:
+
+- `--canvas-grid`, `--canvas-scrollbar`: the Blockly grid lines and scrollbar.
+- `--mute`, `--solo`: the Mixer's pressed M (blue) and S (yellow) toggles, as a solid fill with `--mute-fg` and `--solo-fg` text.
+- `--meter-low`, `--meter-mid`, `--meter-peak`: the Mixer's level meter, green to yellow to red from the bottom.
+- `--syntax-*`: text-view syntax colors that match block categories.
+- `--dv-*`: dockview's theme, mapped onto the tokens above (tab strip = `card`, active tab and panels = `background`, icon hover = `accent`).
+- `--select-strength`: how strong a selected card's outline is (set per theme, not editable).
+- `--tint`, `--tint-fg` (`bg-tint text-tint-fg`): a default identity color, like the icon of an extension without its own color. It's the Accent Color, or with Multicolor the theme's extension block color, so don't hard-code one.
+- `--sp-block-stroke`: block edge width; High Contrast themes set it to 2px.
+- `--dock-edge`, `--dock-mark`, `--dock-mark-idle`, `--dock-mark-width`: the line under every dock tab strip (`border`) and the bar along the top of each group's shown tab (1px `primary` in the focused group, a faint gray in the others). High Contrast makes them `fg` and the bar 2px. Keyboard focus on tabs is a 2px `ring` outline.
+- `--strong-edge`: a solid edge only High Contrast shows (`fg`, and transparent in other themes): the frame around the focused dock group and the boot progress bar's track.
+- `--active-row` (`bg-active-row`): the row that's open or being inspected (the open scene or script, the inspected node, the current subscene): the same neutral highlight as `bg-accent`, a step stronger (a `--fg` tint, so every theme gets it). A row that's only picked or marked stays `bg-accent`.
+- `--blocks`, `--mono` (in `globals.css`): the block and monospace font stacks.
+
+## Adding a token
+
+Only add one when no existing job fits. Give it a value distinct from every other token in both themes, add it to both `:root` and `.dark` (or the `:root, .dark` alias block if it's a `-fg` alias), expose it as `--color-*` in `@theme inline`, and add it to this page. Then check it in the High Contrast themes too.

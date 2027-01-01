@@ -1,0 +1,50 @@
+---
+title: Contributions
+description: Commands, panels, status bar items, themes, and kinds of variable.
+---
+
+## CommandContribution
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="CommandContribution" />
+
+### PlatformKeybinding
+
+A `keybinding` is a shortcut like `"Mod+Shift+K"`, or this object for one per platform.
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="PlatformKeybinding" />
+
+## DevtoolsContribution
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  name="DevtoolsContribution"
+/>
+
+## PanelContribution
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="PanelContribution" />
+
+## StatusBarItem
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="StatusBarItem" />
+
+Icons: `info`, `success`, `warning`, `error`, `time`, `code`, `keyboard`, `network`, `save`, `flask`, `book`, `map`. Panels add `back`, `forward`, `expand`, and `check`.
+
+## Themes
+
+A guide is in [Color themes](/extensions/themes).
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="ThemeContribution" />
+
+`blocks` keys: `event`, `control`, `looks`, `operator`, `variable`, `list`, `function`, `node`, `extension`.
+
+`ui` keys: `background`, `fg`, `card`, `popover`, `tooltip`, `primary`, `secondary`, `muted`, `accent` (each with its `-fg`), `destructive`, `success`, `success-fg`, `warning`, `info`, `border`, `input`, `ring`, `canvas-grid`, and `canvas-scrollbar`.
+
+## VariableKindContribution
+
+A guide is in [Kinds of variable](/extensions/variables).
+
+<auto-type-table
+  path="../../../../../packages/lang/src/extensions.ts"
+  name="VariableKindContribution"
+/>

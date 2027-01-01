@@ -1,0 +1,47 @@
+---
+title: How it fits together
+description: The program tree, projects, playing, and extensions, and which code owns each.
+---
+
+## One program, many views
+
+A script is a typed **program tree** (`packages/lang/src/ast.ts`). Everything else is a view of it or a tool that reads it:
+
+- **Blocks**: Blockly shows the tree as blocks, and reads the canvas back into it (`apps/studio/src/blocks`).
+- **TypeScript**: a printer writes it, and a parser reads it back. See [Languages](/development/languages).
+- **Python**: a printer only, so that view can't be edited.
+- **The checker** (`check.ts`) finds type errors, and says what fits in each slot. Menus, completion, and Problems all use its answer.
+- **The interpreter** (`interpreter.ts`) runs it. A script is a generator that can stop at each frame and, in the debugger, at each statement. The debugger, the highlight on a running block, and Academy's checks all come from that.
+
+The interpreter is slower than compiled JavaScript. A faster way to run a tree can come later, but it has to keep the debugger working.
+
+## Projects
+
+A project (`apps/studio/src/project/model.ts`) is a list of scenes, each a tree of nodes, with files beside them: scripts, styles, and assets. Files refer to each other by id, so a rename never breaks one.
+
+- **The store** (`project/store.ts`) holds the open project and is the only thing that changes it. A change goes through it to get undo, Timeline, and saving.
+- **`migrateProject`** (`project/migrate.ts`) gets a saved project ready to open: new props get their defaults, and nodes it doesn't know become a plain `Node`. When the format changes, `SCHEMA` goes up, and its step goes here with a test.
+- **A `.sprocket` file and Source Control have the same files** (`project/git/tree.ts`), one for each node. `filesToProject` has to undo `projectToFiles` exactly, and tests do it for every template. The [file format](/scenes/file-format) page shows what's inside.
+- **Merges** (`project/git/merge.ts`) go by id and by field, so a rename in one branch and an edit in another meet in one node.
+
+## Playing
+
+`AppSession` runs a project. The Game view, fullscreen, exported pages, and Academy's checks all use it, so a check sees the same app that a person does.
+
+- Controls are real page elements, so typing, focus, and screen readers work as on any page.
+- 2D nodes show on a game screen of a fixed size, which is scaled to fit.
+- Exported pages hold the project, its assets, and the player (`apps/studio/src/player`), and nothing else from the studio.
+
+## Extensions
+
+An extension's code talks to the studio only in messages, in a sandbox or not:
+
+| File in `apps/studio/src/extensions` | What it does |
+| ------------------------------------ | ------------ |
+| `client.ts` | Makes the `Sprocket` object that an extension's code gets |
+| `sandbox.ts` | Starts an imported extension in its worker |
+| `host.ts` | Answers each message, after checking what the extension declared and was allowed |
+| `installed.ts` | Imports, updates, and removes extensions |
+| `PanelParts.tsx` | Renders the parts of a panel |
+
+The types are in `packages/lang/src/extensions.ts`. Built-in extensions, like Academy and Networking, use the same object and the same checks. To give extensions something new, add it to the types, the client, the messages that the host accepts, and the host, with the permission it needs. Then add it to these docs.

@@ -1,0 +1,63 @@
+---
+title: What is Sprocket?
+description: Learn Sprocket, build with it, and extend it.
+---
+
+Sprocket is a studio for learning real software engineering, in blocks or TypeScript. Blocks and TypeScript are two views of the same program, so you can switch between them at any time.
+
+<Playground
+  code={`let total = 1;
+
+function double(n: number): number {
+  return n * 2;
+}
+
+onStart(async () => {
+  for (let i = 0; i < 5; i++) {
+    total = double(total);
+    console.log("Total is " + String(total));
+    await wait(0.5);
+  }
+});`}
+/>
+
+This runs on Sprocket's own interpreter, the one the studio uses. Open the **Python** tab to see the same program printed as Python.
+
+<Cards>
+  <Card title="Quick start" href="/get-started/quick-start">
+    Make a project, add a button, and run it.
+  </Card>
+  <Card title="Language" href="/language">
+    Values, functions, lists, records, classes, and signals, with examples you can run.
+  </Card>
+  <Card title="Scenes and nodes" href="/scenes">
+    How a project is built: scenes, nodes, modifiers, scripts, and prefabs.
+  </Card>
+  <Card title="Extensions" href="/extensions">
+    Add blocks, commands, panels, and themes to the studio in one sandboxed file.
+  </Card>
+  <Card title="Lessons for a class" href="/lessons">
+    For organizations on a plan: a starter project, steps, and checks that use the learner's app.
+  </Card>
+  <Card title="API reference" href="/api">
+    Every type an extension sees, generated from Sprocket's source.
+  </Card>
+</Cards>
+
+## How it fits together
+
+- **The studio** ([studio.sprocket.ethen.net](https://studio.sprocket.ethen.net)) is the editor. It runs in the browser and as a desktop app.
+- **Academy** is Sprocket's course. It runs in the studio as a built-in extension, on the same API extensions use.
+- **Extensions** are files the studio imports. Each runs in a sandbox with only the permissions the person importing it allows.
+- **[Working on Sprocket](/development)** says how the studio is built, for people who want to change it.
+- **`@sprocket/lang`** holds the program tree, the type checker, the interpreter, and the extension types. The [API reference](/api) is generated from it.
+
+## Status
+
+Sprocket is new. Features work as these pages describe, but names and APIs can still change.
+
+<Planned title="What these docs cover locally">
+  Running the docs with `vp dev` also shows pages and sections for features that aren't built yet,
+  marked **Planned**. The production build leaves them out, so docs.sprocket.ethen.net only says
+  what's true today.
+</Planned>

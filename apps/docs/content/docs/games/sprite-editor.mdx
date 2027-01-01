@@ -1,0 +1,85 @@
+---
+title: Sprite Editor
+description: Draw and edit pictures for your game in pixels or shapes.
+---
+
+Open **View › Sprite Editor**, or right-click an image in Assets and pick **Edit in Sprite Editor**. It shows the image last picked in Assets or the Explorer, or the picture of the selected Sprite, Shape2D, or Animation (its first frame). Pick another from the list in its bar, or make a **New Image**.
+
+It has two tabs: **Bitmap** for pixels and **Vector** for shapes. An SVG opens in Vector and anything else in Bitmap.
+
+Both have the tools on the left, the tool's settings over the picture, and **Colors** and **Layers** on the right. Under the picture are the [animation's frames](#frames), if it has any.
+
+## Move around the picture
+
+Scroll to move the picture, and pinch, or hold <Kbd keys="Mod" /> and scroll, to zoom at the pointer. On a touch screen, one finger draws and two fingers move and zoom. You can also drag with the **Pan** tool (<Kbd keys="H" />), with the middle mouse button, or with <Kbd keys="Space" /> held. **Zoom to Fit** (<Kbd keys="Shift+1" />) shows the whole picture.
+
+Press <Kbd keys="Escape" /> during a stroke or a drag to cancel it.
+
+## Bitmap
+
+A pixel editor, like Scratch's bitmap mode.
+
+| Tool            | Key              | Does                                                                                 |
+| --------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| **Select**      | <Kbd keys="V" /> | Select an area to move, resize, copy, cut, paste, delete, flip, or rotate.           |
+| **Pan**         | <Kbd keys="H" /> | Move the picture in the panel.                                                       |
+| **Brush**       | <Kbd keys="B" /> | Paint. **Brush Size** goes from 1 to 64 pixels.                                      |
+| **Eraser**      | <Kbd keys="E" /> | Erase.                                                                               |
+| **Fill**        | <Kbd keys="G" /> | Fill an area of one color.                                                           |
+| **Line**        | <Kbd keys="L" /> | A straight line.                                                                     |
+| **Rectangle**   | <Kbd keys="R" /> | Outline or **Filled**. Hold Shift for a square.                                      |
+| **Ellipse**     | <Kbd keys="O" /> | Outline or **Filled**. Hold Shift for a circle.                                      |
+| **Text**        | <Kbd keys="T" /> | Font, size, bold, and italic. **Sharp Pixels** keeps every pixel fully on or off.    |
+| **Pick Color**  | <Kbd keys="I" /> | Take a color from the picture. With a painting tool, hold <Kbd keys="Alt" /> instead. |
+| **Canvas Size** | <Kbd keys="C" /> | Drag the picture's edges to crop it or add space, or type a width and height.        |
+
+**Crop...** opens the picture with a box to move and resize. Pick **Square**, **4:3**, or **16:9** to keep its shape. If an area is selected, the box starts there.
+
+<Kbd keys="[" /> and <Kbd keys="]" /> change the size. **Grid** shows each pixel, or an 8, 16, or 32 pixel grid.
+
+Drag a selection's handles to resize it (Shift keeps proportions), or drag inside it to move it. Hold <Kbd keys="Alt" /> as you start to move a copy. The arrow keys nudge it by one pixel, or ten with Shift.
+
+**Colors** shows the colors that the picture uses most, and the ones you painted with lately. Click one to paint with it.
+
+Opening an SVG in Bitmap asks for a size first, so a small icon shown at 4× stays sharp.
+
+## Vector
+
+Shapes you can move and change later: rectangles with a **Corner Radius**, ellipses, lines, smooth **Pen** paths (open or **Closed**) and text. Each has a **Fill**, an **Outline**, an **Outline Width**, an **Angle** and an opacity.
+
+Select shapes, or drag a box around several, and resize them with the handles (Shift keeps proportions). The round handle over a single shape turns it, and Shift turns it in steps of 15 degrees. There's also **Bring Forward**, **Send Backward**, **Duplicate**, copy and paste, **Flip Horizontal**, and **Flip Vertical**, and the arrow keys nudge.
+
+As you move, draw, or resize, shapes line up with the sides and middles of other shapes and of the picture, and a line shows where. Turn on **Snap** to use a 1 to 16 pixel grid instead, and **Show Grid** to see it. Hold <Kbd keys="Alt" /> to move freely, or Shift to move straight.
+
+**Canvas Size** (<Kbd keys="C" />) and **Crop...** work as in Bitmap.
+
+### Groups
+
+Select two or more shapes and press <Kbd keys="Mod+G" />, or pick **Group**, to move, resize, color, and copy them as one. <Kbd keys="Mod+Shift+G" /> takes a group apart again. A group can hold other groups.
+
+Double-click a group to work on what's inside it, and press <Kbd keys="Escape" /> to step back out. Hold <Kbd keys="Mod" /> and click to pick a shape without opening its group. In the layers list, a group folds, hides, and renames like a shape, and you can drag shapes in and out of it.
+
+An SVG from another app keeps its groups.
+
+A picture that isn't one of Sprocket's own SVGs sits under the shapes as a backdrop and is kept when you save.
+
+## Frames
+
+When the picture is a frame of the selected Sprite's animation, all of the animation's frames show under it. Click one to open it, and drag one to change the order: the pictures trade places, and the timing stays the same. With the keyboard, press <Kbd keys="Space" /> to pick a frame up, the arrow keys to move it, and <Kbd keys="Space" /> to put it down.
+
+**New Frame** adds an empty frame after this one, and **Duplicate Frame** adds a copy to change. **Onion Skin** shows the frame before this one, faintly, to draw over. Set when each frame shows in the [Animation panel](/games/animation#the-animation-panel).
+
+## Every stroke can be undone
+
+Each finished stroke or change is a project edit, so Undo, the Timeline and commits keep every version. Sprites and Animation frames that use the picture follow it.
+
+## Safe pictures
+
+Sprocket never reads the code inside an SVG: pictures are only ever shown as images, which can't run scripts. Vector saves its shapes inside the SVG it writes and reads only those back, so a picture from someone else's project can't do anything to yours.
+
+<Planned title="Next in the Sprite Editor">
+
+- In Bitmap: gradients, and palettes to save.
+- In Vector: editing a path's points and combining shapes.
+
+</Planned>

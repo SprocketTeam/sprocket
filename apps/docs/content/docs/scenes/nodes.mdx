@@ -1,0 +1,208 @@
+---
+title: Node classes
+description: Every kind of node, how they extend each other, and the ones every project uses.
+---
+
+Every node has a class. Classes extend each other as in Godot: a `Button` is a `Clickable`, which is a `Control`, which is a `Node`, so a Button has every property, signal, and method of the classes above it.
+
+```text
+Node
+├── Timer
+├── Audio
+├── Animation
+├── Control                (abstract)
+│   ├── Layout             (abstract)
+│   │   ├── Container
+│   │   ├── Grid
+│   │   ├── Center
+│   │   ├── Scroll
+│   │   ├── Panel
+│   │   ├── Form
+│   │   ├── Field
+│   │   ├── List
+│   │   ├── Dialog
+│   │   └── Subpages
+│   ├── Label
+│   ├── Heading
+│   ├── Link
+│   ├── Image
+│   ├── Icon
+│   ├── Separator
+│   ├── ProgressBar
+│   ├── Clickable          (abstract)
+│   │   ├── Button
+│   │   │   └── SubmitButton
+│   │   ├── Option
+│   │   ├── CheckBox
+│   │   └── Switch
+│   ├── TextField          (abstract)
+│   │   ├── TextInput
+│   │   └── TextArea
+│   ├── Picker             (abstract)
+│   │   ├── Dropdown
+│   │   └── Combobox
+│   ├── Range              (abstract)
+│   │   ├── Slider
+│   │   └── NumberInput
+│   └── Canvas
+└── Node2D                 (abstract)
+    ├── Group2D
+    ├── Camera2D
+    ├── Sprite
+    ├── Text2D
+    ├── Shape2D
+    ├── Mask2D
+    └── Subscenes
+```
+
+An abstract class is only a base: you can't add one, but its properties are on every class built on it.
+
+- [Controls](/scenes/controls) are the user interface: they render as real HTML elements on a page.
+- [2D nodes](/scenes/2d-nodes) show on the game screen.
+- The nodes on this page work anywhere.
+
+## Adding a node
+
+Press <Kbd keys="Mod+Alt+A" /> (**Add Node…** in the command palette), or right-click a node in the Scene tree › **Add Child Node…**, to open Create New Node. An empty scene shows **Add Root Node** instead. The dialog lists the classes as the tree above, grouped by the class they extend. Type to search: a class is also found by words it's known for, so "hud" finds Node. **Recent** lists the classes you added last.
+
+Right-click a node › **Change Type…** turns it into another class. It keeps the properties both classes have.
+
+Any node goes inside any node that holds children. A Label can sit on a sprite, and a sprite inside a page: where a node shows follows its parent (see [Scenes and the node tree](/scenes#where-nodes-show)).
+
+<Callout>
+  The Canvas node is left out of Create New Node for now. Projects that have one still open and run
+  it.
+</Callout>
+
+## Properties, signals, and methods
+
+- **Properties** are values you set in the Inspector, and scripts read and set them: `Score.text = "10"`, or "set text of Score to 10" in blocks.
+- **Signals** are things that happen to a node. A script handles one with a hat block, "when Play pressed", or `Play.pressed.listen(() => { … })` in TypeScript.
+- **Methods** are things a node does when a script asks: `Name.grabFocus()`.
+
+Modifiers add more of each to a single node; see [Modifiers](/scenes/modifiers).
+
+## Nodes for any scene
+
+<Accordions type="multiple">
+<Accordion title="Node" id="node">
+
+The base of every node. On its own it only holds other nodes: as a scene's root, its 2D nodes show on the game screen with its controls on top, like a game with a HUD.
+
+Holds child nodes.
+
+<TypeTable
+  type={{
+    enabled: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Whether it's in the game. Off: it and the nodes inside it aren't shown, don't run their scripts, and don't touch anything, as if they weren't there.",
+    },
+    process: {
+      type: '"inherit" | "pausable" | "whenPaused" | "always" | "disabled"',
+      default: '"inherit"',
+      description:
+        "When its scripts, timers, animations, and sounds run, and its Physics while the game is paused. inherit: like the node it's in (the root's is pausable). pausable: stop while the game is paused. whenPaused: run only while paused, like a pause menu. always: run paused or not, like music. disabled: never run.",
+    },
+  }}
+/>
+
+</Accordion>
+
+<Accordion title="Timer" id="timer">
+
+Counts down, then sends a signal.
+
+Extends `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    seconds: {
+      type: "number",
+      default: "1",
+      description: "How long to count down.",
+    },
+    repeat: {
+      type: "boolean",
+      default: "false",
+      description: "Start again after finishing.",
+    },
+  }}
+/>
+
+**Signals**
+
+- `timeout()`: Sent when the countdown finishes.
+
+</Accordion>
+
+<Accordion title="Audio" id="audio">
+
+A node for music or ambience: a plain node with the Audio modifier built in, so it shows a music icon. One Audio node can play every song in a scene: set its sound while it plays to switch songs.
+
+Extends `Node`. Holds no child nodes.
+
+Built-in modifiers: Audio.
+
+</Accordion>
+
+<Accordion title="Animation" id="animation">
+
+One of a Sprite's animations, like run or jump: pictures shown one after another, and events that tell its scripts when a moment passes, like a footstep. Put it inside the Sprite and set the Sprite's animation to its name.
+
+Extends `Node`. Holds no child nodes.
+
+<TypeTable
+  type={{
+    frames: {
+      type: "list of text",
+      default: "empty",
+      description: "Its pictures in order: uploaded images, or where they are on the web.",
+    },
+    fps: {
+      type: "number",
+      default: "8",
+      description:
+        "How many frames it shows a second, for frames that haven't been given times in the Animation panel.",
+    },
+    loop: {
+      type: "boolean",
+      default: "true",
+      description:
+        "Start over after the last frame. Off: stop on the last frame and send animationFinished.",
+    },
+    length: {
+      type: "number",
+      default: "0",
+      description: "How long it runs, in seconds. 0: until its last frame, layer key, or event.",
+    },
+    times: {
+      type: "list of text",
+      default: "empty",
+      description:
+        "When each frame starts, in seconds, in the order of its frames. Set them in the Animation panel.",
+    },
+    events: {
+      type: "list of text",
+      default: "empty",
+      description:
+        "Named moments on its timeline, like footstep: as it plays past one, the Sprite sends animationEvent with its name.",
+    },
+    layers: {
+      type: "list of text",
+      default: "empty",
+      description:
+        "Pictures shown over its frames that change on separate keys, like eyes that blink, so every frame doesn't need a separate drawing.",
+    },
+  }}
+/>
+
+</Accordion>
+
+</Accordions>
+
+<Planned title="More nodes">
+  A `TileMap` for drawing levels from tiles, a rich-text node, virtual lists for long pages, and a
+  `Memory` node with a hex view for the Under the Hood course.
+</Planned>

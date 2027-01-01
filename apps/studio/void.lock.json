@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "source": {
+    "main": "./src/server.ts",
+    "assets": {
+      "binding": "ASSETS",
+      "run_worker_first": [
+        "/examples/*"
+      ]
+    },
+    "routes": [
+      {
+        "pattern": "studio.sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+    "observability": {
+      "enabled": true
+    }
+  },
+  "resolved": {
+    "main": "./src/server.ts",
+    "assets": {
+      "binding": "ASSETS",
+      "run_worker_first": [
+        "/examples/*"
+      ]
+    },
+    "routes": [
+      {
+        "pattern": "studio.sprocket.ethen.net",
+        "custom_domain": true
+      }
+    ],
+    "workers_dev": false,
+    "preview_urls": false,
+    "observability": {
+      "enabled": true
+    },
+    "account_id": "9d9000530292fb4c4ecd48becd25240c",
+    "compatibility_date": "2026-02-24",
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "sprocket-studio-db",
+        "database_id": "5b3a68e1-2c6b-47a5-9d64-6118623a8776",
+        "migrations_dir": "./db/migrations"
+      }
+    ],
+    "name": "sprocket-studio",
+    "r2_buckets": [
+      {
+        "binding": "STORAGE",
+        "bucket_name": "sprocket-studio-storage"
+      }
+    ]
+  },
+  "text": "{\n  \"main\": \"./src/server.ts\",\n  \"assets\": {\n    \"binding\": \"ASSETS\",\n    \"run_worker_first\": [\n      \"/examples/*\"\n    ]\n  },\n  \"routes\": [\n    {\n      \"pattern\": \"studio.sprocket.ethen.net\",\n      \"custom_domain\": true\n    }\n  ],\n  \"workers_dev\": false,\n  \"preview_urls\": false,\n  \"observability\": {\n    \"enabled\": true\n  },\n  \"account_id\": \"9d9000530292fb4c4ecd48becd25240c\",\n  \"compatibility_date\": \"2026-02-24\",\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"sprocket-studio-db\",\n      \"database_id\": \"5b3a68e1-2c6b-47a5-9d64-6118623a8776\",\n      \"migrations_dir\": \"./db/migrations\"\n    }\n  ],\n  \"name\": \"sprocket-studio\",\n  \"r2_buckets\": [\n    {\n      \"binding\": \"STORAGE\",\n      \"bucket_name\": \"sprocket-studio-storage\"\n    }\n  ]\n}\n"
+}

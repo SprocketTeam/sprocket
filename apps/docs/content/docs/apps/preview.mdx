@@ -1,0 +1,60 @@
+---
+title: Previewing
+description: Try your app at phone, tablet and desktop sizes, and read the HTML each page makes.
+---
+
+## Screen sizes
+
+**Run › Fullscreen** runs the project over the whole studio. Its toolbar picks a screen size:
+
+| Size       | Width × height                         |
+| ---------- | -------------------------------------- |
+| Responsive | Any: drag the edges to resize          |
+| Phone      | 390 × 844                              |
+| Tablet     | 820 × 1180                             |
+| Desktop    | 1280 × 800                             |
+
+The toolbar also has **Restart**, **Console** (the project's Output) and **Exit fullscreen**.
+
+Pages fill whatever size they're given, so try each one: a row that fits a desktop may need `wrap` on a phone, and a page's root with `maxWidth` keeps lines readable on a desktop. See [Layout](/apps/layout).
+
+## The HTML view
+
+While editing a page, press the **HTML** button in the view's toolbar (**Show the HTML this page makes**). The HTML shows beside the page, read-only:
+
+```html
+<div id="Home" style="display: flex; flex-direction: column; gap: 8px">
+  <h1 id="Title">Tasks</h1>
+  <form id="AddForm" novalidate>
+    <input id="TaskInput" type="text" placeholder="What needs doing?">
+    <button id="Add" type="submit">Add</button>
+  </form>
+</div>
+```
+
+Each node is one element with its name as its `id`, its properties are attributes and inline styles, and the HTML shows the page as you saved it. With **Editing** off, it follows the running app's values. Click a line to select its node.
+
+| Node          | Element                         |
+| ------------- | ------------------------------- |
+| Label         | `<p>`                           |
+| Heading       | `<h1>`, `<h2>` or `<h3>`        |
+| Link          | `<a href>`                      |
+| Image         | `<img>`                         |
+| Separator     | `<hr>`                          |
+| ProgressBar   | `<progress>`                    |
+| Button        | `<button>`                      |
+| SubmitButton  | `<button type="submit">`        |
+| TextInput     | `<input type="text">`          |
+| Slider        | `<input type="range">`         |
+| NumberInput   | `<input type="number">`        |
+| TextArea      | `<textarea>`                    |
+| Dropdown, Combobox | `<select>` with `<option>`s |
+| Icon          | `<i>`                           |
+| Form          | `<form>`                        |
+| Field         | `<label>`                       |
+| List          | `<ul>` with an `<li>` per item  |
+| Canvas        | `<canvas>`                      |
+| Layouts       | `<div>`                         |
+| Dialog        | `<dialog>`                      |
+
+2D nodes and nodes that don't show are comments, like `<!-- Sprite “Player” -->`. The view is a reading aid: it's close to what Sprocket renders, not the exported file.

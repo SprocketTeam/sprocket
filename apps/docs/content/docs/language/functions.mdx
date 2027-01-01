@@ -1,0 +1,139 @@
+---
+title: Functions
+description: Name a set of blocks, give it inputs, and have it return a value.
+---
+
+A function is a named set of blocks you can run from anywhere in the script. It takes inputs and can give back a value, so the same steps don't get copied around.
+
+## Defining and calling
+
+A **define** block starts a function: name it and add inputs right on the block (**+** adds one). Blocks under it run each time the function is called. Calling it is a block with the function's name and a slot for each input.
+
+<Playground
+  title="A function with inputs"
+  code={`function greet(name: string, times: number): void {
+  for (let i = 0; i < times; i++) {
+    console.log("Hi, " + name + "!");
+  }
+}
+
+onStart(async () => {
+  greet("Ada", 2);
+  greet("Grace", 1);
+});`}
+/>
+
+In TypeScript every input has a type (`name: string`), and the function says what it returns after the `)`. `void` means it returns nothing. Functions go at the top of the script, never inside a handler or another function.
+
+## Returning a value
+
+A function with a return type gives back a value: its call block is round, and fits any slot of that type. **return ()** stops the function and gives the value back. Every way through the function has to end in a **return**:
+
+<Playground
+  title="Return a value"
+  code={`function area(width: number, height: number): number {
+  return width * height;
+}
+
+function sizeOf(n: number): string {
+  if (n > 100) {
+    return "big";
+  }
+  return "small";
+}
+
+onStart(async () => {
+  let a = area(12, 15);
+  console.log(String(a) + " is " + sizeOf(a));
+});`}
+/>
+
+```ts
+function sign(n: number): number {
+  if (n > 0) {
+    return 1;
+  }
+}
+// `sign` returns number, but it can finish without returning one.
+```
+
+In a function that returns nothing, **return** without a value stops it early. Right-click a **return** block to add or remove its value.
+
+## Optional inputs
+
+An input with a default can be left out of a call, and gets the default. Optional inputs are numbers, text, or booleans, and come after the required ones.
+
+<Playground
+  title="Optional inputs"
+  code={`function cheer(name: string, loud: boolean = false): void {
+  if (loud) {
+    console.log("GO " + name + "!!!");
+  } else {
+    console.log("go " + name);
+  }
+}
+
+onStart(async () => {
+  cheer("Ada");
+  cheer("Grace", true);
+});`}
+/>
+
+## Calls are checked
+
+A call needs the right number of inputs, each of the right type, and its value goes where its return type fits:
+
+```ts
+greet("Ada", 2, 3);
+// `greet` takes 2 inputs, but got 3.
+
+let label: string = area(2, 3);
+// `label` has type text, but this is a number.
+```
+
+## Functions that wait
+
+A function that uses **wait**, or calls a function that waits, pauses whoever called it until it's done. In TypeScript that makes it `async`, returning a `Promise`, and every call to it needs `await`. Sprocket works this out for blocks and prints it; in the TypeScript view a missing `await` is a problem.
+
+<Playground
+  title="A function that waits"
+  code={`async function countdown(from: number): Promise<void> {
+  let n = from;
+  while (n > 0) {
+    console.log(String(n));
+    n = n - 1;
+    await wait(0.5);
+  }
+}
+
+onStart(async () => {
+  await countdown(3);
+  console.log("Liftoff!");
+});`}
+/>
+
+A function that waits can't set up a script variable's starting value, since that happens before the project starts.
+
+## A function that calls itself
+
+A function can call itself (recursion). It needs a case where it stops:
+
+<Playground
+  title="Recursion"
+  code={`function factorial(n: number): number {
+  if (n <= 1) {
+    return 1;
+  }
+  return n * factorial(n - 1);
+}
+
+onStart(async () => {
+  console.log(String(factorial(5)));
+});`}
+/>
+
+One that never stops is stopped for you: `"factorial" called itself 500 times without finishing, so the script was stopped.`
+
+## Describing a function
+
+A comment directly under a **define** block describes the function. In TypeScript it's a `/** … */` comment above the function. Outline shows it, and so does hovering the function in the TypeScript view.

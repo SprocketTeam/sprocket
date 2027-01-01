@@ -1,0 +1,17 @@
+{
+  "title": "Scenes and nodes",
+  "pages": [
+    "index",
+    "project-types",
+    "nodes",
+    "controls",
+    "2d-nodes",
+    "modifiers",
+    "scripts",
+    "prefabs",
+    "subscenes",
+    "transitions",
+    "settings",
+    "file-format"
+  ]
+}

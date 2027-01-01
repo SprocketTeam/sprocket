@@ -1,0 +1,37 @@
+---
+title: Classroom
+description: Classes, assignments, and a gradebook for teachers, built on organizations.
+status: planned
+---
+
+Classroom brings CodeHS-style teaching tools to Sprocket. It builds on accounts and [organizations](/support/organizations): a school sets up an organization, and its instructors run classes inside it.
+
+## What's there today
+
+These work now and are the start of Classroom:
+
+- **Comments on blocks** (right-click › **Add Comment**) are saved in the project and print as `//` lines in TypeScript, so teachers and students can leave notes in the code.
+- **Organizations** have owner, admin, instructor, and member roles, and instructors can see the roster.
+
+## Planned
+
+**Teachers**
+
+- Verified teacher accounts (a school email and a manual review) before anyone sees lesson answers.
+- A teacher view that shows a lesson's solution beside the student's project, for instructors of an organization with lesson solutions in its plan.
+- Teacher notes and standards (CSTA) for each lesson.
+
+**Classes**
+
+- **Turn In…**, which sends a project with its Timeline, so a teacher can step through every version, compare two, and restore one. It's hidden until there are classes to turn work in to.
+- Classes with join codes, rosters, and sign-in through the school's learning management system.
+- Assignments with due dates, late work, and a rubric beside the automatic checks.
+- Class packs: a course a teacher shares as an extension, with due dates as data.
+- Rules per class: lock students to assigned lessons, hide solutions, and turn off copy and paste between projects.
+
+**Grading**
+
+- Auto-grading: a class's turned-in projects run the lesson's checks on the server, with results in a gradebook.
+- A dashboard that shows who's stuck where, from check results and time on a step, with the student's project one click away.
+
+Removing a student from a class or organization will sign them out everywhere, so a teacher's roster is always who can get in.

@@ -1,0 +1,58 @@
+---
+title: Menus and keys
+description: The system menu bar on macOS, and the Sprocket menu on Windows and Linux.
+---
+
+<Tabs items={["macOS", "Windows", "Linux"]} groupId="os" persist>
+<Tab id="macos">
+
+On macOS, Sprocket's menus are in the system menu bar at the top of the screen, and the window has no menubar. The menus are **Sprocket**, **File**, **Edit**, **View**, **Run**, **Scene**, **Extensions**, and **Window**.
+
+The **Sprocket** menu has **About Sprocket**, **Settings** (<Kbd keys="Mod+," />), **Appearance**, **Services**, **Hide Sprocket**, and **Quit Sprocket** (<Kbd keys="Mod+Q" />).
+
+The menu bar follows the studio:
+
+- Commands that can't run right now are dimmed, and checkmarks show the current theme and other choices.
+- Shortcuts you change in **Settings › Keyboard Shortcuts** show in the menus.
+- While you're typing in a text field or have text selected, **Edit**'s Cut, Copy, and Paste act on the text. Otherwise they act on blocks.
+- **Window** lists the app's open windows, pop-outs included.
+
+The window's traffic lights sit in the studio's top bar. Drag the empty part of the top bar to move the window, and double-click it to zoom.
+
+</Tab>
+<Tab id="windows">
+
+On Windows, the menubar is in the window, like the web studio, with a **Sprocket** menu first:
+
+- **About Sprocket**
+- **Settings**
+- **Check for Updates** (not available yet)
+- **Quit**
+
+</Tab>
+<Tab id="linux">
+
+On Linux, the menubar is in the window, like the web studio, with a **Sprocket** menu first:
+
+- **About Sprocket**
+- **Settings**
+- **Check for Updates** (not available yet)
+- **Quit**
+
+</Tab>
+</Tabs>
+
+## Keys the desktop app adds
+
+Browsers keep some keys for themselves. In the desktop app, Sprocket uses them:
+
+| Keys                       | Does                                            | On the web                 |
+| -------------------------- | ----------------------------------------------- | -------------------------- |
+| <Kbd keys="Mod+W" />       | Close Tab. With no tab open, closes the window. | <Kbd keys="Alt+W" />       |
+| <Kbd keys="Mod+T" />       | New Tab                                         | <Kbd keys="Alt+T" />       |
+| <Kbd keys="Mod+Shift+T" /> | Reopen Closed Tab                               | <Kbd keys="Alt+Shift+R" /> |
+| <Kbd keys="Mod+N" />       | New Project                                     | <Kbd keys="Mod+Alt+N" />   |
+
+## Quitting
+
+Sprocket saves as you work, so quitting doesn't ask. It asks only when your latest changes couldn't be saved, or a file tab has unsaved changes.

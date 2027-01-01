@@ -1,0 +1,59 @@
+---
+title: Making games
+description: How a 2D game is put together in Sprocket, and where to start.
+---
+
+A game in Sprocket is a set of scenes made of 2D nodes, shown on a game screen of a fixed size. Scripts on those nodes move them every frame, react to keys and collisions, play sounds, and change scenes. Sprocket's model is Godot's, so what you learn here carries over to real engines.
+
+## How a game fits together
+
+- **Scenes.** Each screen of the game is a scene: a title, the game itself, a game over screen. The root node decides what a scene is: a 2D root like **Group2D** makes a 2D scene, and a plain **Node** root shows its 2D nodes with its controls on top, like a HUD.
+- **2D nodes.** Sprites, text, shapes, a camera, and nodes that hold others. Each has a position, a scale, a rotation, and a draw layer.
+- **Modifiers.** A **Collider** lets a node touch others, **Physics** moves it with velocity and gravity, **Audio** gives it sounds, and **Draggable** lets the player pick it up.
+- **Scripts.** A script on a node is a class for that node. `when Run clicked`, `every frame`, `when (key) key pressed` and signal hats like `when Player touched` start its code.
+- **Subscenes.** Levels, menus, and intros that swap inside one scene while the player, HUD, and music stay.
+- **Prefabs.** Scenes made to be placed many times, like a coin or an enemy, and spawned while the game runs.
+
+## Start a game
+
+Open **File › New Project** and pick a game template:
+
+- **Empty Game**: one empty 2D scene.
+- **Game**: a ball that bounces around the screen. Press it to score.
+- **Platformer**: a frog that runs and jumps through six levels to a boss fight. See [Platformer and Rhythm Game](/games/project-templates).
+- **Rhythm Game**: gems fall down four lanes to a song.
+
+Press **Run** to play. While it plays, edits apply right away, and **Stop** returns to editing.
+
+<Cards>
+  <Card
+    title="The game screen"
+    href="/games/game-screen"
+    description="Screen size, stretch, and letterboxing."
+  />
+  <Card
+    title="2D nodes"
+    href="/games/2d-nodes"
+    description="Sprites, text, shapes, and the nodes that hold them."
+  />
+  <Card
+    title="Keys and input"
+    href="/games/input"
+    description="Keys held and pressed, presses, and dragging."
+  />
+  <Card
+    title="Moving every frame"
+    href="/games/movement"
+    description="The every frame hat, delta, and tweens."
+  />
+  <Card
+    title="Collisions"
+    href="/games/collisions"
+    description="Colliders, touched, and solid ground."
+  />
+  <Card
+    title="Sound"
+    href="/games/sound"
+    description="Effects and music with the Audio modifier."
+  />
+</Cards>

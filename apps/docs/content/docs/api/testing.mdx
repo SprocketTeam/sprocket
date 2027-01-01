@@ -1,0 +1,41 @@
+---
+title: Testing
+description: Tests and their steps.
+---
+
+## AppTest
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="AppTest" />
+
+## Steps
+
+Each step is an object with `do`. Every expect step takes an optional `message`, shown when it fails; `{actual}` in it is what the app showed.
+
+| Step                                              | What it does                                                         |
+| ------------------------------------------------- | -------------------------------------------------------------------- |
+| `{ do: "wait", seconds }`                         | Lets the app run                                                     |
+| `{ do: "press", node }`                           | Presses a button, or anything with `pressed`                         |
+| `{ do: "pressItem", node, index }`                | Presses a List's row, from 0                                         |
+| `{ do: "type", node, text }`                      | Types into a box                                                     |
+| `{ do: "submit", node, text }`                    | Types into a box and presses Enter                                   |
+| `{ do: "leave", node }`                           | Moves focus out of a box                                             |
+| `{ do: "submitForm", node }`                      | Submits a Form                                                       |
+| `{ do: "key", key }`                              | Presses a key (`"Space"`, `"Mod+B"`)                                 |
+| `{ do: "restart" }`                               | Closes the app and runs it again; what it saved in storage stays     |
+| `{ do: "expect", node, prop, toBe }` or `notToBe` | Compares a prop; a list of strings compares a list prop item by item |
+| `{ do: "expect", node, prop, atLeast, atMost }`   | A number prop in a range, for things that move                       |
+| `{ do: "expectOutput", toInclude }`               | A line printed to Output                                             |
+| `{ do: "expectScene", name }`                     | The page or scene that's showing                                     |
+| `{ do: "expectClones", node, toBe }`              | How many clones of a node there are (or `atLeast`/`atMost`)          |
+| `{ do: "expectCommits", atLeast }`                | Commits on the current branch                                        |
+| `{ do: "expectBranch", name, current? }`          | A branch exists (and is checked out)                                 |
+| `{ do: "expectClean" }`                           | Nothing left to commit                                               |
+| `{ do: "expectMerged", branch }`                  | The current branch has that branch's commits                         |
+
+## TestResult
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="TestResult" />
+
+## FileTestResult
+
+<auto-type-table path="../../../../../packages/lang/src/extensions.ts" name="FileTestResult" />

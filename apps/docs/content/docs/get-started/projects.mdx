@@ -1,0 +1,164 @@
+---
+title: Projects and files
+description: Make, open, save, and recover projects, and what's inside a .sprocket file.
+---
+
+## Make a project
+
+Choose **File › New Project…** (<Kbd keys="Mod+Alt+N" /> in the browser, <Kbd keys="Mod+N" /> in the desktop app), or **New Project…** on Welcome.
+
+<Steps>
+<Step>
+
+**Pick a type.** The dialog asks what you want to make or learn. **App** and **Game** are ready; the rest are grayed out with a **Soon** badge.
+
+</Step>
+<Step>
+
+**Name it and pick a template.** Start empty or from a template. Double-click a template to create the project at once.
+
+</Step>
+<Step>
+
+Press **Create**. The project opens, and the one you were in stays in the browser.
+
+</Step>
+</Steps>
+
+Templates other than the empty ones download from the studio's server. Without a connection the dialog says "Couldn't download this template. Check your internet connection."
+
+## Project types
+
+A project's type is chosen when it's made and saved with it. It decides the words the studio uses, what its preview is called, and how it runs.
+
+|                       | App                                          | Game                                        |
+| --------------------- | -------------------------------------------- | ------------------------------------------- |
+| Its scenes are called | Pages                                        | Scenes                                      |
+| The preview tab       | App                                          | Game                                        |
+| Running               | Runs as you edit; **Run** becomes **Reload** | Runs when you press **Run**, until **Stop** |
+| Reusable scenes       | Components, in `Components`                  | Prefabs, in `Prefabs`                   |
+| Starting layout       | The page beside the running app              | The scene in front, Assets below            |
+
+The type doesn't limit what you build: a game can have a page, and an app can have a small game. Each scene is what its root node makes it.
+
+### Templates
+
+| Type | Template    | What you get                                                                                                                      |
+| ---- | ----------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| App  | Empty App   | One empty file, `main.ts`. Run it to see what it prints, and add pages when you need them.                                        |
+| App  | App         | Two pages, Home, and About, with buttons that go between them.                                                                     |
+| App  | Counter     | A number and a button that adds one to it.                                                                                        |
+| App  | Crew        | The start of a goal tracker for you and your friends.                                                                             |
+| App  | Tasks       | A finished to-do app: lists, priorities, filters, an editor with undo, stats, settings, and tasks that are still there next time. |
+| Game | Empty Game  | One empty scene.                                                                                                                  |
+| Game | Game        | A ball that bounces around the screen. Press it to score.                                                                         |
+| Game | Platformer  | A frog runs, jumps, and stomps through six levels to a boss fight, with music and menus.                                           |
+| Game | Rhythm Game | Gems fall down four lanes to a song. Press D F J K or the arrow keys as each one lands.                                           |
+
+### Types that aren't built yet
+
+<Planned title="More project types">
+The New Project dialog already shows these, grayed out, except How Computers Work. Each becomes an entry in the project types list and a template group when it's built.
+
+- **Make:** **Freeform**, real files, npm packages, React, and Python with no scenes, like CodeSandbox. **Web Page**, HTML and CSS files beside a live preview.
+- **AI and Machine Learning:** **Train a Model** (collect pictures, sounds or poses and train a classifier in the browser, then use it from blocks), **Neural Network** (neurons, weights, and training built from scratch with every number visible), **AI Assistant** (prompts, tools the model can call, and a trace of each step), **Data Notebook** (cells of code and notes with charts and tables from a CSV).
+- **How Computers Work:** **Bits and Bytes** (binary, text as bytes, logic gates up to a 4-bit adder), **Assembly** (a small CPU with registers and memory, stepped one instruction at a time), **C** (compiled in the browser, with every variable's bytes and address in view).
+- **AP Computer Science:** **AP CSP** (the exam's reference language in blocks and text, and a Create task workspace), **AP CSA** (Java classes, arrays, and `ArrayList`, practiced the way the exam asks).
+
+A project type picker in **Project Settings** will convert an app to a game and back.
+
+</Planned>
+
+## Where projects live
+
+Projects are kept in this browser: the project in local storage, and uploaded images and sounds in IndexedDB. Every change is kept as you make it. To have a copy you can move, back up, or hand in, save it to a file.
+
+The desktop app has no browser storage to fall back on, so the first time you save a new project it asks where to put the file.
+
+## Open a project
+
+- **File › Open…** (<Kbd keys="Mod+O" />) lists the projects in this browser, newest edit first. Search by name or file, double-click to open, or use a row's menu to **Rename…**, **Duplicate**, or **Delete…** it. Deleting removes it from the browser with its Timeline and commits; a file on your computer isn't touched.
+- **File › Open Recent** lists the last projects you opened.
+- **File › Open File…** opens a `.sprocket` file. If it's a project you already have, the file wins: it may have been changed outside Sprocket.
+- **Drop a file on the studio** to open it. A `.sprocket` file opens as a project, a settings file opens **Import Settings…**, a `.js` or `.ts` file is reviewed as an extension, and images, sounds, and fonts join the project's assets.
+- **File › Project Info** shows how big the project is, with its images, sounds, and fonts.
+- In the browser, **File › Open in Desktop App** opens the project in the desktop app.
+
+## Save
+
+| Command         | Keys                       | What it does                                                                                              |
+| --------------- | -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Save            | <Kbd keys="Mod+S" />       | Writes the active script's changes to the project's file, or the whole project when no script is in front |
+| Save Project    | <Kbd keys="Mod+Shift+S" /> | Writes the whole project to its file, asking where the first time                                         |
+| Save As…        |                            | Writes it to a new file                                                                                   |
+| Rename Project… |                            | Changes the project's name                                                                                |
+
+A script tab shows a dot while it has changes that aren't in the file. The command center shows a dot after the project's name for the same reason. Moving blocks doesn't count unless **Show as Unsaved** (Settings › Files) is **Code and block positions**.
+
+In browsers without the file picker (Safari and Firefox), each save is a download. Chrome and Edge, and the desktop app, write to the same file each time.
+
+**Auto Save** in **Settings › Files** writes to the file on its own: after 1 second, or every 30 seconds, 1 minute, or 5 minutes. It only applies to a project that's already saved to a file.
+
+## What's in a .sprocket file
+
+A `.sprocket` file is a zip with a small file for each scene, node, script, and image ([every file in it](/scenes/file-format)):
+
+<Files>
+  <File name="sprocket.json" />
+  <Folder name="scenes" defaultOpen>
+    <Folder name="Main">
+      <File name="scene.json" />
+      <File name="Player.node.json" />
+    </Folder>
+  </Folder>
+  <Folder name="files">
+    <Folder name="Scripts">
+      <File name="Player.blocks.json" />
+    </Folder>
+  </Folder>
+  <Folder name="assets" defaultOpen>
+    <File name="player.png" />
+  </Folder>
+</Files>
+
+## Folders in a project
+
+New projects keep things in folders, and you can move anything anywhere:
+
+<Files>
+  <Folder name="Scenes (Pages in an app)" defaultOpen>
+    <File name="Main" />
+  </Folder>
+  <Folder name="Scripts" defaultOpen>
+    <File name="Player.ts" />
+  </Folder>
+  <Folder name="Prefabs (Components in an app)">
+    <File name="Coin" />
+  </Folder>
+</Files>
+
+A scene in `Prefabs` (or `Components`) is a prefab: it's made to be placed in other scenes, and placed copies follow it. Moving it out makes it a scene again.
+
+Two files are hidden: `sprocket.json`, which holds the project's settings, and `bases`, the scripts that run on every node of a type. Turn on **Show Hidden Files** (Settings › Files, or right-click the Files tree › Show › Hidden Files) to see them.
+
+## Recover unsaved work
+
+If saving to browser storage fails (it's full, or blocked), Sprocket keeps a copy of the project somewhere else. The next time the project opens and that copy has changes the saved version doesn't, the studio asks **Restore unsaved work?**:
+
+- **Restore unsaved work** loads the copy.
+- **Compare** shows what's different between the copy and the project.
+- **Discard** throws the copy away.
+
+Closing or reloading the studio with unsaved changes always asks first.
+
+## Start over
+
+**File › Start Over…** puts the project back to how its template starts it. Everything in it is lost. In a lesson, it puts the lesson's project back the way it started.
+
+<Planned title="Importing and project files">
+  - **File › Import** for Scratch, TurboWarp (.sb3), and PenguinMod (.pmp) projects: a best-effort
+  import into a free-form project. - **Save as Folder:** a project as real files
+  and folders on disk instead of one zip, watched for edits made outside Sprocket. - **Basic and
+  Advanced workspaces**, picked in New Project: Basic is the combined view with fewer panels, and
+  Advanced is today's split layout.
+</Planned>

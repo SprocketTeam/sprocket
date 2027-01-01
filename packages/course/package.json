@@ -1,0 +1,23 @@
+{
+  "name": "@sprocket/course",
+  "version": "1.0.0",
+  "private": true,
+  "description": "What the site and the studio share about courses: the types of hosted lessons, and links between the two.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  },
+  "scripts": {
+    "check": "vp check"
+  },
+  "dependencies": {
+    "@sprocket/lang": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

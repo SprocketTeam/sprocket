@@ -1,0 +1,76 @@
+---
+title: Scene and Game
+description: Where you edit a scene, where it plays, and how to see both at once.
+---
+
+One view shows your project as players see it, and it's also where you edit.
+
+## Editing starts when you pick something
+
+- **Before you run a game:** click a node in the view to select it. The view starts editing, with everything in the same place.
+- **In an app,** which runs all the time, clicks use the app. Hold <Kbd keys="Alt" /> and click a node to select it.
+- **From the scene tree:** selecting, adding, or opening something starts editing too.
+- **To stop editing,** press <Kbd keys="Escape" />, or click away from every node. The view shows the published screen again.
+- **While a game plays,** selecting a node shows it in the Inspector, and the game keeps the view.
+
+The **Edit** button at the top left keeps editing on, even with nothing selected. **Run** always shows the game, and **Stop** goes back to where you were.
+
+## Two tabs
+
+To see both at once, press **Split Into Tabs** beside the button. Scene and Game (Page and App in an app) become separate tabs you can put side by side. **Merge Into Scene tab** on either tab puts them back together (hold <Kbd keys="Alt" /> to merge into Game). Closing the Scene tab merges them too.
+
+To always have two tabs, like Godot and Unity, turn on **Settings › Editor › Always Separate Scene and Game**.
+
+## The Scene view
+
+A 2D scene is an endless board:
+
+- **Pan:** drag empty space, drag with the middle button, hold <Kbd keys="Space" /> and drag, use the **Hand Tool** (<Kbd keys="H" />), or scroll with two fingers.
+- **Zoom:** pinch, or <Kbd keys="Mod" /> and the wheel, toward the pointer. The buttons in the corner are **Zoom Out**, **Actual Size**, **Zoom In** and **Zoom to Fit**.
+- **The screen's frame** is a dashed outline labeled with its size, at the origin or where the camera looks. Nodes outside it still show and can be edited.
+- **Frame Selected** (<Kbd keys="F" />) centers on the selected node and fits it in.
+- Opening a scene centers it: a prefab, or a scene smaller than the screen, fits its nodes; a level fits the screen's frame. Each scene keeps its view while the studio is open.
+
+Selecting a node shows handles that stay the same size whatever the zoom. Drag a node to move it, or nudge it with the arrow keys (<Kbd keys="Shift" /> for steps of 10). Clicking empty space selects nothing.
+
+The **Show Tools Menu** has **Snap to Grid** and **Snap to Nodes**, which lines a node up with the edges and middles of the nodes around it and shows a line where they meet. While dragging, hold <Kbd keys="Mod" /> to move by the grid size, or <Kbd keys="Alt" /> to turn snapping off. Set the grid size in **Settings › Scene**.
+
+**Settings › Scene** has **Show Grid**, **Show Move Arrows** (arrows that move along one axis) and **Opaque Hidden Nodes**.
+
+### Live changes
+
+While the project runs, the pulse button in the Scene view's toolbar picks what the Scene view, scene tree, and Inspector show:
+
+- **On:** what the running scripts change, such as labels they fill in and copies they spawn.
+- **Off:** the scene as you saved it, so you can edit a scene that scripts fill or change. The project keeps running.
+
+It starts on in a game and off in an app, and Sprocket remembers it for each.
+
+With it on, you can use a subscene or subpage inside the scene that shows it: double-click it in the Scene view, and presses and keys go to it as they do in the project. Press **Done** or <Kbd keys="Escape" /> to go back to editing.
+
+## Pages
+
+A page shows as the page it makes. Its toolbar has **Show the HTML this page makes**, which shows the page as HTML beside it.
+
+### Prefab Mode
+
+Opening a prefab (double-click it, or a placed copy) shows a breadcrumb and **Back** in place of the scene tabs, so you can get back to where you were.
+
+## The Game view
+
+Game shows the screen at its size, scaled to fit and letterboxed. Every click and key goes to the game. Its toolbar has **Pick Node**, the master volume, **Show FPS**, and zoom.
+
+**Pick Node** finds the node you see in the game. Press it, then click something in the game: the Scene view opens with that node selected, and the game never gets the click. For a spawned copy, it opens the prefab the copy came from. <Kbd keys="Escape" /> stops picking.
+
+In an app, **Screen Size** in the App toolbar shows the app at **Phone**, **Tablet**, or **Desktop** size, scaled down when the view is smaller. **Responsive** fills the view.
+
+**Fullscreen project** in the title bar runs the project on its own, at Phone, Tablet or Desktop size.
+
+How Run, Stop and edits while running work is in [Play mode](/studio-tools/play-mode).
+
+<Planned title="Scene and App view improvements">
+- **Scene view:** rulers and guides, a selection box on pages, and arrow-key nudging everywhere.
+- **App view:** a light or dark preview toggle; responsive breakpoints.
+- **Inside a Canvas:** select and drag its sprites from the page, and zoom and pan inside it. Then Canvas comes back to Create Node.
+- **Play on your phone:** a QR code runs the project on a phone while you edit, for touch and tilt.
+</Planned>

@@ -1,0 +1,33 @@
+---
+title: Modules and text-first projects
+description: Script files that import each other, and projects written only in text.
+status: planned
+---
+
+## Files import each other
+
+Today a project's script files each run on their own, and only the main file of an Empty App runs. Script files will import each other as TypeScript modules do: a file exports functions, records and classes, and another file imports them by name. A file that isn't the main file can then run, through the files that use it.
+
+```ts
+// scoring.ts
+export function bonus(streak: number): number {
+  return streak * 10;
+}
+
+// main.ts
+import { bonus } from "./scoring";
+
+onStart(async () => {
+  console.log(String(bonus(3)));
+});
+```
+
+The course uses modules when it refactors a project that grew past one file, after single-loop scripts and before classes everywhere.
+
+## Text-first projects
+
+Code scripts exist today, and every one has blocks behind it. In 1.x, a project can start in text and never open blocks, and keep the debugger, live edits while playing and lesson checks, because the text still reads into the same program tree.
+
+## Exported projects
+
+In 1.x, a project exports as a Void app on Vite+: the UI as plain TypeScript with `@sprocket/runtime`, ready for `vp dev` and `void deploy`. Full TypeScript and npm packages live there, not in the studio.

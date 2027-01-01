@@ -1,0 +1,132 @@
+---
+title: One program, many views
+description: Blocks, TypeScript, and Python are views of the same program.
+---
+
+A Sprocket script is one program tree. Blocks, TypeScript, and Python are views of that tree, so you can build in either blocks or TypeScript and switch at any time. There's no beginner mode: blocks and text do the same things, and everything that has a block has TypeScript, and the other way round.
+
+| View              | What you can do                      |
+| ----------------- | ------------------------------------ |
+| Blocks            | Build and edit, Scratch-style        |
+| Code (TypeScript) | Build and edit; it's real TypeScript |
+| Python            | Read; it prints the same program     |
+
+The script tab's header switches between **Blocks** and **Code**; <Kbd keys="Mod+Shift+V" /> (**Switch Script View**) does the same. Python opens from the block menu's **View as**, or **Show Python** in the command palette.
+
+## Blocks scripts and Code scripts
+
+Each script file is either Blocks or Code, and opens as what it is. **New Script** makes the kind picked in **Settings › Files › New Scripts Open As**, and the New menus offer the other kind beside it. **Open as Blocks** and **Open as Code** (in a file's menu and the command palette) change a script's kind. Code that doesn't read as blocks stays code, and the disabled **Open as Blocks** says which line doesn't read.
+
+## Try it
+
+Every example in these docs runs in the page on Sprocket's real interpreter. Edit the code and press Run; the Python tab shows the same program printed as Python.
+
+<Playground
+  title="Hello"
+  code={`onStart(async () => {
+  let name = "Ada";
+  console.log("Hello, " + name);
+});`}
+/>
+
+In blocks, that's a **when Run clicked** hat with a **let** `name` = `Ada` block and a **print** block under it.
+
+## The TypeScript view is real TypeScript
+
+The text view prints a subset of TypeScript that would compile elsewhere. Typing in it reads the text back into the program tree after a short pause, and the blocks follow. Problems, breakpoints, and the running line land on the text you typed.
+
+- **Text the tree can't hold is a problem that names it**, like ``Sprocket doesn't support `enum` yet.`` Nothing is dropped: while the text doesn't read, the blocks keep the last version that did, and a bar under the text says why.
+- **`await` is checked as in TypeScript.** A call that waits needs `await`, and `await` needs an `async` function. See [Events and concurrency](/language/events).
+- **Comments stay.** A `//` line above a statement is that block's comment.
+
+## What a script holds
+
+A script has, from top to bottom:
+
+- **Record types**: `type Goal = { name: string; streak: number };` ([Records](/language/records))
+- **Classes**, when you use them ([Classes](/language/classes))
+- **Script variables**: `let score = 0;` ([Variables](/language/variables))
+- **Functions** ([Functions](/language/functions))
+- **Event handlers**: `onStart(async () => { … })` ([Events and concurrency](/language/events))
+
+Statements only run inside an event handler or a function. A `let`, `function`, `type`, or `class` at the top level is fine.
+
+<Playground
+  title="A whole script"
+  code={`type Goal = { name: string; streak: number };
+
+let goals: Goal[] = [];
+
+function addGoal(name: string): void {
+  goals.push({ name: name, streak: 0 });
+}
+
+onStart(async () => {
+  addGoal("Run");
+  addGoal("Read");
+  console.log(String(goals.length) + " goals");
+});`}
+/>
+
+## Apps and games print differently
+
+The same blocks print in the shape real code has in each kind of project:
+
+- **An app's script** prints as plain variables, functions, and event handlers, as above. A node's signal reads `Button.pressed.listen(() => { … })`.
+- **A game's script is a class** that extends its node's type, as in Godot and Unity: script variables are fields, functions are methods, **when Run clicked** is `start()` and **every frame** is `update(delta: number)`. See [Variables](/language/variables#game-scripts-are-classes).
+
+```ts tab="App script"
+let clicks = 0;
+
+Counter.pressed.listen(() => {
+  clicks = clicks + 1;
+  Counter.text = String(clicks);
+});
+```
+
+```ts tab="Game script"
+export default class Player extends Sprite {
+  private speed: number = 200;
+
+  update(delta: number) {
+    if (isKeyDown("ArrowRight")) {
+      this.position.x = this.position.x + this.speed * delta;
+    }
+  }
+}
+```
+
+## Pages in this section
+
+<Cards>
+  <Card
+    title="Values and types"
+    href="/language/values-and-types"
+    description="number, text, boolean, lists, records, and type errors."
+  />
+  <Card
+    title="Variables"
+    href="/language/variables"
+    description="Local, script, public, static, and saved variables."
+  />
+  <Card
+    title="Control flow"
+    href="/language/control-flow"
+    description="if, repeat, while, for each, and forever."
+  />
+  <Card
+    title="Functions"
+    href="/language/functions"
+    description="Inputs, optional inputs, and return values."
+  />
+  <Card
+    title="Events and concurrency"
+    href="/language/events"
+    description="Event handlers, frames, keys, wait, and async."
+  />
+  <Card
+    title="Errors and problems"
+    href="/language/errors"
+    description="What Sprocket tells you, and when."
+  />
+</Cards>

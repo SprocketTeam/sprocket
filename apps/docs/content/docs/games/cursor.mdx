@@ -1,0 +1,23 @@
+---
+title: Mouse cursor
+description: Hide the mouse cursor over the game, or change it to a standard cursor or one of your images.
+---
+
+These blocks change the cursor over the game until it stops. They're in Events.
+
+| Block                               | TypeScript                  | What it does                                                                                      |
+| ----------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `hide mouse cursor`                 | `game.cursorHidden = true`  | Hides the cursor until the mouse moves again, like when someone starts playing with the keyboard. |
+| `show mouse cursor`                 | `game.cursorHidden = false` | Shows it again.                                                                                   |
+| `set mouse cursor to (pointer ▾)`   | `game.cursor = "pointer"`   | One of the standard cursors.                                                                      |
+| `set mouse cursor to image (aim ▾)` | `game.cursorImage = "asset:…"` | One of the project's images. It points from the image's top-left corner.                          |
+
+The standard cursors are the ones every browser has: `default`, `pointer`, `crosshair`, `text`, `move`, `grab`, `grabbing`, `not-allowed`, `wait`, `progress`, `help`, `zoom-in`, `zoom-out`, `cell`, `copy`, `context-menu`, the resize cursors, `all-scroll`, and `none`.
+
+The Platformer hides the cursor when the game starts, since it's played with the keyboard:
+
+```ts
+private start() {
+  game.cursorHidden = true;
+}
+```

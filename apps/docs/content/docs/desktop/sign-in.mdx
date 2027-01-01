@@ -1,0 +1,42 @@
+---
+title: Signing in
+description: How Sprocket Desktop signs in through your browser.
+---
+
+The desktop app needs no account. Sign in to use what needs a server, such as Sprocket Cloud.
+
+## Sign in
+
+<Steps>
+<Step>
+
+Choose the account button at the bottom of the activity bar, then **Sign In with Browser…**. Sprocket opens the sign-in page on [sprocket.ethen.net](https://sprocket.ethen.net) in your default browser.
+
+</Step>
+<Step>
+
+Sign in there. If your browser is already signed in to Sprocket, this step is skipped.
+
+</Step>
+<Step>
+
+The page says **Signed in to Sprocket**. Close the tab and go back to the app, which picks up the sign-in.
+
+</Step>
+</Steps>
+
+To sign out, choose **Sign Out** from the same menu.
+
+## How it stays signed in
+
+The app never shows a sign-in page in its window. It gets a separate sign-in from the site and keeps it in your system's keychain (Keychain on macOS, Credential Manager on Windows, the Secret Service on Linux).
+
+- **Offline**, a saved sign-in is enough to open the app.
+- **Signing out everywhere else** on your Account page, or losing access, signs the app out the next time it checks. It checks when its window comes back to the front, when the connection comes back, and every few minutes.
+- A network error never signs you out, so working offline is safe.
+
+The app shows up as **Sprocket app** under **Where you're signed in** on your [Account page](/support/account).
+
+## Account features in the app
+
+Signed in, the desktop app can upload to Sprocket Cloud, sync settings, and use cloud variables, the same as the web studio. Academy isn't in the desktop app.

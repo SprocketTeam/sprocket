@@ -1,0 +1,84 @@
+---
+title: Starter projects
+description: The project a learner begins from, and how the lesson opens it.
+---
+
+## Make a starter
+
+<Steps>
+<Step>
+Build the starter in the studio: only the nodes the lesson is about, already doing something sensible on **Run**.
+</Step>
+<Step>
+Choose **Copy Project as JSON** in the command palette (<Kbd keys="Mod+Shift+P" />), and paste it as your lesson's `starter`.
+</Step>
+</Steps>
+
+Uploaded images, sounds, and fonts aren't in the JSON, so a starter can't bring them. Use shapes, colors, and the studio's built-in images. Props added to Sprocket later start at their defaults, so starters keep working. A project can be up to 2 MB as JSON.
+
+## Open it
+
+`Sprocket.workspace.open` gives the learner their own copy, kept between visits under the `id` you give it. Opening the same `id` again goes back to their copy; the starter is used the first time only.
+
+```ts
+Sprocket.links.onOpen(async (path) => {
+  const lesson = LESSONS.find((l) => l.id === path);
+  if (!lesson) return;
+  await Sprocket.workspace.open({
+    id: lesson.id,
+    title: lesson.title,
+    project: lesson.starter,
+    views: { typescript: false, html: false, output: false },
+    panels: ["lesson"],
+    blocks: ["event", "setProp"],
+    link: lesson.id,
+  });
+});
+```
+
+- `panels`: your `side` panels, stacked with Game.
+- `link`: the path that comes back here, so the studio's Workspaces list can return to it.
+- `extensions`: other installed extensions that work in the workspace, by id. None if left out; yours always does.
+
+## Show only what the lesson needs
+
+`views` hides parts of the studio. Everything shows unless it's set to `false`:
+
+| View          | Hides                                                                       |
+| ------------- | --------------------------------------------------------------------------- |
+| `explorer`    | The Explorer                                                                |
+| `inspector`   | The Inspector                                                               |
+| `output`      | Output                                                                      |
+| `typescript`  | The TypeScript toggle on scripts                                            |
+| `html`        | The HTML toggle in Game                                                     |
+| `pageEditing` | Selecting and reordering by clicking the page. The page still shows         |
+| `menubar`     | The menus in the web studio's title bar                                     |
+
+`sideViews` lists the activity bar's buttons, in order: `explorer`, `search`, `scm`, `extensions`. Leave out `scm` until the lesson on Source Control.
+
+Show a view in the lesson after it's needed, not before. The first lessons hide the most.
+
+`blocks` narrows the add-block menu to categories (`"event"`, `"control"`, `"operator"`, `"variable"`, `"list"`, `"function"`, `"node"`, `"looks"`), whole block keys (`"control:if"`), or the start of one (`"setProp"`, `"setProp:Light"`). Number and text values always show, and typing code to build blocks is off while it's narrowed. Use it only in the first lessons.
+
+## Follow the learner
+
+- `workspace.onDidChange(handler)` runs now and each time the open workspace changes: one of yours (`{ id }`), or `null`. Set your `when` keys here.
+- `workspace.onDidEdit(handler)` runs after each change to the project. Mark old results as stale here.
+- `workspace.replace(project, label)` swaps the project, as a step Undo can take back. Academy's **Auto-solve** uses it.
+- `workspace.read()` returns the project (and the repo, with `sourceControl`), to check it on a server.
+- `workspace.close()` goes back to where the learner was.
+
+```ts
+Sprocket.workspace.onDidChange((workspace) => {
+  open = LESSONS.find((l) => l.id === workspace?.id);
+  Sprocket.context.set("lessonOpen", !!open);
+  render();
+});
+```
+
+## Good starters
+
+- Small: only the nodes the lesson is about.
+- Named for what they are: `Greeting`, `AddButton`, not `Label1`. Steps and checks use these names.
+- Already running, so "Run, then check" works from the first minute.
+- For a "fix the bug" lesson, a working-looking app with a real bug, where the checks already fail.

@@ -1,0 +1,64 @@
+---
+title: The game screen
+description: The size of a game's screen, how it fills windows of other shapes, and each scene's settings.
+---
+
+Every 2D scene shows on one game screen. Its size is in game pixels and doesn't change with the window: the screen is scaled to fit wherever it shows, in the Game view, fullscreen, or an exported page.
+
+## Project Settings
+
+Open **File › Project Settings** to set what the whole game shares:
+
+| Setting     | Default                         | What it does                                                          |
+| ----------- | ------------------------------- | --------------------------------------------------------------------- |
+| **width**   | 480                             | The screen's width, in game pixels.                                   |
+| **height**  | 360                             | The screen's height, in game pixels.                                  |
+| **stretch** | keep                            | How the screen fills a window of another shape.                       |
+| **wholeScale** | off                          | Scale the screen only by whole numbers. See [Pixel art](#pixel-art).  |
+| **smoothing** | on | Smooth pictures when they're scaled up. See [Pixel art](#pixel-art). |
+| **maxFrameRate**  | no limit                        | The most frames the game runs a second, 10 or more.                   |
+| **layers**  | Background, Default, Foreground | The draw layers, bottom first. See [Draw layers](/games/draw-layers). |
+| **buses**   | Master, Music, Effects          | The audio buses. See [Audio buses and the Mixer](/games/mixer).       |
+
+## Stretch
+
+- **keep**: the screen stays its size and is scaled to fit, with bars around it where the window is a different shape (letterboxing).
+- **expand**: the screen grows to fill the window, so a wider window shows more of the world.
+
+Scripts read the size with the `screen width` and `screen height` blocks, `screenWidth()` and `screenHeight()` in TypeScript. Use them to keep things on the screen whatever its size.
+
+## Pixel art
+
+For a game with a small screen and pixel art, change both settings:
+
+- Turn **smoothing** off to keep every picture's pixels sharp when the screen is scaled up. One Sprite or Shape2D can turn off its own **smoothing** instead.
+- **wholeScale** scales the screen by 1, 2, 3, and so on, so every game pixel is the same size. The rest of the window is bars, or more of the world when **stretch** is `expand`. A window smaller than the screen still shrinks it.
+
+## Scene Settings
+
+Each 2D scene has its own settings in **File › Scene Settings**:
+
+- **title**: the text in the browser tab while the scene shows.
+- **background**: the color behind its nodes. Dark slate (`#1e293b`) at first.
+- **transition**: how the scene comes in when a script changes to it. See [Transitions](/games/transitions).
+
+## What makes a scene 2D
+
+The root node decides:
+
+- A **Group2D** root (or any 2D node) makes a 2D scene. A new game's first scene has one.
+- A plain **Node** root shows its 2D nodes on the screen and its controls on top. Controls at the top of the scene stay put while the camera moves, which is how a HUD works.
+
+Controls (Labels, Buttons, Containers) can sit inside a 2D scene to make menus and HUDs, and 2D nodes can sit inside controls.
+
+## Seeing the screen
+
+The **Scene** view is where you edit: an endless board with the screen shown as a dashed frame. The **Game** view only shows and plays the screen. Before Run, Game shows the main scene, which is what Run starts.
+
+<Planned title="Games inside pages">
+
+A **Canvas** node puts a game screen inside an app's page, with its own `width`, `height`, `stretch`, and `background`, and sends `pressed(x, y)` in its game pixels. It's how the Arcade benchmark (a page of games, each opening a page that runs one) gets built.
+
+Canvas is set aside from **Create Node** until editing inside one gets better: selecting and dragging its sprites from the page, zoom and pan inside it, and Create Node opening on the 2D branch. Projects that already have one still open.
+
+</Planned>

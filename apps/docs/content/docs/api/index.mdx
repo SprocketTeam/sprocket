@@ -1,0 +1,51 @@
+---
+title: API reference
+description: The types an extension sees, generated from @sprocket/lang.
+---
+
+These tables are generated from `packages/lang/src/extensions.ts` (and `packages/course/src/types.ts` for lessons) when the docs are built, so they match the studio's code.
+
+<Cards>
+  <Card title="Manifest" href="/api/manifest">
+    What `Sprocket.register()` takes.
+  </Card>
+  <Card title="The Sprocket global" href="/api/sprocket">
+    Storage, commands, panels, workspaces, and the rest.
+  </Card>
+  <Card title="Blocks" href="/api/blocks">
+    Block definitions and behaviors.
+  </Card>
+  <Card title="Contributions" href="/api/contributions">
+    Commands, panels, status bar items, themes, and kinds of variable.
+  </Card>
+  <Card title="Panels and dialogs" href="/api/panels">
+    The parts a panel is made of.
+  </Card>
+  <Card title="Workspaces" href="/api/workspaces">
+    Projects an extension opens, and Source Control.
+  </Card>
+  <Card title="Testing" href="/api/testing">
+    Tests and their steps.
+  </Card>
+  <Card title="Lesson format" href="/lessons/format">
+    Academy's lesson types, from `@sprocket/course`.
+  </Card>
+</Cards>
+
+## Limits
+
+**The studio will fail to load a manifest that exceeds the following limits:**
+
+- 50 blocks (C-blocks only in built-in extensions)
+- 20 commands
+- 5 status bar items
+- 5 panels
+- 10 themes
+- 10 internal tools
+- 3 kinds of variable
+- 5 contribution points (100 items each, a 50,000-character schema)
+- 20 `hosts`
+- 50 tests of 50 steps
+- 200 parts per panel view
+- a 50,000-character `readme` and `changelog`
+- a 2 MB project for a workspace.
