@@ -20,7 +20,14 @@ export function outlineShadows(width: number, color: string): string {
   return shadows.join(", ");
 }
 
-export function text2DStyle(p: Record<string, PropValue>): React.CSSProperties {
+/** Whether its outline goes on a copy of the text behind it. Drawn with the text, a line's outline covers the line above. */
+export const hasOutline = (p: Record<string, PropValue>) => Number(p.outlineWidth) > 0;
+
+/** With `part`, only the copy behind that has the outline and the shadow, or only the letters over it. */
+export function text2DStyle(
+  p: Record<string, PropValue>,
+  part?: "outline" | "letters",
+): React.CSSProperties {
   const wrap = p.wrap === true;
   const outline = Number(p.outlineWidth) || 0;
   const [shadowX, shadowY] = [Number(p.shadowX) || 0, Number(p.shadowY) || 0];
@@ -29,11 +36,12 @@ export function text2DStyle(p: Record<string, PropValue>): React.CSSProperties {
     fontFamily: fontFamily(p.font),
     fontSize: Number(p.size),
     letterSpacing: Number(p.letterSpacing) || undefined,
-    ...(outline > 0 && { textShadow: outlineShadows(outline, outlineColor) }),
-    ...((shadowX || shadowY) && {
-      filter: `drop-shadow(${shadowX}px ${shadowY}px 0 ${String(p.shadowColor || "#000000")})`,
-    }),
-    color: String(p.color),
+    ...(outline > 0 && part !== "letters" && { textShadow: outlineShadows(outline, outlineColor) }),
+    ...((shadowX || shadowY) &&
+      part !== "letters" && {
+        filter: `drop-shadow(${shadowX}px ${shadowY}px 0 ${String(p.shadowColor || "#000000")})`,
+      }),
+    color: part === "outline" ? outlineColor : String(p.color),
     fontWeight: WEIGHT[String(p.fontWeight)] ?? 600,
     lineHeight: typeof p.lineHeight === "number" ? p.lineHeight : undefined,
     textAlign:

@@ -34,7 +34,7 @@ import { useDrawn } from "../viewZoom.ts";
 import { useAnimationPreview } from "../animationPreview.ts";
 import { useNodePicked } from "../nodeSelection.ts";
 import { transform } from "./gesture.ts";
-import { text2DStyle } from "./textStyle.ts";
+import { hasOutline, text2DStyle } from "./textStyle.ts";
 import { wrapperOf, drag } from "./playDrag.ts";
 import { typingIn } from "./typing.ts";
 import { measure } from "./measure.ts";
@@ -230,7 +230,8 @@ export function Node2DView({
       if (save && text !== String(p.text)) changeProps(node.id, { text });
       else el.innerText = String(p.text);
     };
-    body = (
+    const outlined = hasOutline(p) && !typing;
+    const letters = (
       <span
         contentEditable={typing ? "plaintext-only" : undefined}
         suppressContentEditableWarning
@@ -252,13 +253,29 @@ export function Node2DView({
         data-text
         className={cn(
           "block outline-none",
+          outlined && "relative",
           emptyText(p, { editing, typing, inGame: true }),
           typing && "cursor-text select-text",
         )}
-        style={text2DStyle(p)}
+        style={text2DStyle(p, outlined ? "letters" : undefined)}
       >
         {String(p.text)}
       </span>
+    );
+    body = outlined ? (
+      <>
+        <span
+          aria-hidden
+          data-outline
+          className="pointer-events-none absolute inset-0 block"
+          style={{ ...text2DStyle(p, "outline"), width: undefined, maxWidth: undefined }}
+        >
+          {String(p.text)}
+        </span>
+        {letters}
+      </>
+    ) : (
+      letters
     );
   } else if (node.type === "Camera2D") {
     body = editing ? <CameraMark id={node.id} scale={scale} /> : null;

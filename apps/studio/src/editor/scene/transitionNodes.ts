@@ -183,6 +183,13 @@ function splitLines(el: HTMLElement): HTMLElement[] {
   const text = el.querySelector<HTMLElement>(":scope > div > span > [data-text]");
   const lines = (text?.textContent ?? "").split("\n");
   if (!text || lines.length < 2) return [];
+  // The outline moves onto the letters, so each line takes its own along.
+  const behind = text.parentElement?.querySelector<HTMLElement>(":scope > [data-outline]");
+  if (behind) {
+    text.style.textShadow = behind.style.textShadow;
+    text.style.filter = behind.style.filter;
+    behind.remove();
+  }
   text.replaceChildren(
     ...lines.map((line) => {
       const row = el.ownerDocument.createElement("span");
