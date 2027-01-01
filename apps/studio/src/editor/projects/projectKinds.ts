@@ -44,8 +44,8 @@ const ALL_KINDS: { name: string; hidden?: boolean; kinds: ProjectKind[] }[] = [
         icon: RiGamepadLine,
       },
       {
-        id: "freeform",
-        name: "Freeform",
+        id: "workshop",
+        name: "Workshop",
         description: "Real files, npm packages, React and Python, set up however you like.",
         icon: RiCodeBoxLine,
       },
