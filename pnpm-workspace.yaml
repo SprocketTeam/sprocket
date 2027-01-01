@@ -100,6 +100,7 @@ catalog:
   uqr: 0.1.3
   shiki: ^4.6.1
   reflect-metadata: 0.2.2
+  miniflare: 5.20261210.1
 overrides:
   vite@*: "catalog:"
   # Keep the layout engine in step with dockview-react.

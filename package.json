@@ -13,6 +13,7 @@
     "@sprocket/lang": "catalog:",
     "@tanstack/oracles": "catalog:",
     "fast-check": "catalog:",
+    "miniflare": "catalog:",
     "vite-plus": "catalog:",
     "vitest": "catalog:"
   },

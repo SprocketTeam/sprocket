@@ -124,6 +124,7 @@ const before = [
   "vp run -r test",
   "vpr multiplayer#build",
   ...APPS.map((app) => `vpr ${app}#build`),
+  "vpx scripts/startWorkers.ts",
 ];
 for (const command of before) {
   say(command);
